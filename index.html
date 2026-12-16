@@ -78,16 +78,18 @@ const PRICE={
   door:'باب بناية: 2$ لشهر أو 3$ دائمة'
 };
 
-/* ---------- مقاسات الخريطة والبلوكات والأحياء ---------- */
+/* =========================================================================
+   1. المقاسات القياسية للخريطة والبلوكات والأحياء
+   ========================================================================= */
 const SCALE={
-  roadWidth:14,       // 4 رصيف + 6 طريق بحارتين + 4 رصيف
+  roadWidth:14,        // 4 رصيف + 6 طريق أسفلت + 4 رصيف
   sidewalkWidth:4,
   asphaltWidth:6,
-  alleyWidth:6,
-  blockW:40,          // عرض البلوك الواحد
-  blockL:30,          // طول البلوك الواحد
-  bldgW:12, bldgD:10, // بناية عادية: 12 × 10، ارتفاع 12 إلى 18 (3 إلى 4 طوابق)
-  shopW:10, bldgShopD:10, shopH:6 // محل تجاري: 10 × 10 × 6
+  alleyWidth:6,        // زقاق فرعي بين المباني
+  blockW:40,           // عرض البلوك الواحد
+  blockL:30,           // طول البلوك الواحد
+  bldgW:12, bldgD:10,  // بناية عادية: 12 × 10، ارتفاع 12 إلى 18 (3 إلى 4 طوابق)
+  shopW:10, shopD:10, shopH:6 // محل تجاري: 10 × 10 × 6
 };
 const DISTRICT_W = SCALE.blockW * 2 + SCALE.roadWidth; // 40 + 14 + 40 = 94
 const DISTRICT_L = SCALE.blockL * 2 + SCALE.roadWidth; // 30 + 14 + 30 = 74
@@ -200,10 +202,12 @@ function door(x,z,to,text,hit){
   const d={x,z,to,label:text}; doors.push(d); if(hit)hit.userData.door=d;
 }
 
-/* بناية عادية: عرض 12 × عمق 10 × ارتفاع 12 إلى 18 (3 إلى 4 طوابق) */
+/* =========================================================================
+   2. عناصر المباني والمحلات والجدران والإنارة
+   ========================================================================= */
 function standardBuilding(x,z,rotY,floors,color,id){
   const fCount=THREE.MathUtils.clamp(floors,3,4);
-  const h=fCount===3?12:18; // ضمن نطاق 12 إلى 18 وحدة
+  const h=fCount===3?12:18;
   const floorH=(h-2.2)/fCount;
   const g=new THREE.Group(); g.position.set(x,0,z); g.rotation.y=rotY; scene.add(g);
 
@@ -225,27 +229,22 @@ function standardBuilding(x,z,rotY,floors,color,id){
   slot(g,`${id}-door`,'door',0,1.1,1.2,2.2);
 }
 
-/* محل تجاري: عرض 10 × عمق 10 × ارتفاع 6 */
 function commercialShop(x,z,rotY,color,name,id){
   const g=new THREE.Group(); g.position.set(x,0,z); g.rotation.y=rotY; scene.add(g);
-  const w=SCALE.shopW, d=SCALE.bldgShopD, h=SCALE.shopH;
+  const w=SCALE.shopW, d=SCALE.shopD, h=SCALE.shopH;
 
   box(w+.2,.24,d+.2,'#343642',0,.12,0,g);
   box(w,h,d,color,0,h/2,0,g);
   box(w+.45,.3,d+.45,'#2b2d38',0,h+.15,0,g);
 
   const frontZ=d/2;
-  // مظلة بسيطة فوق الواجهة
   box(w-.6,.16,1.1,'#2b2d38',0,2.75,frontZ+.55,g);
   const sign=label(name,5.6,.8); sign.position.set(0,4.2,frontZ+.08); g.add(sign);
 
-  // واجهة زجاجية قابلة للشراء
   slot(g,`${id}-glass`,'glass',-1.8,1.35,4.2,2.0);
-  // باب المحل غير قابل للشراء ويدخل للمشهد الداخلي المعزول
   const dMesh=box(1.5,2.45,.14,'#4a3427',2.4,1.225,frontZ+.07,g);
   box(1,.9,.02,'#9ed0e8',0,.55,.08,dMesh);
 
-  // حساب إحداثيات الباب في العالم لتفعيل الدخول القريب
   g.updateMatrixWorld(true);
   const worldDoor=new THREE.Vector3(2.4,0,frontZ+1.1).applyMatrix4(g.matrixWorld);
   door(worldDoor.x,worldDoor.z,id,'دخول '+name,dMesh);
@@ -272,70 +271,83 @@ function lamp(x,z){
   lamps.push({light,head});
 }
 
-/* ---------- بناء بلوك قياسي 40 × 30 مع زقاق فرعي بعرض 6 وحدات ---------- */
-function buildBlock(bx,bz,blockId,mode='mixed'){
-  // أرضية البلوك 40 × 30
+/* =========================================================================
+   3. تعريف وفصل البلوكات داخل كل حي (4 بلوكات في كل حي: 2×2)
+   كل بلوك مقاسه 40 × 30 مع زقاق فرعي بعرض 6 وحدات
+   ========================================================================= */
+function buildBlockBase(bx,bz){
   box(SCALE.blockW,.12,SCALE.blockL,'#7a7770',bx,-.04,bz);
-  // زقاق فرعي بعرض 6 وحدات يفصل صف المباني الأمامي عن الخلفي داخل البلوك
   box(SCALE.blockW,.14,SCALE.alleyWidth,'#4a4950',bx,-.02,bz);
-
-  // الصف الأمامي (z = bz + 10) والصف الخلفي (z = bz - 10)
-  const rowOffsets=[-10,10];
-  const colOffsets=[-11,11]; // مبنيان بعمق 10 و12 متقاربان بمسافة مريحة داخل عرض 40
-  rowOffsets.forEach((rz,rIdx)=>{
-    const facing = rIdx===1 ? 0 : Math.PI;
-    colOffsets.forEach((cx,cIdx)=>{
-      const id=`${blockId}_r${rIdx}_c${cIdx}`;
-      if(mode==='commercial'&&rIdx===1){
-        const names=['متجر النور','ركن الكتاب','واحة الفن','سوق البكسل'];
-        commercialShop(bx+cx,bz+rz,facing,'#5f8f8b',names[(rIdx+cIdx)%names.length],id);
-      }else if(mode==='wall'&&rIdx===1&&cIdx===0){
-        wallPanels(bx+cx,bz+rz,facing,id);
-      }else{
-        const palette=['#c9735a','#d7a65b','#7c86b0','#8fa66b','#8d7a9e'];
-        const floors=((rIdx+cIdx)%2)+3; // 3 أو 4 طوابق -> ارتفاع 12 أو 18
-        standardBuilding(bx+cx,bz+rz,facing,floors,palette[(rIdx*2+cIdx)%palette.length],id);
-      }
-    });
-  });
 }
 
-/* ---------- بناء حي سكني/تجاري متكامل: 2 × 2 بلوكات = 94 × 74 وحدة ---------- */
-function buildDistrict(mode,nextDistrictId,nextLabel){
+// البلوك 1: سكني بواجهات نظيفة (شمال غرب الحي)
+function buildBlock_1(bx,bz,prefix){
+  buildBlockBase(bx,bz);
+  standardBuilding(bx-11,bz+10,0,3,'#c9735a',`${prefix}_b1_nw_f`);
+  standardBuilding(bx+11,bz+10,0,4,'#d7a65b',`${prefix}_b1_ne_f`);
+  standardBuilding(bx-11,bz-10,Math.PI,3,'#7c86b0',`${prefix}_b1_nw_b`);
+  standardBuilding(bx+11,bz-10,Math.PI,3,'#8fa66b',`${prefix}_b1_ne_b`);
+}
+
+// البلوك 2: سكني مع جدار ملصقات (شمال شرق الحي)
+function buildBlock_2(bx,bz,prefix){
+  buildBlockBase(bx,bz);
+  wallPanels(bx-11,bz+10,0,`${prefix}_b2_wall`);
+  standardBuilding(bx+11,bz+10,0,3,'#8d7a9e',`${prefix}_b2_sw_f`);
+  standardBuilding(bx-11,bz-10,Math.PI,4,'#c9735a',`${prefix}_b2_sw_b`);
+  standardBuilding(bx+11,bz-10,Math.PI,3,'#d7a65b',`${prefix}_b2_se_b`);
+}
+
+// البلوك 3: تجاري بواجهات زجاجية وأبواب دخول (جنوب غرب الحي)
+function buildBlock_3(bx,bz,prefix){
+  buildBlockBase(bx,bz);
+  commercialShop(bx-11,bz+10,0,'#5f8f8b','متجر النور',`${prefix}_b3_s1`);
+  commercialShop(bx+11,bz+10,0,'#a5677f','ركن الكتاب',`${prefix}_b3_s2`);
+  standardBuilding(bx-11,bz-10,Math.PI,3,'#7c86b0',`${prefix}_b3_b1`);
+  standardBuilding(bx+11,bz-10,Math.PI,4,'#8fa66b',`${prefix}_b3_b2`);
+}
+
+// البلوك 4: تجاري وسكني مختلط (جنوب شرق الحي)
+function buildBlock_4(bx,bz,prefix){
+  buildBlockBase(bx,bz);
+  commercialShop(bx-11,bz+10,0,'#b98555','واحة الفن',`${prefix}_b4_s3`);
+  commercialShop(bx+11,bz+10,0,'#5f8f8b','سوق البكسل',`${prefix}_b4_s4`);
+  standardBuilding(bx-11,bz-10,Math.PI,4,'#8d7a9e',`${prefix}_b4_b3`);
+  standardBuilding(bx+11,bz-10,Math.PI,3,'#c9735a',`${prefix}_b4_b4`);
+}
+
+/* =========================================================================
+   4. بناء الحي (94 × 74 وحدة) والمشهد الداخلي المعزول للمحل
+   ========================================================================= */
+function buildDistrict(nextDistrictId,nextLabel){
   const W=DISTRICT_W, L=DISTRICT_L; // 94 × 74
-  // قاعدة أرضية الحي
   box(W+24,.08,L+24,'#5d5a54',0,-.14,0);
 
   // شوارع الحي بعرض 14 وحدة (4 رصيف + 6 طريق أسفلت + 4 رصيف)
-  const roadCenters=[-27,27]; // بين البلوكات في شبكة 2×2
+  const roadCenters=[-27,27];
   for(const rc of roadCenters){
-    // شارع أفقي بعرض 14
     box(W,.1,SCALE.asphaltWidth,new THREE.MeshLambertMaterial({map:roadTex}),0,-.05,rc);
     box(W,.18,SCALE.sidewalkWidth,new THREE.MeshLambertMaterial({map:sidewalkTex}),0,-.01,rc-5);
     box(W,.18,SCALE.sidewalkWidth,new THREE.MeshLambertMaterial({map:sidewalkTex}),0,-.01,rc+5);
 
-    // شارع رأسي بعرض 14
     box(SCALE.asphaltWidth,.1,L,new THREE.MeshLambertMaterial({map:roadTex}),rc,-.05,0);
     box(SCALE.sidewalkWidth,.18,L,new THREE.MeshLambertMaterial({map:sidewalkTex}),rc-5,-.01,0);
     box(SCALE.sidewalkWidth,.18,L,new THREE.MeshLambertMaterial({map:sidewalkTex}),rc+5,-.01,0);
   }
 
-  // 4 بلوكات (2 × 2) داخل الحي: كل بلوك 40 × 30
-  const bCoords=[
-    [-27,-18.5], [27,-18.5],
-    [-27, 18.5], [27, 18.5]
-  ];
-  bCoords.forEach(([bx,bz],idx)=>{
-    buildBlock(bx,bz,`${place}_b${idx}`,mode);
-  });
+  // استدعاء البلوكات الأربعة المفصولة في شبكة 2 × 2
+  buildBlock_1(-27,-18.5,place);
+  buildBlock_2( 27,-18.5,place);
+  buildBlock_3(-27, 18.5,place);
+  buildBlock_4( 27, 18.5,place);
 
-  // أعمدة إنارة على جانبي الشوارع
+  // إنارة الشوارع
   for(const p of [-36,-14,14,36]){
     lamp(p,-22); lamp(p,22);
     lamp(-22,p); lamp(22,p);
   }
 
-  // بوابة انتقال للحي التالي
+  // بوابة انتقال للحي المجاور
   const gate=box(3.4,3.6,.25,'#23222b',0,1.8,-L/2+2);
   const sign=label(nextLabel,3.2,.8); sign.position.set(0,4.2,-L/2+2.3); scene.add(sign);
   door(0,-L/2+3.6,nextDistrictId,'الانتقال إلى '+nextLabel,gate);
@@ -360,15 +372,12 @@ function buildShop(id){
   door(0,3.8,'district_1','الخروج إلى الحي',d);
 }
 
-/* ---------- المشاهد والأحياء ---------- */
+/* ---------- إدارة المشاهد ---------- */
 const DISTRICTS={
-  district_1:{name:'الحي الأول (94×74)',mode:'wall',next:'district_2',nextLabel:'الحي التجاري'},
-  district_2:{name:'الحي الثاني · التجاري (94×74)',mode:'commercial',next:'district_1',nextLabel:'الحي الأول'}
+  district_1:{name:'الحي الأول (94×74)',next:'district_2',nextLabel:'الحي الثاني'},
+  district_2:{name:'الحي الثاني (94×74)',next:'district_1',nextLabel:'الحي الأول'}
 };
-
-function isInsideShop(id){
-  return !DISTRICTS[id];
-}
+const isInsideShop=id=>!DISTRICTS[id];
 
 function load(to){
   const from=scene?place:null;
@@ -379,7 +388,7 @@ function load(to){
   scene.add(hemi,sun);
 
   if(DISTRICTS[to]){
-    buildDistrict(DISTRICTS[to].mode,DISTRICTS[to].next,DISTRICTS[to].nextLabel);
+    buildDistrict(DISTRICTS[to].next,DISTRICTS[to].nextLabel);
   }else{
     buildShop(to);
   }
