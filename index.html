@@ -151,14 +151,12 @@ function makeGrittyBrickTexture(baseHex,rx=3,ry=4,grime=0.14){
       const tone=(n-0.5)*0.12 - (r>5 ? grime*0.4 : 0);
       g.fillStyle=shiftHex(baseHex,tone);
       g.fillRect(col*bw+offset+1,r*bh+1,bw-2,bh-2);
-      // بقع رطوبة وتآكل بسيطة داخل الطوب
       if(n>0.72){
         g.fillStyle=shiftHex(baseHex,-0.18);
         g.fillRect(col*bw+offset+2,r*bh+2,3,2);
       }
     }
   }
-  // آثار رطوبة سفلية واقعية قرب الرصيف
   for(let x=0;x<64;x+=2){
     const h=Math.floor(hash2D(x,99)*10*grime*8);
     if(h>0){
@@ -179,7 +177,6 @@ function makeWindowPaneTexture(litWindow=false){
   const g=c.getContext('2d');
   g.fillStyle=litWindow?'#df9c3d':'#1f2c38';
   g.fillRect(0,0,32,32);
-  // ستارة أو عمق داخلي خفيف
   if(litWindow){
     g.fillStyle='#ffd27d';
     g.fillRect(5,6,9,18);
@@ -191,7 +188,6 @@ function makeWindowPaneTexture(litWindow=false){
     g.fillStyle='#2a3b4a';
     g.fillRect(18,12,8,14);
   }
-  // قضبان إطار النافذة
   g.fillStyle='#181a21';
   g.fillRect(15,0,2,32);
   g.fillRect(0,15,32,2);
@@ -213,11 +209,9 @@ function makeRoadTexture(rx=2,ry=12){
     g.fillStyle=shiftHex('#1a1c24',(n-0.5)*0.08);
     g.fillRect(x,y,2,2);
   }
-  // تشققات وآثار مرور خفيفة على الأسفلت
   g.fillStyle='#101116';
   g.fillRect(14,12,10,2); g.fillRect(18,14,2,8);
   g.fillRect(42,40,12,2);
-  // خط أوسط متقطع متآكل قليلاً
   g.fillStyle='#b8ad84';
   g.fillRect(30,8,4,18);
   g.fillRect(30,38,4,16);
@@ -311,14 +305,12 @@ function balcony(parent,x,y,z,w=2.4){
 }
 
 function acUnit(parent,x,y,z){
-  // وحدة تكييف خارجية واقعية بشبكة تهوية
   box(.85,.62,.48,'#6c707a',x,y,z,parent);
   box(.42,.42,.04,'#252830',x-.14,y,z+.25,parent);
   box(.24,.36,.04,'#494d57',x+.22,y,z+.25,parent);
 }
 
 function fireEscape(parent,x,h,z){
-  // سلم معدني جانبي واقعي
   const railX=x;
   for(let y=1.5;y<h-.5;y+=1.6){
     box(.07,.07,1.1,'#20222a',railX,y,z+.55,parent);
@@ -331,7 +323,6 @@ function fireEscape(parent,x,h,z){
 }
 
 function roofDetails(parent,w,d,h,seed){
-  // خزان مياه أو غرفة سطح صغيرة واقعية
   if(seed%2===0){
     box(2.2,1.4,2.2,'#464a54',-w/4,h+1.0,0,parent);
     box(2.4,.16,2.4,'#292c34',-w/4,h+1.75,0,parent);
@@ -351,19 +342,14 @@ function createHouseOrBuilding(x,z,rotY,spec,id){
   const bd=spec.d||SCALE.bldgD;
   const wallMat=new THREE.MeshLambertMaterial({map:makeGrittyBrickTexture(spec.brick,3,Math.max(2,floors+1),spec.grime??0.16)});
 
-  // قاعدة خرسانية/حجرية واقعية
   box(bw+.35,.45,bd+.35,'#252730',0,.225,0,g);
-  // جسم المبنى أو المنزل
   box(bw,h,bd,wallMat,0,h/2,0,g);
-  // أكتاف زاوية وتفاصيل حجرية
   for(const sx of [-1,1])for(const sz of [-1,1]){
     box(.45,h,.45,'#22242c',sx*(bw/2-.2),h/2,sz*(bd/2-.2),g);
   }
-  // كورنيش علوي بارز
   box(bw+.6,.24,bd+.6,'#20222a',0,h-.1,0,g);
   box(bw+.75,.26,bd+.75,'#2f323e',0,h+.18,0,g);
 
-  // سقف مائل للمنازل الريفية/المنخفضة أو تفاصيل سطح للمباني
   if(spec.pitchedRoof){
     box(bw+.5,.35,bd*.55,'#3b2a24',0,h+.55,-bd*.2,g);
     box(bw+.5,.35,bd*.55,'#2f221d',0,h+.55,bd*.2,g);
@@ -391,7 +377,6 @@ function createHouseOrBuilding(x,z,rotY,spec,id){
     fireEscape(g,bw/2-.4,h,frontZ);
   }
 
-  // باب رئيسي
   box(1.5,2.4,.24,'#22242c',0,1.2,frontZ+.08,g);
   slot(g,`${id}-door`,'door',0,1.08,1.15,2.1);
 }
@@ -406,7 +391,6 @@ function createShopBuilding(x,z,rotY,spec,id){
   box(w+.65,.28,d+.65,'#22242c',0,h+.14,0,g);
 
   const frontZ=d/2;
-  // مظلة محل مائلة ودعامات معدنية ومكيف علوي
   box(w-.3,.16,1.3,spec.awning||'#3b2923',0,2.75,frontZ+.62,g);
   for(const ax of [-w/2+.8,w/2-.8]){
     box(.08,2.75,.08,'#1d1f26',ax,1.375,frontZ+1.2,g);
@@ -485,7 +469,6 @@ function buildBlockBase(bx,bz){
   box(SCALE.blockW,.14,SCALE.alleyWidth,'#34333b',bx,-.02,bz);
 }
 
-// نشر عشوائي من الـ 20 مثالاً على 4 مواقع داخل كل بلوك مع الحفاظ على الزقاق والممرات
 function buildRandomizedBlock(bx,bz,prefix,rngSeed){
   buildBlockBase(bx,bz);
   const spots=[
