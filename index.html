@@ -13,17 +13,20 @@ header{display:flex;gap:12px;align-items:center;justify-content:space-between;pa
 h1{font-size:18px}
 #info{color:var(--muted);font-size:13px}
 main{flex:1;min-height:0;position:relative}
-canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;display:block;touch-action:none;cursor:crosshair}
-
-/* مؤشر التصويب والتفاعل وسط الشاشة */
-#hud{position:absolute;inset:0;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
-#reticle{width:8px;height:8px;border:2px solid rgba(255,255,255,.65);border-radius:50%;transition:transform .12s,border-color .12s,background .12s}
-#reticle.active{transform:scale(1.6);border-color:var(--accent);background:rgba(255,204,85,.35)}
-#prompt{background:rgba(20,22,31,.85);border:1px solid var(--accent);color:var(--ink);padding:4px 12px;border-radius:6px;font-size:13px;font-weight:700;opacity:0;transition:opacity .12s}
-#prompt.show{opacity:1}
-
+canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;display:block;touch-action:none}
+#reticle{
+  position:absolute;left:50%;top:50%;width:10px;height:10px;
+  transform:translate(-50%,-50%);border:2px solid rgba(255,233,176,.85);
+  border-radius:50%;pointer-events:none;box-shadow:0 0 6px rgba(0,0,0,.7)
+}
+#prompt{
+  position:absolute;left:50%;bottom:18px;transform:translateX(-50%);
+  background:rgba(20,22,31,.88);border:1px solid rgba(255,204,85,.5);
+  color:var(--ink);padding:6px 14px;border-radius:8px;font-size:13px;
+  pointer-events:none;display:none
+}
 nav{flex-wrap:wrap;display:flex;gap:8px;padding:8px 16px;background:var(--panel);justify-content:center}
-button{user-select:none;touch-action:none;font:inherit;border:0;border-radius:6px;padding:8px 14px;background:#343950;color:var(--ink);cursor:pointer}
+button{user-select:none;touch-action:none;font:inherit;border:0;border-radius:6px;padding:8px 18px;background:#343950;color:var(--ink);cursor:pointer}
 button.main{background:var(--accent);color:#221a05;font-weight:700}
 button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 dialog{margin:auto;background:var(--panel);color:var(--ink);border:2px solid var(--accent);border-radius:10px;padding:18px;width:min(360px,92vw)}
@@ -35,20 +38,17 @@ input{width:100%;color:var(--muted)}
 </style>
 </head>
 <body>
-<header><h1>مدينة البكسل</h1><span id="info"></span></header>
+<header>
+  <h1>مدينة البكسل</h1>
+  <span id="info"></span>
+</header>
 <main>
-  <canvas id="c" aria-label="المدينة: استعمل WASD للحركة، الماوس للنظر، و E للتفاعل والدخول"></canvas>
-  <div id="hud">
-    <div id="reticle"></div>
-    <div id="prompt"></div>
-  </div>
+  <canvas id="c" aria-label="المدينة: تحرك بـ WASD، استدر بالماوس، وتفاعل بزر E"></canvas>
+  <div id="reticle" aria-hidden="true"></div>
+  <div id="prompt"></div>
 </main>
 <nav dir="ltr">
-  <button id="sl" aria-label="يسار (A)">◄ A</button>
-  <button id="f" aria-label="أمام (W)">▲ W</button>
-  <button id="b" aria-label="خلف (S)">▼ S</button>
-  <button id="sr" aria-label="يمين (D)">D ►</button>
-  <button id="enter" class="main">[E] تفاعل</button>
+  <button id="eBtn" class="main">تفاعل / مؤشر (E)</button>
   <button id="time">معاينة الوقت</button>
 </nav>
 <dialog id="dlg">
@@ -57,8 +57,12 @@ input{width:100%;color:var(--muted)}
   <img id="prev" alt="" hidden>
   <input id="file" type="file" accept="image/*">
   <p id="err"></p>
-  <div class="row"><button id="del">إزالة الصورة</button><button id="close" class="main">إغلاق</button></div>
+  <div class="row">
+    <button id="del">إزالة الصورة</button>
+    <button id="close" class="main">إغلاق</button>
+  </div>
 </dialog>
+
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
@@ -76,19 +80,29 @@ const PRICE={
 };
 
 let renderer;
-try{renderer=new THREE.WebGLRenderer({canvas:cv,antialias:false})}catch(e){$('info').textContent='متصفحك لا يدعم العرض ثلاثي الأبعاد (WebGL).';throw e}
+try{renderer=new THREE.WebGLRenderer({canvas:cv,antialias:false})}
+catch(e){$('info').textContent='متصفحك لا يدعم العرض ثلاثي الأبعاد (WebGL).';throw e}
+
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure=1.05;
 
 const camera=new THREE.PerspectiveCamera(70,1,.4,120);
+camera.rotation.order='YXZ';
+
 const composer=new EffectComposer(renderer);
-const renderPass=new RenderPass(new THREE.Scene(),camera); composer.addPass(renderPass);
-const bloom=new UnrealBloomPass(new THREE.Vector2(1,1),.6,.5,.84); composer.addPass(bloom);
+const renderPass=new RenderPass(new THREE.Scene(),camera);
+composer.addPass(renderPass);
+const bloom=new UnrealBloomPass(new THREE.Vector2(1,1),.6,.5,.84);
+composer.addPass(bloom);
 
 /* ---------- الحفظ المحلي ---------- */
-let saved={}; try{saved=JSON.parse(localStorage.getItem('city')||'{}')}catch(e){}
-function persist(){try{localStorage.setItem('city',JSON.stringify(saved))}catch(e){$('err').textContent='الصورة معروضة لكن تعذّر حفظها في المتصفح.'}}
+let saved={};
+try{saved=JSON.parse(localStorage.getItem('city')||'{}')}catch(e){}
+function persist(){
+  try{localStorage.setItem('city',JSON.stringify(saved))}
+  catch(e){$('err').textContent='الصورة معروضة لكن تعذّر حفظها في المتصفح.'}
+}
 
 /* ---------- أدوات البناء ---------- */
 let scene, slots=[], doors=[], lamps=[], lit=[], bounds, sun, hemi, place='street';
@@ -100,18 +114,21 @@ function box(w,h,d,c,x,y,z,parent=scene){
 function label(text,w,h){
   const c=document.createElement('canvas'); c.width=128; c.height=Math.round(128*h/w);
   const g=c.getContext('2d'); g.fillStyle='#2b2a33'; g.fillRect(0,0,c.width,c.height);
-  g.fillStyle='#ffe9b0'; g.font=`bold ${Math.min(c.height*.65,24)}px sans-serif`; g.textAlign='center'; g.textBaseline='middle'; g.fillText(text,64,c.height/2);
+  g.fillStyle='#ffe9b0'; g.font=`bold ${Math.min(c.height*.65,24)}px sans-serif`;
+  g.textAlign='center'; g.textBaseline='middle'; g.fillText(text,64,c.height/2);
   const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.magFilter=THREE.NearestFilter;
   return new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t}));
 }
-function facade(x,z,rot){const f=new THREE.Group();f.position.set(x,0,z);f.rotation.y=rot;scene.add(f);return f}
+function facade(x,z,rot){
+  const f=new THREE.Group(); f.position.set(x,0,z); f.rotation.y=rot; scene.add(f); return f;
+}
 const baseColor={window:'#9ed0e8',glass:'#b8dde8',wall:'#d8d2c4',board:'#e9e2cf',door:'#6d4a35'};
-
 function slot(f,id,type,x,y,w,h){
   box(w+.14,h+.14,.08,'#2b2a33',x,y,.04,f);
   const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),mat(baseColor[type]));
   m.position.set(x,y,.12); f.add(m);
-  const s={id,type,w,h,mesh:m,frame:f,x,y,pic:null}; m.userData.slot=s; slots.push(s);
+  const s={id,type,w,h,mesh:m,frame:f,x,y,pic:null};
+  m.userData.slot=s; slots.push(s);
   if(type==='window'&&[...id].reduce((a,c)=>a+c.charCodeAt(0),0)%3===0)lit.push(m);
   apply(s);
 }
@@ -123,28 +140,34 @@ function apply(s){
     if(scene!==owner||saved[s.id]!==url||s.pic){t.dispose();return}
     t.colorSpace=THREE.SRGBColorSpace;
     const k=Math.min(s.w/t.image.width,s.h/t.image.height);
-    const m=new THREE.Mesh(new THREE.PlaneGeometry(t.image.width*k,t.image.height*k),new THREE.MeshBasicMaterial({map:t,transparent:true,fog:false}));
+    const m=new THREE.Mesh(
+      new THREE.PlaneGeometry(t.image.width*k,t.image.height*k),
+      new THREE.MeshBasicMaterial({map:t,transparent:true,fog:false})
+    );
     m.position.set(s.x,s.y,.15); m.userData.slot=s; s.frame.add(m); s.pic=m;
   });
 }
-function door(x,z,to,text,hit){const d={x,z,to,label:text};doors.push(d);if(hit)hit.userData.door=d}
+function door(x,z,to,text,hit){
+  const d={x,z,to,label:text}; doors.push(d); if(hit)hit.userData.door=d;
+}
 
 function building(side,z,len,floors,color,id,half){
   const h=floors*2.4+2;
-  box(6,h,len,color,side*(half+3),h/2,z); box(6.3,.25,len+.3,'#3b3743',side*(half+3),h+.12,z);
+  box(6,h,len,color,side*(half+3),h/2,z);
+  box(6.3,.25,len+.3,'#3b3743',side*(half+3),h+.12,z);
   const f=facade(side*half,z,-side*Math.PI/2), n=Math.floor((len-.6)/2);
   for(let r=0;r<floors;r++)for(let i=0;i<n;i++)slot(f,`${id}-${r}-${i}`,'window',(i-(n-1)/2)*2,3.2+r*2.4,1.1,1.2);
   slot(f,id+'-door','door',0,1.05,1.1,2.1);
 }
 function shop(side,z,color,name,id,half){
-  box(6,5.6,8,color,side*(half+3),2.8,z); box(6.3,.25,8.3,'#3b3743',side*(half+3),5.7,z);
+  box(6,5.6,8,color,side*(half+3),2.8,z);
+  box(6.3,.25,8.3,'#3b3743',side*(half+3),5.7,z);
   const f=facade(side*half,z,-side*Math.PI/2);
   const sign=label(name,6,.9); sign.position.set(0,3.1,.12); f.add(sign);
   slot(f,id+'-glass','glass',-1.2,1.45,4,2);
   const d=box(1.5,2.5,.12,'#4a3427',2.5,1.25,.07,f);
-  const glassInDoor=box(1,.9,.02,'#9ed0e8',0,.55,.07,d);
+  box(1,.9,.02,'#9ed0e8',0,.55,.07,d);
   door(side*(half-.8),z+side*2.5,id,'دخول '+name,d);
-  glassInDoor.userData.door=d.userData.door;
   for(let i=0;i<3;i++)slot(f,`${id}-up${i}`,'window',(i-1)*2.3,4.55,1.1,1.1);
 }
 function stickers(side,z,half,id){
@@ -154,14 +177,17 @@ function stickers(side,z,half,id){
 }
 function lamp(x,z){
   box(.14,3.6,.14,'#33323b',x,1.8,z);
-  const head=new THREE.MeshBasicMaterial({color:'#77757f'}); box(.45,.3,.45,head,x,3.7,z);
-  const light=new THREE.PointLight('#ffc064',0,14,1.4); light.position.set(x,3.5,z); scene.add(light);
+  const head=new THREE.MeshBasicMaterial({color:'#77757f'});
+  box(.45,.3,.45,head,x,3.7,z);
+  const light=new THREE.PointLight('#ffc064',0,14,1.4);
+  light.position.set(x,3.5,z); scene.add(light);
   lamps.push({light,head});
 }
 
 /* ---------- المشاهد ---------- */
 const NAMES={street:'الشارع الرئيسي',alley:'زقاق الحي القديم',cafe:'المقهى',books:'المكتبة',craft:'محل الحرفيين'};
 const INSIDE={cafe:'#8a5f48',books:'#5b688f',craft:'#7a7654'};
+
 function buildStreet(){
   box(60,.1,80,'#6f6a62',0,-.12,-4);
   const H=5; bounds={x:H-.4,z0:-30,z1:22};
@@ -173,43 +199,59 @@ function buildStreet(){
   building(-1,-18,9,3,'#7c86b0','b3',H);
   building(1,16,10,2,'#8fa66b','b4',H); shop(1,6,'#a5677f','المكتبة','books',H);
   building(1,-3,9,3,'#8d7a9e','b5',H); shop(1,-12.5,'#b98555','الحرفيون','craft',H);
+
   for(const s of [-1,1])box(4,7,1,'#8a6f62',s*3.6,3.5,-31);
-  const gate=box(3.2,4,.2,'#23222b',0,2,-31); const a=label('الزقاق',2.6,.7); a.position.set(0,4.5,-30.4); scene.add(a);
-  box(3.2,3,1,'#8a6f62',0,6.4,-31); door(0,-29.6,'alley','دخول الزقاق',gate);
+  const gate=box(3.2,4,.2,'#23222b',0,2,-31);
+  const a=label('الزقاق',2.6,.7); a.position.set(0,4.5,-30.4); scene.add(a);
+  box(3.2,3,1,'#8a6f62',0,6.4,-31);
+  door(0,-29.6,'alley','دخول الزقاق',gate);
+
   for(let z=18;z>-30;z-=12){lamp(-3.6,z);lamp(3.6,z-6)}
 }
 function buildAlley(){
   box(40,.1,60,'#5d5850',0,-.12,-4);
   const H=3; bounds={x:H-.4,z0:-20,z1:13};
   box(6,.1,38,'#4c4a50',0,-.05,-4);
-  building(-1,8,10,3,'#a9806a','a1',H); stickers(-1,-1,H,'w130'); building(-1,-13,10,2,'#6f8a96','a2',H);
+  building(-1,8,10,3,'#a9806a','a1',H); stickers(-1,-1,H,'w130');
+  building(-1,-13,10,2,'#6f8a96','a2',H);
   building(1,3,12,3,'#b0965f','a3',H); building(1,-11,10,2,'#8f6f7c','a4',H);
   box(8,7,1,'#8a6f62',0,3.5,-22);
-  const gate=box(3,3.4,.2,'#23222b',0,1.7,15); const a=label('الشارع',2.4,.7); a.rotation.y=Math.PI; a.position.set(0,3.9,14.8); scene.add(a);
+  const gate=box(3,3.4,.2,'#23222b',0,1.7,15);
+  const a=label('الشارع',2.4,.7); a.rotation.y=Math.PI; a.position.set(0,3.9,14.8); scene.add(a);
   door(0,13,'street','العودة إلى الشارع',gate);
   lamp(-2.3,6);lamp(2.3,-6);lamp(-2.3,-16);
 }
 function buildShop(id){
   bounds={x:6.4,z0:-4.4,z1:4.4};
-  box(14,.1,10,'#8b6b4a',0,-.05,0); for(let x=-6;x<7;x+=1.5)box(.05,.02,10,'#73563a',x,.02,0);
+  box(14,.1,10,'#8b6b4a',0,-.05,0);
+  for(let x=-6;x<7;x+=1.5)box(.05,.02,10,'#73563a',x,.02,0);
   const c=INSIDE[id];
-  box(14,5,.3,c,0,2.5,-5.15); box(.3,5,10,c,-7.15,2.5,0); box(.3,5,10,c,7.15,2.5,0); box(14,5,.3,c,0,2.5,5.15);
+  box(14,5,.3,c,0,2.5,-5.15); box(.3,5,10,c,-7.15,2.5,0);
+  box(.3,5,10,c,7.15,2.5,0); box(14,5,.3,c,0,2.5,5.15);
   const back=facade(0,-5,0), L=facade(-7,0,Math.PI/2), Rr=facade(7,0,-Math.PI/2);
   for(let r=0;r<2;r++)for(let i=0;i<4;i++)slot(back,`${id}-in-${r}-${i}`,'board',(i-1.5)*3,3.2-r*1.8,2.3,1.5);
-  for(let i=0;i<2;i++){slot(L,`${id}-left-${i}`,'board',(i-.5)*3.6,2.2,2.3,1.6);slot(Rr,`${id}-right-${i}`,'board',(i-.5)*3.6,2.2,2.3,1.6)}
-  const d=box(1.7,2.9,.12,'#4a3427',0,1.45,4.95); door(0,3.8,'street','الخروج إلى الشارع',d);
+  for(let i=0;i<2;i++){
+    slot(L,`${id}-left-${i}`,'board',(i-.5)*3.6,2.2,2.3,1.6);
+    slot(Rr,`${id}-right-${i}`,'board',(i-.5)*3.6,2.2,2.3,1.6);
+  }
+  const d=box(1.7,2.9,.12,'#4a3427',0,1.45,4.95);
+  door(0,3.8,'street','الخروج إلى الشارع',d);
 }
 
-/* ---------- اللاعب (منظور الشخص الأول: WASD + E) ---------- */
-const pos=new THREE.Vector3(); let yaw=0, pitch=0, step=0;
+/* ---------- اللاعب والمنظور ---------- */
+const pos=new THREE.Vector3();
+let yaw=0, pitch=0, step=0;
 const EYE=1.64;
 
 function load(to){
   const from=scene?place:null;
   scene?.traverse(o=>{if(o.isMesh)free(o)});
-  scene=new THREE.Scene(); slots=[];doors=[];lamps=[];lit=[]; place=to; renderPass.scene=scene;
-  hemi=new THREE.HemisphereLight('#ffffff','#776a5c',1.6); sun=new THREE.DirectionalLight('#fff3dc',1.6); sun.position.set(6,14,8); scene.add(hemi,sun);
+  scene=new THREE.Scene(); slots=[]; doors=[]; lamps=[]; lit=[]; place=to; renderPass.scene=scene;
+  hemi=new THREE.HemisphereLight('#ffffff','#776a5c',1.6);
+  sun=new THREE.DirectionalLight('#fff3dc',1.6); sun.position.set(6,14,8);
+  scene.add(hemi,sun);
   to==='street'?buildStreet():to==='alley'?buildAlley():buildShop(to);
+
   const back=doors.find(d=>d.to===from);
   pitch=0;
   if(INSIDE[to]){pos.set(0,0,2.5);yaw=0}
@@ -218,7 +260,7 @@ function load(to){
   else{pos.set(0,0,19);yaw=0}
 }
 
-/* ---------- الوقت: دورة 24 دقيقة ---------- */
+/* ---------- الإضاءة ---------- */
 let preview=null;
 function cycle(){return preview??(Date.now()/60000)%24}
 function darkness(t){
@@ -230,7 +272,7 @@ function darkness(t){
   return s(1-(t-24+k)/(2*k));
 }
 const day=new THREE.Color('#8ecaf0'), night=new THREE.Color('#0d1230'), sunset=new THREE.Color('#f08a5d');
-const near=()=>doors.find(d=>Math.hypot(pos.x-d.x,pos.z-d.z)<2.3);
+const near=()=>doors.find(d=>Math.hypot(pos.x-d.x,pos.z-d.z)<2.1);
 
 function lighting(){
   const inside=!!INSIDE[place], k=inside?0:darkness(cycle()), dusk=inside?0:1-Math.abs(k*2-1);
@@ -241,108 +283,101 @@ function lighting(){
   for(const m of lit){m.material.emissive.set('#ffc85a');m.material.emissiveIntensity=k*.6}
 }
 
-/* ---------- التحكم (WASD حركة ألعاب الفيديو + E للتفاعل + ماوس للنظر) ---------- */
+/* ---------- التحكم بـ WASD + الماوس + زر E ---------- */
 const keys=new Set();
-const MAP={
-  KeyW:'f', ArrowUp:'f',
-  KeyS:'b', ArrowDown:'b',
-  KeyA:'sl', ArrowLeft:'sl',
-  KeyD:'sr', ArrowRight:'sr'
-};
-
 const ray=new THREE.Raycaster();
-const CENTER=new THREE.Vector2(0,0);
-let aimed=null; // العنصر الذي يشير إليه المؤشر وسط الشاشة
+let current=null, pointed=null;
 
-function getAimTarget(){
-  ray.setFromCamera(CENTER,camera);
-  const hits=ray.intersectObjects(scene.children,true);
-  for(const h of hits){
-    if(h.distance>6)break; // مدى التفاعل بالمؤشر
-    const obj=h.object;
-    const data=obj.userData.slot||obj.userData.door?obj.userData:obj.parent?.userData;
-    if(data?.door)return {type:'door',door:data.door,text:`[E] ${data.door.label}`};
-    if(data?.slot)return {type:'slot',slot:data.slot,text:`[E] ${PRICE[data.slot.type].split(':')[0]}`};
+function toggleCursor(){
+  if($('dlg').open)return;
+  if(document.pointerLockElement===cv){
+    document.exitPointerLock();
+  }else{
+    cv.requestPointerLock?.();
   }
-  const d=near();
-  if(d)return {type:'door',door:d,text:`[E] ${d.label}`};
-  return null;
 }
 
-function interact(){
+function inspectTarget(){
   if($('dlg').open)return;
-  const target=aimed||getAimTarget();
-  if(!target)return;
-  if(target.type==='door')load(target.door.to);
-  else if(target.type==='slot')openSlot(target.slot);
+  if(pointed?.door){
+    load(pointed.door.to);
+    return;
+  }
+  if(pointed?.slot){
+    if(document.pointerLockElement===cv)document.exitPointerLock();
+    openSlot(pointed.slot);
+    return;
+  }
+  const d=near();
+  if(d)load(d.to);
 }
 
 addEventListener('keydown',e=>{
   if($('dlg').open)return;
-  if(MAP[e.code]){keys.add(MAP[e.code]);e.preventDefault()}
-  if((e.code==='KeyE'||e.code==='Enter')&&e.target.tagName!=='BUTTON'){e.preventDefault();interact()}
+  if(['KeyW','KeyA','KeyS','KeyD'].includes(e.code)){
+    keys.add(e.code); e.preventDefault();
+  }
+  if(e.code==='KeyE'){
+    e.preventDefault();
+    inspectTarget();
+  }
 });
-addEventListener('keyup',e=>keys.delete(MAP[e.code]));
+addEventListener('keyup',e=>keys.delete(e.code));
 addEventListener('blur',()=>keys.clear());
 
-for(const id of ['f','b','sl','sr']){
-  const b=$(id); b.onpointerdown=()=>keys.add(id);
-  b.onpointerup=b.onpointerleave=b.onpointercancel=()=>keys.delete(id);
-}
-$('enter').onclick=interact;
+// الاستدارة بالماوس عبر قفل المؤشر، أو بالسحب كبديل احتياطي
+let dragging=false, lastX=0, lastY=0;
+cv.addEventListener('click',()=>{
+  if($('dlg').open)return;
+  if(document.pointerLockElement!==cv){
+    cv.requestPointerLock?.();
+  }else if(pointed?.slot){
+    document.exitPointerLock();
+    openSlot(pointed.slot);
+  }else if(pointed?.door){
+    load(pointed.door.to);
+  }
+});
+cv.addEventListener('pointerdown',e=>{
+  if(e.button!==0||$('dlg').open)return;
+  dragging=true; lastX=e.clientX; lastY=e.clientY;
+});
+addEventListener('pointerup',()=>{dragging=false});
+addEventListener('mousemove',e=>{
+  if($('dlg').open)return;
+  const sens=0.0022;
+  if(document.pointerLockElement===cv){
+    yaw-=e.movementX*sens;
+    pitch=THREE.MathUtils.clamp(pitch-e.movementY*sens,-1.1,1.1);
+  }else if(dragging){
+    yaw-=(e.clientX-lastX)*0.005;
+    pitch=THREE.MathUtils.clamp(pitch-(e.clientY-lastY)*0.005,-1.1,1.1);
+    lastX=e.clientX; lastY=e.clientY;
+  }
+});
+
+$('eBtn').onclick=()=>{
+  if(document.pointerLockElement===cv)document.exitPointerLock();
+  else toggleCursor();
+};
 $('time').onclick=()=>{preview=preview===null?6:preview===6?12:preview===12?18:null};
 
-let current=null, drag=null;
 function openSlot(s){
-  if(document.pointerLockElement===cv)document.exitPointerLock();
-  current=s;keys.clear();
-  $('title').textContent=PRICE[s.type];$('err').textContent='';$('file').value='';
-  show();$('dlg').showModal();
+  current=s; keys.clear();
+  $('title').textContent=PRICE[s.type];
+  $('err').textContent=''; $('file').value='';
+  show(); $('dlg').showModal();
 }
-function show(){const u=saved[current.id];$('prev').hidden=!u;if(u)$('prev').src=u;$('del').hidden=!u}
-
-function clickAt(e){
-  const b=cv.getBoundingClientRect();
-  ray.setFromCamera(new THREE.Vector2((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1),camera);
-  const o=ray.intersectObjects(scene.children,true)[0]?.object; if(!o)return;
-  const data=o.userData.slot||o.userData.door?o.userData:o.parent?.userData;
-  if(data?.door&&near()===data.door)load(data.door.to);
-  else if(data?.slot)openSlot(data.slot);
+function show(){
+  const u=saved[current.id];
+  $('prev').hidden=!u; if(u)$('prev').src=u;
+  $('del').hidden=!u;
 }
-
-/* تحريك الكاميرا بالماوس (Pointer Lock للحاسوب + سحب للمس والماوس) */
-cv.onpointerdown=e=>{
-  if(!e.isPrimary)return;
-  if(e.pointerType==='mouse'&&!$('dlg').open&&document.pointerLockElement!==cv){
-    cv.requestPointerLock?.();
-  }
-  cv.setPointerCapture(e.pointerId);
-  drag={id:e.pointerId,x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,moved:false};
-};
-cv.onpointermove=e=>{
-  if(document.pointerLockElement===cv){
-    yaw-=e.movementX*.0024;
-    pitch=THREE.MathUtils.clamp(pitch-e.movementY*.002,-1.1,1.1);
-    return;
-  }
-  if(drag?.id!==e.pointerId)return;
-  if(Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)>6)drag.moved=true;
-  if(drag.moved){
-    yaw-=(e.clientX-drag.x)*.005;
-    pitch=THREE.MathUtils.clamp(pitch-(e.clientY-drag.y)*.004,-1.1,1.1);
-  }
-  drag.x=e.clientX; drag.y=e.clientY;
-};
-cv.onpointerup=e=>{
-  if(drag?.id!==e.pointerId)return;
-  if(!drag.moved&&document.pointerLockElement!==cv)clickAt(e);
-  drag=null;
-};
-cv.onpointercancel=()=>drag=null;
-
 $('file').onchange=e=>{
   const f=e.target.files[0]; if(!f)return;
-  if(!f.type.startsWith('image/')||f.size>500*1024){$('err').textContent='اختر صورة حجمها أقل من 500 كيلوبايت.';return}
+  if(!f.type.startsWith('image/')||f.size>500*1024){
+    $('err').textContent='اختر صورة حجمها أقل من 500 كيلوبايت.'; return;
+  }
   const rd=new FileReader(), s=current;
   rd.onload=()=>{saved[s.id]=rd.result;$('err').textContent='';persist();apply(s);show()};
   rd.readAsDataURL(f);
@@ -350,11 +385,24 @@ $('file').onchange=e=>{
 $('del').onclick=()=>{delete saved[current.id];persist();apply(current);show()};
 $('close').onclick=()=>$('dlg').close();
 
+function updatePointed(){
+  pointed=null;
+  ray.setFromCamera(new THREE.Vector2(0,0),camera);
+  ray.far=6.5;
+  const hit=ray.intersectObjects(scene.children,true)[0];
+  if(!hit)return;
+  const o=hit.object;
+  const data=o.userData.slot||o.userData.door?o.userData:o.parent?.userData;
+  if(data?.slot)pointed={slot:data.slot,text:`[E] ${PRICE[data.slot.type]}`};
+  else if(data?.door)pointed={door:data.door,text:`[E] ${data.door.label}`};
+}
+
 function resize(){
   const w=cv.clientWidth,h=cv.clientHeight; if(!w||!h)return;
   const ratio=Math.min(1,420/h);
   renderer.setPixelRatio(ratio);
-  renderer.setSize(w,h,false); camera.aspect=w/h; camera.fov=w<h?85:70; camera.updateProjectionMatrix();
+  renderer.setSize(w,h,false);
+  camera.aspect=w/h; camera.fov=w<h?85:70; camera.updateProjectionMatrix();
   composer.setPixelRatio(ratio); composer.setSize(w,h);
   bloom.resolution.set(w*ratio,h*ratio);
 }
@@ -363,39 +411,46 @@ new ResizeObserver(resize).observe(cv);
 const clock=new THREE.Clock();
 renderer.setAnimationLoop(()=>{
   const dt=Math.min(clock.getDelta(),.05), open=$('dlg').open;
-  const forward=open?0:keys.has('f')-keys.has('b'); // W / S
-  const strafe=open?0:keys.has('sr')-keys.has('sl'); // D / A
+  const forward=(open?0:(keys.has('KeyW')?1:0)-(keys.has('KeyS')?1:0));
+  const strafe=(open?0:(keys.has('KeyD')?1:0)-(keys.has('KeyA')?1:0));
 
   if(forward||strafe){
-    const len=Math.hypot(forward,strafe);
-    const nf=forward/len, ns=strafe/len;
-    // متجه الأمام (-sin(yaw), -cos(yaw)) ومتجه اليمين (cos(yaw), -sin(yaw))
-    const dx=(-Math.sin(yaw)*nf + Math.cos(yaw)*ns)*6*dt;
-    const dz=(-Math.cos(yaw)*nf - Math.sin(yaw)*ns)*6*dt;
-    pos.x=THREE.MathUtils.clamp(pos.x+dx,-bounds.x,bounds.x);
-    pos.z=THREE.MathUtils.clamp(pos.z+dz,bounds.z0,bounds.z1);
+    // اتجاه النظر الأفقي ويمينه
+    const fx=-Math.sin(yaw), fz=-Math.cos(yaw);
+    const rx=Math.cos(yaw),  rz=-Math.sin(yaw);
+    let vx=fx*forward+rx*strafe;
+    let vz=fz*forward+rz*strafe;
+    const len=Math.hypot(vx,vz);
+    if(len>0){vx/=len;vz/=len}
+
+    const speed=6*dt;
+    pos.x=THREE.MathUtils.clamp(pos.x+vx*speed,-bounds.x,bounds.x);
+    pos.z=THREE.MathUtils.clamp(pos.z+vz*speed,bounds.z0,bounds.z1);
     step+=dt*10;
   }
 
   const bob=(forward||strafe)?Math.sin(step)*.045:Math.sin(step)*.01;
   camera.position.set(pos.x,EYE+bob,pos.z);
-  camera.rotation.order='YXZ';
   camera.rotation.y=yaw;
   camera.rotation.x=pitch;
 
-  lighting(); composer.render();
+  lighting();
+  updatePointed();
+  composer.render();
 
-  aimed=getAimTarget();
-  $('reticle').classList.toggle('active',!!aimed);
-  $('prompt').textContent=aimed?aimed.text:'';
-  $('prompt').classList.toggle('show',!!aimed);
-  $('enter').textContent=aimed?aimed.text:'[E] تفاعل';
-  $('enter').disabled=!aimed;
-  $('enter').style.opacity=aimed?1:.45;
+  const d=near();
+  const hint=pointed?.text||(d?`[E] ${d.label}`:'');
+  if(hint){
+    $('prompt').style.display='block';
+    if($('prompt').textContent!==hint)$('prompt').textContent=hint;
+  }else{
+    $('prompt').style.display='none';
+  }
 
   const k=darkness(cycle()), t=cycle();
   const phase=INSIDE[place]?'داخل المحل':k===0?'نهار':k===1?'ليل':t>6&&t<18?'غروب':'شروق';
-  const txt=NAMES[place]+' · '+phase+(preview!==null?' (معاينة)':'');
+  const cursorState=document.pointerLockElement===cv?'الماوس مقفل (E للمؤشر)':'المؤشر حر (انقر للالتفات بالماوس)';
+  const txt=`${NAMES[place]} · ${phase}${preview!==null?' (معاينة)':''} · ${cursorState}`;
   if($('info').textContent!==txt)$('info').textContent=txt;
 });
 
