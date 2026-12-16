@@ -48,11 +48,11 @@ input{width:100%;color:var(--muted)}
   <div id="prompt"></div>
 </main>
 <nav dir="ltr">
-  <button id="eBtn" class="main">مؤشر / تفاعل (E)</button>
+  <button id="eBtn" class="main">تفاعل / مؤشر (E)</button>
 </nav>
 <dialog id="dlg">
   <h3 id="title"></h3>
-  <p>نسخة تجريبية: الصورة تُحفظ في متصفحك حالياً.</p>
+  <p>نسخة تجريبية: لا يوجد دفع، والصورة تُحفظ في متصفحك فقط.</p>
   <img id="prev" alt="" hidden>
   <input id="file" type="file" accept="image/*">
   <p id="err"></p>
@@ -62,27 +62,12 @@ input{width:100%;color:var(--muted)}
   </div>
 </dialog>
 
-<script type="importmap">
-{
-  "imports": {
-    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
-    "@supabase/supabase-js": "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm"
-  }
-}
-</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
-import {createClient} from '@supabase/supabase-js';
-
-/* ---------- إعدادات المزامنة الحية بين الزوار ----------
-   ضع رابط ومفتاح مشروعك من Supabase ليرى كل زوار الإنترنت بعضهم البعض،
-   وإذا تركتهما فارغين سيعمل تلقائياً بين تبويبات متصفحك للتجربة الفورية. */
-const SUPABASE_URL = '';
-const SUPABASE_ANON_KEY = '';
 
 const $=id=>document.getElementById(id), cv=$('c');
 const PRICE={
@@ -107,7 +92,7 @@ camera.rotation.order='YXZ';
 const composer=new EffectComposer(renderer);
 const renderPass=new RenderPass(new THREE.Scene(),camera);
 composer.addPass(renderPass);
-const bloom=new UnrealBloomPass(new THREE.Vector2(1,1),.55,.45,.82);
+const bloom=new UnrealBloomPass(new THREE.Vector2(1,1),.55,.45,.85);
 composer.addPass(bloom);
 
 /* ---------- الحفظ المحلي ---------- */
@@ -118,6 +103,42 @@ function persist(){
   catch(e){$('err').textContent='الصورة معروضة لكن تعذّر حفظها في المتصفح.'}
 }
 
+/* ---------- خامات بيكسلية نظيفة للأرضيات والأسطح ---------- */
+function makeRoadTexture(){
+  const c=document.createElement('canvas'); c.width=64; c.height=64;
+  const g=c.getContext('2d');
+  g.fillStyle='#191a20'; g.fillRect(0,0,64,64);
+  // حبيبات خفيفة منتظمة لمظهر بكسل نظيف
+  g.fillStyle='#21232b';
+  for(let y=0;y<64;y+=4)for(let x=0;x<64;x+=4){
+    if(((x+y)/4)%2===0)g.fillRect(x,y,2,2);
+  }
+  const t=new THREE.CanvasTexture(c);
+  t.colorSpace=THREE.SRGBColorSpace;
+  t.wrapS=t.wrapT=THREE.RepeatWrapping;
+  t.repeat.set(2,14);
+  t.magFilter=THREE.NearestFilter; t.minFilter=THREE.NearestFilter;
+  return t;
+}
+
+function makeSidewalkTexture(){
+  const c=document.createElement('canvas'); c.width=32; c.height=32;
+  const g=c.getContext('2d');
+  g.fillStyle='#8c8982'; g.fillRect(0,0,32,32);
+  g.fillStyle='#78756e';
+  g.fillRect(0,15,32,1);
+  g.fillRect(15,0,1,15);
+  const t=new THREE.CanvasTexture(c);
+  t.colorSpace=THREE.SRGBColorSpace;
+  t.wrapS=t.wrapT=THREE.RepeatWrapping;
+  t.repeat.set(1,20);
+  t.magFilter=THREE.NearestFilter; t.minFilter=THREE.NearestFilter;
+  return t;
+}
+
+const roadTex=makeRoadTexture();
+const sidewalkTex=makeSidewalkTexture();
+
 /* ---------- أدوات البناء ---------- */
 let scene, slots=[], doors=[], lamps=[], lit=[], bounds, sun, hemi, place='street';
 const mat=(c,o={})=>new THREE.MeshLambertMaterial({color:c,...o});
@@ -127,9 +148,9 @@ function box(w,h,d,c,x,y,z,parent=scene){
 }
 function label(text,w,h){
   const c=document.createElement('canvas'); c.width=128; c.height=Math.round(128*h/w);
-  const g=c.getContext('2d'); g.fillStyle='#23222b'; g.fillRect(0,0,c.width,c.height);
+  const g=c.getContext('2d'); g.fillStyle='#232430'; g.fillRect(0,0,c.width,c.height);
   g.strokeStyle='#ffcc55'; g.lineWidth=4; g.strokeRect(3,3,c.width-6,c.height-6);
-  g.fillStyle='#ffe9b0'; g.font=`bold ${Math.min(c.height*.62,23)}px sans-serif`;
+  g.fillStyle='#ffe9b0'; g.font=`bold ${Math.min(c.height*.62,22)}px sans-serif`;
   g.textAlign='center'; g.textBaseline='middle'; g.fillText(text,64,c.height/2);
   const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.magFilter=THREE.NearestFilter;
   return new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t}));
@@ -139,8 +160,8 @@ function facade(x,z,rot){
 }
 const baseColor={window:'#9ed0e8',glass:'#b8dde8',wall:'#d8d2c4',board:'#e9e2cf',door:'#6d4a35'};
 function slot(f,id,type,x,y,w,h){
-  box(w+.22,h+.22,.08,'#25242d',x,y,.04,f);
-  box(w+.14,.08,.06,'#17161c',x,y-h/2-.06,.05,f);
+  // إطار بسيط ونظيف حول النافذة/الباب/اللوحة
+  box(w+.18,h+.18,.1,'#252632',x,y,.04,f);
   const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),mat(baseColor[type]));
   m.position.set(x,y,.12); f.add(m);
   const s={id,type,w,h,mesh:m,frame:f,x,y,pic:null};
@@ -148,7 +169,7 @@ function slot(f,id,type,x,y,w,h){
   if(type==='window'&&[...id].reduce((a,c)=>a+c.charCodeAt(0),0)%3===0)lit.push(m);
   apply(s);
 }
-function free(o){o.geometry?.dispose();o.material?.map?.dispose();o.material?.dispose()}
+function free(o){o.geometry.dispose();o.material.map?.dispose();o.material.dispose()}
 function apply(s){
   if(s.pic){s.frame.remove(s.pic);free(s.pic);s.pic=null}
   const url=saved[s.id], owner=scene; if(!url)return;
@@ -167,201 +188,106 @@ function door(x,z,to,text,hit){
   const d={x,z,to,label:text}; doors.push(d); if(hit)hit.userData.door=d;
 }
 
+/* تحسين شكل المباني: قاعدة نظيفة، حواف رأسية بسيطة، وإفريز علوي بارز */
 function building(side,z,len,floors,color,id,half){
   const h=floors*2.4+2;
-  const bx=side*(half+3);
-  box(6,h,len,color,bx,h/2,z);
-  box(6.24,.45,len+.24,'#34313d',bx,.225,z);
-  for(let r=1;r<floors;r++){
-    box(6.16,.14,len+.16,'#3d3947',bx,2+r*2.4,z);
-  }
-  box(6.4,.3,len+.4,'#2d2a36',bx,h+.15,z);
+  const cx=side*(half+3);
+  // قاعدة سفلية مرتبة
+  box(6.2,.24,len+.2,'#343642',cx,.12,z);
+  // جسم المبنى الرئيسي
+  box(6,h,len,color,cx,h/2,z);
+  // أعمدة زاوية بسيطة لإبراز شكل المبنى
+  for(const dz of [-1,1])box(.28,h,.28,'#2c2e38',cx-side*2.92,h/2,z+dz*(len/2-.14));
+  // إفريز سقف بارز
+  box(6.45,.28,len+.36,'#2b2d38',cx,h+.14,z);
 
   const f=facade(side*half,z,-side*Math.PI/2), n=Math.floor((len-.6)/2);
-  for(let r=0;r<floors;r++)for(let i=0;i<n;i++)slot(f,`${id}-${r}-${i}`,'window',(i-(n-1)/2)*2,3.2+r*2.4,1.1,1.2);
+  for(let r=0;r<floors;r++){
+    // شريط فاصل خفيف بين الطوابق
+    if(r>0)box(len-.2,.08,.12,'#343642',0,2.0+r*2.4,.06,f);
+    for(let i=0;i<n;i++)slot(f,`${id}-${r}-${i}`,'window',(i-(n-1)/2)*2,3.2+r*2.4,1.1,1.2);
+  }
   slot(f,id+'-door','door',0,1.05,1.1,2.1);
 }
+
 function shop(side,z,color,name,id,half){
-  const bx=side*(half+3);
-  box(6,5.6,8,color,bx,2.8,z);
-  box(6.24,.4,8.24,'#34313d',bx,.2,z);
-  box(6.2,.18,8.2,'#3d3947',bx,3.75,z);
-  box(6.4,.3,8.4,'#2d2a36',bx,5.75,z);
+  const cx=side*(half+3);
+  box(6.2,.24,8.2,'#343642',cx,.12,z);
+  box(6,5.6,8,color,cx,2.8,z);
+  // مظلة علوية بسيطة فوق واجهة المحل
+  box(1.1,.16,7.6,'#2b2d38',side*(half-.45),2.65,z);
+  box(6.45,.28,8.36,'#2b2d38',cx,5.74,z);
 
   const f=facade(side*half,z,-side*Math.PI/2);
-  const sign=label(name,6,.9); sign.position.set(0,3.15,.12); f.add(sign);
-  slot(f,id+'-glass','glass',-1.2,1.45,4,2);
-  const d=box(1.5,2.5,.12,'#4a3427',2.5,1.25,.07,f);
-  box(1,.9,.02,'#9ed0e8',0,.55,.07,d);
+  const sign=label(name,6,.85); sign.position.set(0,3.25,.12); f.add(sign);
+  slot(f,id+'-glass','glass',-1.2,1.4,4,1.95);
+  const d=box(1.5,2.45,.12,'#4a3427',2.5,1.225,.07,f);
+  box(1,.88,.02,'#9ed0e8',0,.55,.07,d);
   door(side*(half-.8),z+side*2.5,id,'دخول '+name,d);
-  for(let i=0;i<3;i++)slot(f,`${id}-up${i}`,'window',(i-1)*2.3,4.65,1.1,1.1);
+  for(let i=0;i<3;i++)slot(f,`${id}-up${i}`,'window',(i-1)*2.3,4.6,1.1,1.05);
 }
+
 function stickers(side,z,half,id){
-  box(1,3.6,7,'#b9b2a3',side*(half+.5),1.8,z);
-  box(1.2,.25,7.2,'#34313d',side*(half+.5),3.7,z);
+  const cx=side*(half+.5);
+  box(1.15,.22,7.15,'#343642',cx,.11,z);
+  box(1,3.6,7,'#b9b2a3',cx,1.8,z);
+  box(1.25,.24,7.25,'#2b2d38',cx,3.72,z);
   const f=facade(side*half,z,-side*Math.PI/2);
-  for(let r=0;r<3;r++)for(let i=0;i<6;i++)slot(f,`${id}-${r}-${i}`,'wall',(i-2.5)*1.05,.8+r*.9,.8,.65);
+  for(let r=0;r<3;r++)for(let i=0;i<6;i++)slot(f,`${id}-${r}-${i}`,'wall',(i-2.5)*1.05,.85+r*.9,.8,.65);
 }
+
 function lamp(x,z){
-  box(.16,3.6,.16,'#33323b',x,1.8,z);
-  box(.28,.12,.28,'#26252d',x,3.55,z);
+  // عمود إنارة نظيف بتأثير ضوئي واضح على الشارع
+  box(.16,3.7,.16,'#2c2e38',x,1.85,z);
+  box(.55,.12,.16,'#2c2e38',x+(x<0?.2:-.2),3.7,z);
   const head=new THREE.MeshBasicMaterial({color:'#77757f'});
-  box(.48,.32,.48,head,x,3.75,z);
-  const light=new THREE.PointLight('#ffc064',0,15,1.35);
-  light.position.set(x,3.55,z); scene.add(light);
+  box(.42,.24,.36,head,x+(x<0?.38:-.38),3.6,z);
+  const light=new THREE.PointLight('#ffc36b',0,18,1.25);
+  light.position.set(x+(x<0?.38:-.38),3.45,z);
+  scene.add(light);
   lamps.push({light,head});
 }
-
-/* ---------- الزوار الآخرون (بشفافية 50% داخل نفس المشهد فقط) ---------- */
-const MY_ID = Math.random().toString(36).slice(2, 10);
-const MY_COLOR = ['#ffd166','#06d6a0','#70d6ff','#ff9770','#c77dff'][Math.floor(Math.random()*5)];
-const peers = new Map(); // id -> { x, z, yaw, place, color, seen, mesh }
-
-function createVisitorMesh(color){
-  const g = new THREE.Group();
-  const bodyMat = new THREE.MeshLambertMaterial({
-    color,
-    transparent: true,
-    opacity: 0.5,
-    depthWrite: false
-  });
-  const headMat = new THREE.MeshLambertMaterial({
-    color: '#f4e8d8',
-    transparent: true,
-    opacity: 0.5,
-    depthWrite: false
-  });
-  // جسم بكسلي بسيط
-  const body = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.95, 0.28), bodyMat);
-  body.position.y = 0.85;
-  const head = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.36, 0.36), headMat);
-  head.position.y = 1.54;
-  g.add(body, head);
-  return g;
-}
-
-function syncPeersInScene(){
-  const now = Date.now();
-  for(const [id, p] of peers){
-    // إزالة الزائر إذا انقطع اتصاله لأكثر من 6 ثوانٍ
-    if(now - p.seen > 6000){
-      if(p.mesh){
-        scene.remove(p.mesh);
-        p.mesh.traverse(free);
-      }
-      peers.delete(id);
-      continue;
-    }
-    // عزل المشاهد: يظهر الزائر فقط إذا كان في نفس الشارع أو المحل
-    if(p.place !== place){
-      if(p.mesh){
-        scene.remove(p.mesh);
-        p.mesh.traverse(free);
-        p.mesh = null;
-      }
-      continue;
-    }
-    if(!p.mesh){
-      p.mesh = createVisitorMesh(p.color || '#ffd166');
-      p.mesh.position.set(p.x, 0, p.z);
-      scene.add(p.mesh);
-    }
-    // حركة ناعمة نحو الإحداثيات المستلمة
-    p.mesh.position.x = THREE.MathUtils.lerp(p.mesh.position.x, p.x, 0.22);
-    p.mesh.position.z = THREE.MathUtils.lerp(p.mesh.position.z, p.z, 0.22);
-    p.mesh.rotation.y = p.yaw;
-  }
-}
-
-function handleVisitorPacket(data){
-  if(!data || data.id === MY_ID) return;
-  if(data.type === 'leave'){
-    const old = peers.get(data.id);
-    if(old?.mesh){ scene.remove(old.mesh); old.mesh.traverse(free); }
-    peers.delete(data.id);
-    return;
-  }
-  const existing = peers.get(data.id);
-  if(existing){
-    existing.x = data.x;
-    existing.z = data.z;
-    existing.yaw = data.yaw;
-    existing.place = data.place;
-    existing.color = data.color;
-    existing.seen = Date.now();
-  }else{
-    peers.set(data.id, {
-      x: data.x,
-      z: data.z,
-      yaw: data.yaw,
-      place: data.place,
-      color: data.color,
-      seen: Date.now(),
-      mesh: null
-    });
-  }
-}
-
-// قناة المزامنة (Supabase Realtime أونلاين أو BroadcastChannel محلياً)
-let sendPacket = ()=>{};
-if(SUPABASE_URL && SUPABASE_ANON_KEY){
-  const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-  const channel = sb.channel('pixel-city-live');
-  channel
-    .on('broadcast', { event: 'move' }, ({ payload }) => handleVisitorPacket(payload))
-    .on('broadcast', { event: 'leave' }, ({ payload }) => handleVisitorPacket({ ...payload, type: 'leave' }))
-    .subscribe();
-  sendPacket = (payload) => {
-    channel.send({ type: 'broadcast', event: payload.type || 'move', payload });
-  };
-}else if('BroadcastChannel' in window){
-  const bc = new BroadcastChannel('pixel-city-live');
-  bc.onmessage = (e) => handleVisitorPacket(e.data);
-  sendPacket = (payload) => bc.postMessage(payload);
-}
-
-addEventListener('beforeunload', () => sendPacket({ type: 'leave', id: MY_ID }));
 
 /* ---------- المشاهد ---------- */
 const NAMES={street:'الشارع الرئيسي',alley:'زقاق الحي القديم',cafe:'المقهى',books:'المكتبة',craft:'محل الحرفيين'};
 const INSIDE={cafe:'#8a5f48',books:'#5b688f',craft:'#7a7654'};
 
 function buildStreet(){
-  box(60,.1,80,'#6f6a62',0,-.12,-4);
+  box(70,.1,90,'#5d5a54',0,-.14,-4);
   const H=5; bounds={x:H-.4,z0:-30,z1:22};
-  box(6,.1,60,'#18181d',0,-.05,-4);
-  for(const s of [-1,1]){
-    box(2,.22,60,'#a9a6a0',s*4,.02,-4);
-    box(.16,.24,60,'#7c7974',s*3.08,.02,-4);
-  }
+  box(6,.1,64,new THREE.MeshLambertMaterial({map:roadTex}),0,-.05,-4);
+  for(const s of [-1,1])box(2,.22,64,new THREE.MeshLambertMaterial({map:sidewalkTex}),s*4,.02,-4);
   for(let z=-32;z<25;z+=3.5)box(.22,.02,1.7,'#e8e4d4',0,.02,z);
+
   building(-1,17,9,3,'#c9735a','b1',H); shop(-1,7.5,'#5f8f8b','المقهى','cafe',H);
   building(-1,-1,8,2,'#d7a65b','b2',H); stickers(-1,-9.5,H,'w336');
   building(-1,-18,9,3,'#7c86b0','b3',H);
   building(1,16,10,2,'#8fa66b','b4',H); shop(1,6,'#a5677f','المكتبة','books',H);
   building(1,-3,9,3,'#8d7a9e','b5',H); shop(1,-12.5,'#b98555','الحرفيون','craft',H);
 
-  for(const s of [-1,1])box(4,7,1,'#8a6f62',s*3.6,3.5,-31);
+  for(const s of [-1,1])box(4,7,1,'#7d675b',s*3.6,3.5,-31);
   const gate=box(3.2,4,.2,'#23222b',0,2,-31);
   const a=label('الزقاق',2.6,.7); a.position.set(0,4.5,-30.4); scene.add(a);
-  box(3.2,3,1,'#8a6f62',0,6.4,-31);
+  box(3.2,3,1,'#7d675b',0,6.4,-31);
   door(0,-29.6,'alley','دخول الزقاق',gate);
 
   for(let z=18;z>-30;z-=12){lamp(-3.6,z);lamp(3.6,z-6)}
 }
+
 function buildAlley(){
   box(40,.1,60,'#5d5850',0,-.12,-4);
   const H=3; bounds={x:H-.4,z0:-20,z1:13};
-  box(6,.1,38,'#4c4a50',0,-.05,-4);
+  box(6,.1,40,'#46454c',0,-.05,-4);
   building(-1,8,10,3,'#a9806a','a1',H); stickers(-1,-1,H,'w130');
   building(-1,-13,10,2,'#6f8a96','a2',H);
   building(1,3,12,3,'#b0965f','a3',H); building(1,-11,10,2,'#8f6f7c','a4',H);
-  box(8,7,1,'#8a6f62',0,3.5,-22);
+  box(8,7,1,'#7d675b',0,3.5,-22);
   const gate=box(3,3.4,.2,'#23222b',0,1.7,15);
   const a=label('الشارع',2.4,.7); a.rotation.y=Math.PI; a.position.set(0,3.9,14.8); scene.add(a);
   door(0,13,'street','العودة إلى الشارع',gate);
   lamp(-2.3,6);lamp(2.3,-6);lamp(-2.3,-16);
 }
+
 function buildShop(id){
   bounds={x:6.4,z0:-4.4,z1:4.4};
   box(14,.1,10,'#8b6b4a',0,-.05,0);
@@ -386,12 +312,10 @@ const EYE=1.64;
 
 function load(to){
   const from=scene?place:null;
-  // فصل مجسمات الزوار قبل تفريغ المشهد
-  for(const [,p] of peers){ p.mesh = null; }
   scene?.traverse(o=>{if(o.isMesh)free(o)});
   scene=new THREE.Scene(); slots=[]; doors=[]; lamps=[]; lit=[]; place=to; renderPass.scene=scene;
-  hemi=new THREE.HemisphereLight('#ffffff','#776a5c',1.65);
-  sun=new THREE.DirectionalLight('#fff3dc',1.65); sun.position.set(8,16,10);
+  hemi=new THREE.HemisphereLight('#ffffff','#776a5c',1.6);
+  sun=new THREE.DirectionalLight('#fff3dc',1.6); sun.position.set(6,14,8);
   scene.add(hemi,sun);
   to==='street'?buildStreet():to==='alley'?buildAlley():buildShop(to);
 
@@ -401,28 +325,41 @@ function load(to){
   else if(back&&INSIDE[from]){pos.set(back.x*.6,0,back.z);yaw=back.x<0?-Math.PI/2:Math.PI/2}
   else if(back){const s=back.z<0?1:-1;pos.set(0,0,back.z+s*1.5);yaw=s>0?Math.PI:0}
   else{pos.set(0,0,19);yaw=0}
-  broadcastMyPosition(true);
 }
 
-/* ---------- الوقت التلقائي: دورة 24 دقيقة (12 دقيقة نهار / 12 دقيقة ليل بتدرج) ---------- */
-function cycle(){return (Date.now()/60000)%24}
-function darkness(t){
-  const s=v=>v*v*(3-2*v), k=2.0;
-  if(t<k)return s(.5-t/(2*k));
-  if(t<12-k)return 0;
-  if(t<12+k)return s((t-12+k)/(2*k));
-  if(t<24-k)return 1;
-  return s(1-(t-24+k)/(2*k));
+/* ---------- دورة الوقت التلقائية: 12 دقيقة نهار + 12 دقيقة ليل (بتدرج مستمر) ---------- */
+const DAY_SEC=12*60;      // 720 ثانية نهار
+const NIGHT_SEC=12*60;    // 720 ثانية ليل
+const CYCLE_SEC=DAY_SEC+NIGHT_SEC; // 1440 ثانية (24 دقيقة)
+const TRANS_SEC=90;       // مدة التدرج حول نقطة التحول (90 ثانية قبل/بعد)
+
+function getAutoCycle(){
+  const sec=(Date.now()/1000)%CYCLE_SEC;
+  // نُرجع قيمة بين 0 و 24 حيث 0..12 نهار و 12..24 ليل
+  return sec<DAY_SEC ? (sec/DAY_SEC)*12 : 12+((sec-DAY_SEC)/NIGHT_SEC)*12;
 }
+
+function darkness(t){
+  const smooth=v=>v*v*(3-2*v);
+  const k=(TRANS_SEC/CYCLE_SEC)*24; // تحويل ثواني التدرج إلى وحدة دورة 24
+  if(t<k)return smooth(.5-t/(2*k));
+  if(t<12-k)return 0;
+  if(t<12+k)return smooth((t-12+k)/(2*k));
+  if(t<24-k)return 1;
+  return smooth(1-(t-24+k)/(2*k));
+}
+
 const day=new THREE.Color('#8ecaf0'), night=new THREE.Color('#0c112b'), sunset=new THREE.Color('#f08a5d');
 const near=()=>doors.find(d=>Math.hypot(pos.x-d.x,pos.z-d.z)<2.1);
 
 function lighting(){
-  const inside=!!INSIDE[place], k=inside?0:darkness(cycle()), dusk=inside?0:1-Math.abs(k*2-1);
+  const inside=!!INSIDE[place], k=inside?0:darkness(getAutoCycle()), dusk=inside?0:1-Math.abs(k*2-1);
   const sky=inside?new THREE.Color('#0d0d12'):day.clone().lerp(night,k).lerp(sunset,dusk*.55);
   scene.background=sky; scene.fog=inside?null:new THREE.Fog(sky,30,75);
-  hemi.intensity=1.65-1.22*k; sun.intensity=1.65-1.48*k; sun.color.set('#fff3dc').lerp(sunset,dusk);
-  for(const l of lamps){l.light.intensity=14.5*k;l.head.color.set(k>.08?'#ffe6a3':'#77757f')}
+  hemi.intensity=1.65-1.25*k;
+  sun.intensity=1.65-1.48*k;
+  sun.color.set('#fff3dc').lerp(sunset,dusk);
+  for(const l of lamps){l.light.intensity=15*k;l.head.color.set(k>.1?'#ffe6a3':'#77757f')}
   for(const m of lit){m.material.emissive.set('#ffc85a');m.material.emissiveIntensity=k*.65}
 }
 
@@ -540,7 +477,7 @@ function updatePointed(){
 
 function resize(){
   const w=cv.clientWidth,h=cv.clientHeight; if(!w||!h)return;
-  const ratio=Math.min(1,420/h);
+  const ratio=Math.min(1,480/h);
   renderer.setPixelRatio(ratio);
   renderer.setSize(w,h,false);
   camera.aspect=w/h; camera.fov=w<h?85:70; camera.updateProjectionMatrix();
@@ -548,22 +485,6 @@ function resize(){
   bloom.resolution.set(w*ratio,h*ratio);
 }
 new ResizeObserver(resize).observe(cv);
-
-let lastSent=0;
-function broadcastMyPosition(force=false){
-  const now=Date.now();
-  if(!force && now-lastSent<90)return;
-  lastSent=now;
-  sendPacket({
-    type:'move',
-    id:MY_ID,
-    x:+pos.x.toFixed(2),
-    z:+pos.z.toFixed(2),
-    yaw:+yaw.toFixed(2),
-    place,
-    color:MY_COLOR
-  });
-}
 
 const clock=new THREE.Clock();
 renderer.setAnimationLoop(()=>{
@@ -585,9 +506,6 @@ renderer.setAnimationLoop(()=>{
     step+=dt*10;
   }
 
-  broadcastMyPosition();
-  syncPeersInScene();
-
   const bob=(forward||strafe)?Math.sin(step)*.045:Math.sin(step)*.01;
   camera.position.set(pos.x,EYE+bob,pos.z);
   camera.rotation.y=yaw;
@@ -606,14 +524,15 @@ renderer.setAnimationLoop(()=>{
     $('prompt').style.display='none';
   }
 
-  const t=cycle(), k=darkness(t);
-  const phase=INSIDE[place]?'داخل المحل':k<.15?'نهار':k>.85?'ليل':t<12?'شروق تدريجي':'غروب تدريجي';
-  const samePlaceCount = [...peers.values()].filter(p=>p.place===place).length + 1;
-  const txt=`${NAMES[place]} · ${phase} · المتواجدون هنا: ${samePlaceCount}`;
+  const t=getAutoCycle(), k=darkness(t);
+  const phase=INSIDE[place]?'داخل المحل':k<.15?'نهار':k>.85?'ليل':t<12?'غسق/انتقال':'غروب/انتقال';
+  const cursorState=document.pointerLockElement===cv?'الماوس مقفل (E للمؤشر)':'المؤشر حر (انقر للالتفات بالماوس)';
+  const txt=`${NAMES[place]} · ${phase} · ${cursorState}`;
   if($('info').textContent!==txt)$('info').textContent=txt;
 });
 
 load('street');
+window.city={load,pos,turn:v=>yaw=v};
 </script>
 </body>
 </html>
