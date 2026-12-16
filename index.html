@@ -48,8 +48,8 @@ input{width:100%;color:var(--muted)}
   <div id="prompt"></div>
 </main>
 <nav dir="ltr">
-  <button id="eBtn" class="main">تفاعل / مؤشر (E)</button>
-  <button id="time">معاينة الوقت</button>
+  <button id="eBtn" class="main">مؤشر (E)</button>
+  <button id="time">الوقت: تلقائي</button>
 </nav>
 <dialog id="dlg">
   <h3 id="title"></h3>
@@ -85,7 +85,7 @@ catch(e){$('info').textContent='متصفحك لا يدعم العرض ثلاثي
 
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.05;
+renderer.toneMappingExposure=1.08;
 
 const camera=new THREE.PerspectiveCamera(70,1,.4,120);
 camera.rotation.order='YXZ';
@@ -93,7 +93,7 @@ camera.rotation.order='YXZ';
 const composer=new EffectComposer(renderer);
 const renderPass=new RenderPass(new THREE.Scene(),camera);
 composer.addPass(renderPass);
-const bloom=new UnrealBloomPass(new THREE.Vector2(1,1),.6,.5,.84);
+const bloom=new UnrealBloomPass(new THREE.Vector2(1,1),.55,.45,.82);
 composer.addPass(bloom);
 
 /* ---------- الحفظ المحلي ---------- */
@@ -113,8 +113,9 @@ function box(w,h,d,c,x,y,z,parent=scene){
 }
 function label(text,w,h){
   const c=document.createElement('canvas'); c.width=128; c.height=Math.round(128*h/w);
-  const g=c.getContext('2d'); g.fillStyle='#2b2a33'; g.fillRect(0,0,c.width,c.height);
-  g.fillStyle='#ffe9b0'; g.font=`bold ${Math.min(c.height*.65,24)}px sans-serif`;
+  const g=c.getContext('2d'); g.fillStyle='#23222b'; g.fillRect(0,0,c.width,c.height);
+  g.strokeStyle='#ffcc55'; g.lineWidth=4; g.strokeRect(3,3,c.width-6,c.height-6);
+  g.fillStyle='#ffe9b0'; g.font=`bold ${Math.min(c.height*.62,23)}px sans-serif`;
   g.textAlign='center'; g.textBaseline='middle'; g.fillText(text,64,c.height/2);
   const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.magFilter=THREE.NearestFilter;
   return new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t}));
@@ -124,7 +125,9 @@ function facade(x,z,rot){
 }
 const baseColor={window:'#9ed0e8',glass:'#b8dde8',wall:'#d8d2c4',board:'#e9e2cf',door:'#6d4a35'};
 function slot(f,id,type,x,y,w,h){
-  box(w+.14,h+.14,.08,'#2b2a33',x,y,.04,f);
+  // إطار نظيف + ظل سفلي خفيف يعطي عمقاً بسيطاً
+  box(w+.22,h+.22,.08,'#25242d',x,y,.04,f);
+  box(w+.14,.08,.06,'#17161c',x,y-h/2-.06,.05,f);
   const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),mat(baseColor[type]));
   m.position.set(x,y,.12); f.add(m);
   const s={id,type,w,h,mesh:m,frame:f,x,y,pic:null};
@@ -153,34 +156,47 @@ function door(x,z,to,text,hit){
 
 function building(side,z,len,floors,color,id,half){
   const h=floors*2.4+2;
-  box(6,h,len,color,side*(half+3),h/2,z);
-  box(6.3,.25,len+.3,'#3b3743',side*(half+3),h+.12,z);
+  const bx=side*(half+3);
+  // جسم المبنى + قاعدة سفلى + أفاريز بين الطوابق + سقف بارز
+  box(6,h,len,color,bx,h/2,z);
+  box(6.24,.45,len+.24,'#34313d',bx,.225,z);
+  for(let r=1;r<floors;r++){
+    box(6.16,.14,len+.16,'#3d3947',bx,2+r*2.4,z);
+  }
+  box(6.4,.3,len+.4,'#2d2a36',bx,h+.15,z);
+
   const f=facade(side*half,z,-side*Math.PI/2), n=Math.floor((len-.6)/2);
   for(let r=0;r<floors;r++)for(let i=0;i<n;i++)slot(f,`${id}-${r}-${i}`,'window',(i-(n-1)/2)*2,3.2+r*2.4,1.1,1.2);
   slot(f,id+'-door','door',0,1.05,1.1,2.1);
 }
 function shop(side,z,color,name,id,half){
-  box(6,5.6,8,color,side*(half+3),2.8,z);
-  box(6.3,.25,8.3,'#3b3743',side*(half+3),5.7,z);
+  const bx=side*(half+3);
+  box(6,5.6,8,color,bx,2.8,z);
+  box(6.24,.4,8.24,'#34313d',bx,.2,z);
+  box(6.2,.18,8.2,'#3d3947',bx,3.75,z);
+  box(6.4,.3,8.4,'#2d2a36',bx,5.75,z);
+
   const f=facade(side*half,z,-side*Math.PI/2);
-  const sign=label(name,6,.9); sign.position.set(0,3.1,.12); f.add(sign);
+  const sign=label(name,6,.9); sign.position.set(0,3.15,.12); f.add(sign);
   slot(f,id+'-glass','glass',-1.2,1.45,4,2);
   const d=box(1.5,2.5,.12,'#4a3427',2.5,1.25,.07,f);
   box(1,.9,.02,'#9ed0e8',0,.55,.07,d);
   door(side*(half-.8),z+side*2.5,id,'دخول '+name,d);
-  for(let i=0;i<3;i++)slot(f,`${id}-up${i}`,'window',(i-1)*2.3,4.55,1.1,1.1);
+  for(let i=0;i<3;i++)slot(f,`${id}-up${i}`,'window',(i-1)*2.3,4.65,1.1,1.1);
 }
 function stickers(side,z,half,id){
   box(1,3.6,7,'#b9b2a3',side*(half+.5),1.8,z);
+  box(1.2,.25,7.2,'#34313d',side*(half+.5),3.7,z);
   const f=facade(side*half,z,-side*Math.PI/2);
   for(let r=0;r<3;r++)for(let i=0;i<6;i++)slot(f,`${id}-${r}-${i}`,'wall',(i-2.5)*1.05,.8+r*.9,.8,.65);
 }
 function lamp(x,z){
-  box(.14,3.6,.14,'#33323b',x,1.8,z);
+  box(.16,3.6,.16,'#33323b',x,1.8,z);
+  box(.28,.12,.28,'#26252d',x,3.55,z);
   const head=new THREE.MeshBasicMaterial({color:'#77757f'});
-  box(.45,.3,.45,head,x,3.7,z);
-  const light=new THREE.PointLight('#ffc064',0,14,1.4);
-  light.position.set(x,3.5,z); scene.add(light);
+  box(.48,.32,.48,head,x,3.75,z);
+  const light=new THREE.PointLight('#ffc064',0,15,1.35);
+  light.position.set(x,3.55,z); scene.add(light);
   lamps.push({light,head});
 }
 
@@ -191,8 +207,11 @@ const INSIDE={cafe:'#8a5f48',books:'#5b688f',craft:'#7a7654'};
 function buildStreet(){
   box(60,.1,80,'#6f6a62',0,-.12,-4);
   const H=5; bounds={x:H-.4,z0:-30,z1:22};
-  box(6,.1,60,'#1b1b20',0,-.05,-4);
-  for(const s of [-1,1])box(2,.22,60,'#a9a6a0',s*4,.02,-4);
+  box(6,.1,60,'#18181d',0,-.05,-4);
+  for(const s of [-1,1]){
+    box(2,.22,60,'#a9a6a0',s*4,.02,-4);
+    box(.16,.24,60,'#7c7974',s*3.08,.02,-4); // حافة الرصيف
+  }
   for(let z=-32;z<25;z+=3.5)box(.22,.02,1.7,'#e8e4d4',0,.02,z);
   building(-1,17,9,3,'#c9735a','b1',H); shop(-1,7.5,'#5f8f8b','المقهى','cafe',H);
   building(-1,-1,8,2,'#d7a65b','b2',H); stickers(-1,-9.5,H,'w336');
@@ -247,8 +266,8 @@ function load(to){
   const from=scene?place:null;
   scene?.traverse(o=>{if(o.isMesh)free(o)});
   scene=new THREE.Scene(); slots=[]; doors=[]; lamps=[]; lit=[]; place=to; renderPass.scene=scene;
-  hemi=new THREE.HemisphereLight('#ffffff','#776a5c',1.6);
-  sun=new THREE.DirectionalLight('#fff3dc',1.6); sun.position.set(6,14,8);
+  hemi=new THREE.HemisphereLight('#ffffff','#776a5c',1.65);
+  sun=new THREE.DirectionalLight('#fff3dc',1.65); sun.position.set(8,16,10);
   scene.add(hemi,sun);
   to==='street'?buildStreet():to==='alley'?buildAlley():buildShop(to);
 
@@ -260,27 +279,29 @@ function load(to){
   else{pos.set(0,0,19);yaw=0}
 }
 
-/* ---------- الإضاءة ---------- */
+/* ---------- الوقت التلقائي: دورة 24 دقيقة (12 دقيقة نهار / 12 دقيقة ليل بتدرج) ---------- */
+// نقسم الـ 24 دقيقة إلى 24 ساعة افتراضية (كل دقيقة حقيقية = ساعة في الدورة)
+// 0..12 = 12 دقيقة نهار، 12..24 = 12 دقيقة ليل، مع انتقال تدريجي حول 12 وحول 0/24
 let preview=null;
-function cycle(){return preview??(Date.now()/60000)%24}
+function cycle(){return preview!==null?preview:((Date.now()/60000)%24)}
 function darkness(t){
-  const s=v=>v*v*(3-2*v), k=1.5;
+  const s=v=>v*v*(3-2*v), k=2.0; // انتقال تدريجي سلس بمدى 4 وحدات (حوالي دقيقتين قبل وبعد الغروب والشروق)
   if(t<k)return s(.5-t/(2*k));
   if(t<12-k)return 0;
   if(t<12+k)return s((t-12+k)/(2*k));
   if(t<24-k)return 1;
   return s(1-(t-24+k)/(2*k));
 }
-const day=new THREE.Color('#8ecaf0'), night=new THREE.Color('#0d1230'), sunset=new THREE.Color('#f08a5d');
+const day=new THREE.Color('#8ecaf0'), night=new THREE.Color('#0c112b'), sunset=new THREE.Color('#f08a5d');
 const near=()=>doors.find(d=>Math.hypot(pos.x-d.x,pos.z-d.z)<2.1);
 
 function lighting(){
   const inside=!!INSIDE[place], k=inside?0:darkness(cycle()), dusk=inside?0:1-Math.abs(k*2-1);
   const sky=inside?new THREE.Color('#0d0d12'):day.clone().lerp(night,k).lerp(sunset,dusk*.55);
   scene.background=sky; scene.fog=inside?null:new THREE.Fog(sky,30,75);
-  hemi.intensity=1.6-1.2*k; sun.intensity=1.6-1.45*k; sun.color.set('#fff3dc').lerp(sunset,dusk);
-  for(const l of lamps){l.light.intensity=13*k;l.head.color.set(k>.1?'#ffe6a3':'#77757f')}
-  for(const m of lit){m.material.emissive.set('#ffc85a');m.material.emissiveIntensity=k*.6}
+  hemi.intensity=1.65-1.22*k; sun.intensity=1.65-1.48*k; sun.color.set('#fff3dc').lerp(sunset,dusk);
+  for(const l of lamps){l.light.intensity=14.5*k;l.head.color.set(k>.08?'#ffe6a3':'#77757f')}
+  for(const m of lit){m.material.emissive.set('#ffc85a');m.material.emissiveIntensity=k*.65}
 }
 
 /* ---------- التحكم بـ WASD + الماوس + زر E ---------- */
@@ -325,7 +346,6 @@ addEventListener('keydown',e=>{
 addEventListener('keyup',e=>keys.delete(e.code));
 addEventListener('blur',()=>keys.clear());
 
-// الاستدارة بالماوس عبر قفل المؤشر، أو بالسحب كبديل احتياطي
 let dragging=false, lastX=0, lastY=0;
 cv.addEventListener('click',()=>{
   if($('dlg').open)return;
@@ -360,7 +380,10 @@ $('eBtn').onclick=()=>{
   if(document.pointerLockElement===cv)document.exitPointerLock();
   else toggleCursor();
 };
-$('time').onclick=()=>{preview=preview===null?6:preview===6?12:preview===12?18:null};
+$('time').onclick=()=>{
+  preview=preview===null?6:preview===6?12:preview===12?18:null;
+  $('time').textContent=preview===null?'الوقت: تلقائي':`معاينة: ${Math.floor(preview)}:00`;
+};
 
 function openSlot(s){
   current=s; keys.clear();
@@ -415,7 +438,6 @@ renderer.setAnimationLoop(()=>{
   const strafe=(open?0:(keys.has('KeyD')?1:0)-(keys.has('KeyA')?1:0));
 
   if(forward||strafe){
-    // اتجاه النظر الأفقي ويمينه
     const fx=-Math.sin(yaw), fz=-Math.cos(yaw);
     const rx=Math.cos(yaw),  rz=-Math.sin(yaw);
     let vx=fx*forward+rx*strafe;
@@ -447,10 +469,11 @@ renderer.setAnimationLoop(()=>{
     $('prompt').style.display='none';
   }
 
-  const k=darkness(cycle()), t=cycle();
-  const phase=INSIDE[place]?'داخل المحل':k===0?'نهار':k===1?'ليل':t>6&&t<18?'غروب':'شروق';
-  const cursorState=document.pointerLockElement===cv?'الماوس مقفل (E للمؤشر)':'المؤشر حر (انقر للالتفات بالماوس)';
-  const txt=`${NAMES[place]} · ${phase}${preview!==null?' (معاينة)':''} · ${cursorState}`;
+  const t=cycle(), k=darkness(t);
+  const minInCycle=Math.floor(t);
+  const phase=INSIDE[place]?'داخل المحل':k<.15?'نهار':k>.85?'ليل':t<12?'شروق تدريجي':'غروب تدريجي';
+  const cursorState=document.pointerLockElement===cv?'الماوس مقفل (E للتفاعل)':'المؤشر حر (انقر للالتفات بالماوس)';
+  const txt=`${NAMES[place]} · ${phase} (${minInCycle}/24 د) · ${cursorState}`;
   if($('info').textContent!==txt)$('info').textContent=txt;
 });
 
