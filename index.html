@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>مدينة البكسل</title>
+<title>مدينة البكسل — خريطة كاملة</title>
 <style>
 :root{--bg:#14161f;--panel:#1f2230;--ink:#f1efe6;--muted:#a7a9bb;--accent:#ffcc55}
 *{box-sizing:border-box;margin:0}
@@ -79,20 +79,23 @@ const PRICE={
 };
 
 /* =========================================================================
-   1. المقاسات القياسية للخريطة والبلوكات والأحياء
+   1. المقاسات القياسية للخريطة الكاملة
    ========================================================================= */
 const SCALE={
-  roadWidth:14,        // 4 رصيف + 6 طريق أسفلت + 4 رصيف
+  roadWidth:14,          // 4 رصيف + 6 طريق أسفلت + 4 رصيف
   sidewalkWidth:4,
   asphaltWidth:6,
-  alleyWidth:6,        // زقاق فرعي بين المباني
-  blockW:40,           // عرض البلوك الواحد
-  blockL:30,           // طول البلوك الواحد
-  bldgW:12, bldgD:10,  // بناية عادية: 12 × 10، ارتفاع 12 إلى 18 (3 إلى 4 طوابق)
+  alleyWidth:6,          // زقاق فرعي بين المباني
+  blockW:40,             // عرض البلوك الواحد
+  blockL:30,             // طول البلوك الواحد
+  bldgW:12, bldgD:10,    // بناية عادية: 12 × 10، ارتفاع 12 إلى 18 (3 إلى 4 طوابق)
   shopW:10, shopD:10, shopH:6 // محل تجاري: 10 × 10 × 6
 };
-const DISTRICT_W = SCALE.blockW * 2 + SCALE.roadWidth; // 40 + 14 + 40 = 94
-const DISTRICT_L = SCALE.blockL * 2 + SCALE.roadWidth; // 30 + 14 + 30 = 74
+const DISTRICT_W = SCALE.blockW * 2 + SCALE.roadWidth; // 94
+const DISTRICT_L = SCALE.blockL * 2 + SCALE.roadWidth; // 74
+const MAIN_ROAD = 14;                                   // شارع فاصل بين الأحياء
+const CITY_W = DISTRICT_W * 2 + MAIN_ROAD;              // 94 + 14 + 94 = 202
+const CITY_L = DISTRICT_L * 2 + MAIN_ROAD;              // 74 + 14 + 74 = 162
 
 let renderer;
 try{renderer=new THREE.WebGLRenderer({canvas:cv,antialias:false})}
@@ -102,7 +105,7 @@ renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure=1.08;
 
-const camera=new THREE.PerspectiveCamera(70,1,.4,180);
+const camera=new THREE.PerspectiveCamera(70,1,.4,260);
 camera.rotation.order='YXZ';
 
 const composer=new EffectComposer(renderer);
@@ -120,7 +123,7 @@ function persist(){
 }
 
 /* ---------- خامات بيكسلية نظيفة ---------- */
-function makeRoadTexture(){
+function makeRoadTexture(rx=2,ry=12){
   const c=document.createElement('canvas'); c.width=64; c.height=64;
   const g=c.getContext('2d');
   g.fillStyle='#191a20'; g.fillRect(0,0,64,64);
@@ -131,12 +134,12 @@ function makeRoadTexture(){
   const t=new THREE.CanvasTexture(c);
   t.colorSpace=THREE.SRGBColorSpace;
   t.wrapS=t.wrapT=THREE.RepeatWrapping;
-  t.repeat.set(2,18);
+  t.repeat.set(rx,ry);
   t.magFilter=THREE.NearestFilter; t.minFilter=THREE.NearestFilter;
   return t;
 }
 
-function makeSidewalkTexture(){
+function makeSidewalkTexture(rx=2,ry=16){
   const c=document.createElement('canvas'); c.width=32; c.height=32;
   const g=c.getContext('2d');
   g.fillStyle='#8c8982'; g.fillRect(0,0,32,32);
@@ -146,16 +149,13 @@ function makeSidewalkTexture(){
   const t=new THREE.CanvasTexture(c);
   t.colorSpace=THREE.SRGBColorSpace;
   t.wrapS=t.wrapT=THREE.RepeatWrapping;
-  t.repeat.set(2,24);
+  t.repeat.set(rx,ry);
   t.magFilter=THREE.NearestFilter; t.minFilter=THREE.NearestFilter;
   return t;
 }
 
-const roadTex=makeRoadTexture();
-const sidewalkTex=makeSidewalkTexture();
-
 /* ---------- أدوات البناء ---------- */
-let scene, slots=[], doors=[], lamps=[], lit=[], bounds, sun, hemi, place='district_1';
+let scene, slots=[], doors=[], lamps=[], lit=[], bounds, sun, hemi, place='city_map';
 const mat=(c,o={})=>new THREE.MeshLambertMaterial({color:c,...o});
 function box(w,h,d,c,x,y,z,parent=scene){
   const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),c.isMaterial?c:mat(c));
@@ -272,87 +272,116 @@ function lamp(x,z){
 }
 
 /* =========================================================================
-   3. تعريف وفصل البلوكات داخل كل حي (4 بلوكات في كل حي: 2×2)
-   كل بلوك مقاسه 40 × 30 مع زقاق فرعي بعرض 6 وحدات
+   3. البلوكات المفصولة داخل كل حي (4 بلوكات في كل حي: 2×2)
    ========================================================================= */
 function buildBlockBase(bx,bz){
   box(SCALE.blockW,.12,SCALE.blockL,'#7a7770',bx,-.04,bz);
   box(SCALE.blockW,.14,SCALE.alleyWidth,'#4a4950',bx,-.02,bz);
 }
 
-// البلوك 1: سكني بواجهات نظيفة (شمال غرب الحي)
+// البلوك 1: بلوك سكني كلاسيكي
 function buildBlock_1(bx,bz,prefix){
   buildBlockBase(bx,bz);
-  standardBuilding(bx-11,bz+10,0,3,'#c9735a',`${prefix}_b1_nw_f`);
-  standardBuilding(bx+11,bz+10,0,4,'#d7a65b',`${prefix}_b1_ne_f`);
-  standardBuilding(bx-11,bz-10,Math.PI,3,'#7c86b0',`${prefix}_b1_nw_b`);
-  standardBuilding(bx+11,bz-10,Math.PI,3,'#8fa66b',`${prefix}_b1_ne_b`);
+  standardBuilding(bx-11,bz+10,0,3,'#c9735a',`${prefix}_b1_0`);
+  standardBuilding(bx+11,bz+10,0,4,'#d7a65b',`${prefix}_b1_1`);
+  standardBuilding(bx-11,bz-10,Math.PI,3,'#7c86b0',`${prefix}_b1_2`);
+  standardBuilding(bx+11,bz-10,Math.PI,3,'#8fa66b',`${prefix}_b1_3`);
 }
 
-// البلوك 2: سكني مع جدار ملصقات (شمال شرق الحي)
+// البلوك 2: بلوك جدار الملصقات والمباني
 function buildBlock_2(bx,bz,prefix){
   buildBlockBase(bx,bz);
   wallPanels(bx-11,bz+10,0,`${prefix}_b2_wall`);
-  standardBuilding(bx+11,bz+10,0,3,'#8d7a9e',`${prefix}_b2_sw_f`);
-  standardBuilding(bx-11,bz-10,Math.PI,4,'#c9735a',`${prefix}_b2_sw_b`);
-  standardBuilding(bx+11,bz-10,Math.PI,3,'#d7a65b',`${prefix}_b2_se_b`);
+  standardBuilding(bx+11,bz+10,0,3,'#8d7a9e',`${prefix}_b2_1`);
+  standardBuilding(bx-11,bz-10,Math.PI,4,'#c9735a',`${prefix}_b2_2`);
+  standardBuilding(bx+11,bz-10,Math.PI,3,'#d7a65b',`${prefix}_b2_3`);
 }
 
-// البلوك 3: تجاري بواجهات زجاجية وأبواب دخول (جنوب غرب الحي)
+// البلوك 3: بلوك تجاري بواجهات زجاجية وأبواب دخول
 function buildBlock_3(bx,bz,prefix){
   buildBlockBase(bx,bz);
   commercialShop(bx-11,bz+10,0,'#5f8f8b','متجر النور',`${prefix}_b3_s1`);
   commercialShop(bx+11,bz+10,0,'#a5677f','ركن الكتاب',`${prefix}_b3_s2`);
-  standardBuilding(bx-11,bz-10,Math.PI,3,'#7c86b0',`${prefix}_b3_b1`);
-  standardBuilding(bx+11,bz-10,Math.PI,4,'#8fa66b',`${prefix}_b3_b2`);
+  standardBuilding(bx-11,bz-10,Math.PI,3,'#7c86b0',`${prefix}_b3_2`);
+  standardBuilding(bx+11,bz-10,Math.PI,4,'#8fa66b',`${prefix}_b3_3`);
 }
 
-// البلوك 4: تجاري وسكني مختلط (جنوب شرق الحي)
+// البلوك 4: بلوك تجاري وسكني مختلط
 function buildBlock_4(bx,bz,prefix){
   buildBlockBase(bx,bz);
   commercialShop(bx-11,bz+10,0,'#b98555','واحة الفن',`${prefix}_b4_s3`);
   commercialShop(bx+11,bz+10,0,'#5f8f8b','سوق البكسل',`${prefix}_b4_s4`);
-  standardBuilding(bx-11,bz-10,Math.PI,4,'#8d7a9e',`${prefix}_b4_b3`);
-  standardBuilding(bx+11,bz-10,Math.PI,3,'#c9735a',`${prefix}_b4_b4`);
+  standardBuilding(bx-11,bz-10,Math.PI,4,'#8d7a9e',`${prefix}_b4_2`);
+  standardBuilding(bx+11,bz-10,Math.PI,3,'#c9735a',`${prefix}_b4_3`);
 }
 
 /* =========================================================================
-   4. بناء الحي (94 × 74 وحدة) والمشهد الداخلي المعزول للمحل
+   4. بناء حي (94 × 74) عند مركز محدد (cx, cz)
    ========================================================================= */
-function buildDistrict(nextDistrictId,nextLabel){
-  const W=DISTRICT_W, L=DISTRICT_L; // 94 × 74
-  box(W+24,.08,L+24,'#5d5a54',0,-.14,0);
+function buildDistrictAt(cx,cz,id){
+  const roadH=new THREE.MeshLambertMaterial({map:makeRoadTexture(12,1)});
+  const roadV=new THREE.MeshLambertMaterial({map:makeRoadTexture(1,10)});
+  const sideH=new THREE.MeshLambertMaterial({map:makeSidewalkTexture(16,1)});
+  const sideV=new THREE.MeshLambertMaterial({map:makeSidewalkTexture(1,14)});
 
-  // شوارع الحي بعرض 14 وحدة (4 رصيف + 6 طريق أسفلت + 4 رصيف)
-  const roadCenters=[-27,27];
-  for(const rc of roadCenters){
-    box(W,.1,SCALE.asphaltWidth,new THREE.MeshLambertMaterial({map:roadTex}),0,-.05,rc);
-    box(W,.18,SCALE.sidewalkWidth,new THREE.MeshLambertMaterial({map:sidewalkTex}),0,-.01,rc-5);
-    box(W,.18,SCALE.sidewalkWidth,new THREE.MeshLambertMaterial({map:sidewalkTex}),0,-.01,rc+5);
+  // شوارع الحي الداخلية بعرض 14 وحدة (4 رصيف + 6 طريق أسفلت + 4 رصيف)
+  for(const d of [-27,27]){
+    box(DISTRICT_W,.1,SCALE.asphaltWidth,roadH,cx,-.05,cz+d);
+    box(DISTRICT_W,.18,SCALE.sidewalkWidth,sideH,cx,-.01,cz+d-5);
+    box(DISTRICT_W,.18,SCALE.sidewalkWidth,sideH,cx,-.01,cz+d+5);
 
-    box(SCALE.asphaltWidth,.1,L,new THREE.MeshLambertMaterial({map:roadTex}),rc,-.05,0);
-    box(SCALE.sidewalkWidth,.18,L,new THREE.MeshLambertMaterial({map:sidewalkTex}),rc-5,-.01,0);
-    box(SCALE.sidewalkWidth,.18,L,new THREE.MeshLambertMaterial({map:sidewalkTex}),rc+5,-.01,0);
+    box(SCALE.asphaltWidth,.1,DISTRICT_L,roadV,cx+d,-.05,cz);
+    box(SCALE.sidewalkWidth,.18,DISTRICT_L,sideV,cx+d-5,-.01,cz);
+    box(SCALE.sidewalkWidth,.18,DISTRICT_L,sideV,cx+d+5,-.01,cz);
   }
 
-  // استدعاء البلوكات الأربعة المفصولة في شبكة 2 × 2
-  buildBlock_1(-27,-18.5,place);
-  buildBlock_2( 27,-18.5,place);
-  buildBlock_3(-27, 18.5,place);
-  buildBlock_4( 27, 18.5,place);
+  // استدعاء البلوكات الأربعة المفصولة (2 × 2) داخل الحي
+  buildBlock_1(cx-27, cz-18.5, `${id}_d1`);
+  buildBlock_2(cx+27, cz-18.5, `${id}_d2`);
+  buildBlock_3(cx-27, cz+18.5, `${id}_d3`);
+  buildBlock_4(cx+27, cz+18.5, `${id}_d4`);
 
-  // إنارة الشوارع
+  // أعمدة إنارة في الحي
   for(const p of [-36,-14,14,36]){
-    lamp(p,-22); lamp(p,22);
-    lamp(-22,p); lamp(22,p);
+    lamp(cx+p,cz-22); lamp(cx+p,cz+22);
+    lamp(cx-22,cz+p); lamp(cx+22,cz+p);
   }
+}
 
-  // بوابة انتقال للحي المجاور
-  const gate=box(3.4,3.6,.25,'#23222b',0,1.8,-L/2+2);
-  const sign=label(nextLabel,3.2,.8); sign.position.set(0,4.2,-L/2+2.3); scene.add(sign);
-  door(0,-L/2+3.6,nextDistrictId,'الانتقال إلى '+nextLabel,gate);
+/* =========================================================================
+   5. الخريطة الكاملة (4 أحياء متصلة عبر شوارع رئيسية متقاطعة)
+   ========================================================================= */
+function buildFullCityMap(){
+  // أرضية المدينة الكاملة
+  box(CITY_W+40,.08,CITY_L+40,'#5d5a54',0,-.14,0);
 
-  bounds={x:W/2-1.5, z0:-L/2+1.5, z1:L/2-1.5};
+  // الشارع الرئيسي الأفقي (Z = 0) والشارع الرئيسي الرأسي (X = 0) بعرض 14 وحدة
+  box(CITY_W,.1,SCALE.asphaltWidth,new THREE.MeshLambertMaterial({map:makeRoadTexture(28,1)}),0,-.05,0);
+  box(CITY_W,.18,SCALE.sidewalkWidth,new THREE.MeshLambertMaterial({map:makeSidewalkTexture(36,1)}),0,-.01,-5);
+  box(CITY_W,.18,SCALE.sidewalkWidth,new THREE.MeshLambertMaterial({map:makeSidewalkTexture(36,1)}),0,-.01,5);
+
+  box(SCALE.asphaltWidth,.1,CITY_L,new THREE.MeshLambertMaterial({map:makeRoadTexture(1,24)}),0,-.05,0);
+  box(SCALE.sidewalkWidth,.18,CITY_L,new THREE.MeshLambertMaterial({map:makeSidewalkTexture(1,28)}),-5,-.01,0);
+  box(SCALE.sidewalkWidth,.18,CITY_L,new THREE.MeshLambertMaterial({map:makeSidewalkTexture(1,28)}),5,-.01,0);
+
+  // لافتات في التقاطع المركزي
+  const centerSign=label('ساحة المدينة المركزية',5.2,.85);
+  centerSign.position.set(0,4.5,-6.5); scene.add(centerSign);
+
+  // بناء 4 أحياء كاملة في شبكة 2 × 2 (كل حي 94 × 74)
+  const ox = DISTRICT_W/2 + MAIN_ROAD/2; // 54
+  const oz = DISTRICT_L/2 + MAIN_ROAD/2; // 44
+
+  buildDistrictAt(-ox, -oz, 'nw'); // الحي الشمالي الغربي
+  buildDistrictAt( ox, -oz, 'ne'); // الحي الشمالي الشرقي
+  buildDistrictAt(-ox,  oz, 'sw'); // الحي الجنوبي الغربي
+  buildDistrictAt( ox,  oz, 'se'); // الحي الجنوبي الشرقي
+
+  // إنارة إضافية على المحاور الرئيسية
+  for(let x=-84;x<=84;x+=28){lamp(x,-6.5);lamp(x,6.5)}
+  for(let z=-64;z<=64;z+=32){lamp(-6.5,z);lamp(6.5,z)}
+
+  bounds={x:CITY_W/2-2, z0:-CITY_L/2+2, z1:CITY_L/2-2};
 }
 
 function buildShop(id){
@@ -369,35 +398,31 @@ function buildShop(id){
     slot(Rr,`${id}-right-${i}`,'board',(i-.5)*3.6,2.2,2.3,1.6);
   }
   const d=box(1.7,2.9,.12,'#4a3427',0,1.45,4.95);
-  door(0,3.8,'district_1','الخروج إلى الحي',d);
+  door(0,3.8,'city_map','العودة إلى المدينة',d);
 }
 
 /* ---------- إدارة المشاهد ---------- */
-const DISTRICTS={
-  district_1:{name:'الحي الأول (94×74)',next:'district_2',nextLabel:'الحي الثاني'},
-  district_2:{name:'الحي الثاني (94×74)',next:'district_1',nextLabel:'الحي الأول'}
-};
-const isInsideShop=id=>!DISTRICTS[id];
+let savedPos=new THREE.Vector3(0,0,18), savedYaw=0;
 
 function load(to){
-  const from=scene?place:null;
+  if(place==='city_map'&&to!=='city_map'){
+    savedPos.copy(pos); savedYaw=yaw;
+  }
   scene?.traverse(o=>{if(o.isMesh)free(o)});
   scene=new THREE.Scene(); slots=[]; doors=[]; lamps=[]; lit=[]; place=to; renderPass.scene=scene;
   hemi=new THREE.HemisphereLight('#ffffff','#776a5c',1.65);
-  sun=new THREE.DirectionalLight('#fff3dc',1.65); sun.position.set(14,24,16);
+  sun=new THREE.DirectionalLight('#fff3dc',1.65); sun.position.set(24,42,28);
   scene.add(hemi,sun);
 
-  if(DISTRICTS[to]){
-    buildDistrict(DISTRICTS[to].next,DISTRICTS[to].nextLabel);
+  pitch=0;
+  if(to==='city_map'){
+    buildFullCityMap();
+    if(savedPos){pos.copy(savedPos);yaw=savedYaw}
+    else{pos.set(0,0,18);yaw=0}
   }else{
     buildShop(to);
+    pos.set(0,0,2.5); yaw=0;
   }
-
-  const back=doors.find(d=>d.to===from);
-  pitch=0;
-  if(isInsideShop(to)){pos.set(0,0,2.5);yaw=0}
-  else if(back){pos.set(back.x,0,back.z+(back.z<0?1.8:-1.8));yaw=back.z<0?Math.PI:0}
-  else{pos.set(0,0,27);yaw=0}
 }
 
 /* ---------- دورة الوقت التلقائية: 12 دقيقة نهار + 12 دقيقة ليل ---------- */
@@ -422,12 +447,12 @@ function darkness(t){
 }
 
 const day=new THREE.Color('#8ecaf0'), night=new THREE.Color('#0c112b'), sunset=new THREE.Color('#f08a5d');
-const near=()=>doors.find(d=>Math.hypot(pos.x-d.x,pos.z-d.z)<2.4);
+const near=()=>doors.find(d=>Math.hypot(pos.x-d.x,pos.z-d.z)<2.5);
 
 function lighting(){
-  const inside=isInsideShop(place), k=inside?0:darkness(getAutoCycle()), dusk=inside?0:1-Math.abs(k*2-1);
+  const inside=place!=='city_map', k=inside?0:darkness(getAutoCycle()), dusk=inside?0:1-Math.abs(k*2-1);
   const sky=inside?new THREE.Color('#0d0d12'):day.clone().lerp(night,k).lerp(sunset,dusk*.55);
-  scene.background=sky; scene.fog=inside?null:new THREE.Fog(sky,45,120);
+  scene.background=sky; scene.fog=inside?null:new THREE.Fog(sky,55,155);
   hemi.intensity=1.65-1.25*k;
   sun.intensity=1.65-1.48*k;
   sun.color.set('#fff3dc').lerp(sunset,dusk);
@@ -544,7 +569,8 @@ new ResizeObserver(resize).observe(cv);
 
 const clock=new THREE.Clock();
 const EYE=1.64;
-let step=0;
+const pos=new THREE.Vector3(0,0,18);
+let yaw=0, pitch=0, step=0;
 
 renderer.setAnimationLoop(()=>{
   const dt=Math.min(clock.getDelta(),.05), open=$('dlg').open;
@@ -559,7 +585,7 @@ renderer.setAnimationLoop(()=>{
     const len=Math.hypot(vx,vz);
     if(len>0){vx/=len;vz/=len}
 
-    const speed=7.5*dt;
+    const speed=10*dt;
     pos.x=THREE.MathUtils.clamp(pos.x+vx*speed,-bounds.x,bounds.x);
     pos.z=THREE.MathUtils.clamp(pos.z+vz*speed,bounds.z0,bounds.z1);
     step+=dt*10;
@@ -584,14 +610,15 @@ renderer.setAnimationLoop(()=>{
   }
 
   const t=getAutoCycle(), k=darkness(t);
-  const placeName=DISTRICTS[place]?.name||'داخل المحل';
-  const phase=isInsideShop(place)?'داخل المحل':k<.15?'نهار':k>.85?'ليل':'انتقال تدريجي';
+  const inside=place!=='city_map';
+  const placeName=inside?'داخل المحل':'خريطة المدينة الكاملة (4 أحياء)';
+  const phase=inside?'داخل المحل':k<.15?'نهار':k>.85?'ليل':'انتقال تدريجي';
   const cursorState=document.pointerLockElement===cv?'الماوس مقفل (E للمؤشر)':'المؤشر حر (انقر للالتفات بالماوس)';
   const txt=`${placeName} · ${phase} · ${cursorState}`;
   if($('info').textContent!==txt)$('info').textContent=txt;
 });
 
-load('district_1');
+load('city_map');
 window.city={load,pos,turn:v=>yaw=v};
 </script>
 </body>
