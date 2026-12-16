@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>مدينة البكسل — مباني ملتحمة وتشكيلة مصبوغة وخام وطوب</title>
+<title>مدينة البكسل — واجهات متلاصقة فقط</title>
 <style>
 :root{--bg:#0f1118;--panel:#191c26;--ink:#f1efe6;--muted:#a7a9bb;--accent:#ffcc55}
 *{box-sizing:border-box;margin:0}
@@ -119,7 +119,7 @@ function persist(){
 }
 
 /* =========================================================================
-   2. خامات متنوعة: طوب، مبانٍ مصبوغة (مدهونة)، ومبانٍ خام/خرسانية (غير ذلك)
+   2. خامات متنوعة: طوب، مبانٍ مصبوغة (مدهونة)، ومبانٍ خام/خرسانية
    ========================================================================= */
 function shiftHex(hex,delta){
   const c=new THREE.Color(hex);
@@ -144,18 +144,15 @@ function makeSurfaceTexture(style,baseHex,rx=3,ry=4,seed=1){
   const g=c.getContext('2d');
 
   if(style==='painted'){
-    // واجهة مصبوغة بطلاء ناعم وتدرجات خفيفة (واقعية أخف)
     g.fillStyle=baseHex; g.fillRect(0,0,64,64);
     for(let y=0;y<64;y+=4)for(let x=0;x<64;x+=4){
       const n=hash2D(x+seed*13,y+seed*29);
       g.fillStyle=shiftHex(baseHex,(n-0.5)*0.07);
       g.fillRect(x,y,4,4);
     }
-    // فواصل ألواح/طلاء خفيفة
     g.fillStyle=shiftHex(baseHex,-0.1);
     g.fillRect(0,31,64,1);
   }else if(style==='raw'){
-    // واجهة غير مصبوغة / خرسانة أو بلوك خام (غير ذلك)
     g.fillStyle=baseHex; g.fillRect(0,0,64,64);
     const rows=8, cols=4, bh=64/rows, bw=64/cols;
     for(let r=0;r<rows;r++){
@@ -168,7 +165,6 @@ function makeSurfaceTexture(style,baseHex,rx=3,ry=4,seed=1){
       g.fillRect(0,r*bh,64,1);
     }
   }else{
-    // واجهة طوب معمارية متوازنة (واقعية مخففة)
     const mortar=shiftHex(baseHex,-0.22);
     g.fillStyle=mortar; g.fillRect(0,0,64,64);
     const rows=8, cols=4, bh=64/rows, bw=64/cols;
@@ -266,13 +262,13 @@ function facade(x,y,z,rot){
 }
 const baseColor={window:'#ffffff',glass:'#9cc3d4',wall:'#c7bfb0',board:'#e3dac6',door:'#4e3322'};
 function slot(f,id,type,x,y,w,h,isLitWindow=false){
-  box(w+.28,h+.28,.16,'#1c1e26',x,y,.05,f);
-  box(w+.4,.1,.22,'#2a2d38',x,y-h/2-.1,.08,f);
+  box(w+.28,h+.28,.12,'#1c1e26',x,y,.03,f);
+  box(w+.4,.1,.16,'#2a2d38',x,y-h/2-.1,.05,f);
   const mMat = type==='window'
     ? new THREE.MeshLambertMaterial({map:isLitWindow?winTexLit:winTexDark})
     : mat(baseColor[type]);
   const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),mMat);
-  m.position.set(x,y,.14); f.add(m);
+  m.position.set(x,y,.1); f.add(m);
   const s={id,type,w,h,mesh:m,frame:f,x,y,pic:null};
   m.userData.slot=s; slots.push(s);
   if(type==='window'&&isLitWindow)lit.push(m);
@@ -290,7 +286,7 @@ function apply(s){
       new THREE.PlaneGeometry(t.image.width*k,t.image.height*k),
       new THREE.MeshBasicMaterial({map:t,transparent:true,fog:false})
     );
-    m.position.set(s.x,s.y,.18); m.userData.slot=s; s.frame.add(m); s.pic=m;
+    m.position.set(s.x,s.y,.13); m.userData.slot=s; s.frame.add(m); s.pic=m;
   });
 }
 function door(x,z,to,text,hit){
@@ -298,105 +294,100 @@ function door(x,z,to,text,hit){
 }
 
 /* =========================================================================
-   3. بناء المباني والمحلات (ملتحمة في صفوف مع تفاصيل مخففة)
+   3. بناء الواجهة الأمامية فقط لكل مبنى/محل/جدار (بدون جوانب أو ظهر)
    ========================================================================= */
-function balcony(parent,x,y,z,w=2.4){
-  box(w,.16,1.0,'#2b2d38',x,y-.65,z+.5,parent);
-  box(w,.08,.08,'#1c1e26',x,y+.1,z+.96,parent);
+function balconyFront(parent,x,y,w=2.3){
+  box(w,.14,.85,'#2b2d38',x,y-.65,.42,parent);
+  box(w,.07,.07,'#1c1e26',x,y+.1,.82,parent);
   for(let bx=-w/2+.2;bx<=w/2-.15;bx+=.36){
-    box(.05,.72,.05,'#23252f',x+bx,y-.26,z+.96,parent);
+    box(.05,.72,.05,'#23252f',x+bx,y-.26,.82,parent);
   }
 }
 
-function acUnit(parent,x,y,z){
-  box(.82,.58,.44,'#6d717b',x,y,z,parent);
-  box(.4,.4,.04,'#23262e',x-.14,y,z+.23,parent);
+function acUnitFront(parent,x,y){
+  box(.82,.58,.36,'#6d717b',x,y,.18,parent);
+  box(.4,.4,.04,'#23262e',x-.14,y,.37,parent);
 }
 
+// واجهة مبنى فقط (سمك الواجهة رقيق 0.6 بدون جوانب جانبية أو خلفية)
 function createHouseOrBuilding(x,z,rotY,spec,id){
   const floors=THREE.MathUtils.clamp(spec.floors,1,4);
   const h=spec.h || (floors===1?5.6:floors===2?8.5:floors===3?12:17.5);
   const floorH=(h-1.8)/floors;
   const g=new THREE.Group(); g.position.set(x,0,z); g.rotation.y=rotY; scene.add(g);
 
-  const bw=spec.w||SCALE.bldgW;
-  const bd=spec.d||SCALE.bldgD;
+  const bw=spec.w||12;
   const style=spec.style||'brick';
   const wallMat=new THREE.MeshLambertMaterial({
     map:makeSurfaceTexture(style,spec.color,3,Math.max(2,floors),spec.seed||1)
   });
 
-  box(bw+.24,.35,bd+.24,'#23252e',0,.175,0,g);
-  box(bw,h,bd,wallMat,0,h/2,0,g);
-  box(bw+.55,.24,bd+.55,'#22242d',0,h+.12,0,g);
+  // الواجهة الأمامية فقط + قاعدة أمامية + إفريز علوي أمامي
+  box(bw,.32,.55,'#23252e',0,.16,.15,g);
+  box(bw,h,.55,wallMat,0,h/2,0,g);
+  box(bw,.22,.72,'#22242d',0,h+.11,.08,g);
 
-  if(spec.pitchedRoof){
-    box(bw+.4,.3,bd*.54,'#3b2a24',0,h+.48,-bd*.2,g);
-    box(bw+.4,.3,bd*.54,'#2e211c',0,h+.48,bd*.2,g);
-  }else if(spec.seed%2===0){
-    box(2.0,1.3,2.0,'#454952',-bw/4,h+.9,0,g);
-  }
-
-  const frontZ=bd/2;
   for(let r=0;r<floors;r++){
     const wy=2.5+r*floorH;
-    if(r>0)box(bw+.14,.12,bd+.14,'#272933',0,wy-floorH/2,0,g);
+    if(r>0)box(bw,.11,.64,'#272933',0,wy-floorH/2,.04,g);
     for(let i=-2;i<=2;i+=2){
       const isLit=hash2D(i+r*7,(spec.seed||1)*11)>0.62;
       slot(g,`${id}-w-${r}-${i}`,'window',i*(bw/6.2),wy,1.2,1.3,isLit);
     }
     if(spec.balconies&&r>=1){
-      balcony(g,0,wy,frontZ,2.3);
+      balconyFront(g,0,wy,2.3);
     }
     if(spec.ac&&r>=1){
-      acUnit(g,bw/2-.8,wy-.3,frontZ+.22);
+      acUnitFront(g,bw/2-.8,wy-.3);
     }
   }
 
-  box(1.5,2.4,.22,'#22242c',0,1.2,frontZ+.08,g);
+  box(1.5,2.4,.18,'#22242c',0,1.2,.28,g);
   slot(g,`${id}-door`,'door',0,1.08,1.15,2.1);
 }
 
+// واجهة محل فقط (بدون جوانب أو خلفية)
 function createShopBuilding(x,z,rotY,spec,id){
   const g=new THREE.Group(); g.position.set(x,0,z); g.rotation.y=rotY; scene.add(g);
-  const w=spec.w||SCALE.shopW, d=spec.d||SCALE.shopD, h=spec.h||SCALE.shopH;
+  const w=spec.w||12, h=spec.h||6;
   const style=spec.style||'painted';
   const wallMat=new THREE.MeshLambertMaterial({
     map:makeSurfaceTexture(style,spec.color,2,2,spec.seed||11)
   });
 
-  box(w+.26,.36,d+.26,'#23252e',0,.18,0,g);
-  box(w,h,d,wallMat,0,h/2,0,g);
-  box(w+.58,.24,d+.58,'#22242d',0,h+.12,0,g);
+  box(w,.34,.55,'#23252e',0,.17,.15,g);
+  box(w,h,.55,wallMat,0,h/2,0,g);
+  box(w,.22,.72,'#22242d',0,h+.11,.08,g);
 
-  const frontZ=d/2;
-  box(w-.3,.14,1.2,spec.awning||'#3b2923',0,2.75,frontZ+.58,g);
+  box(w-.3,.14,1.15,spec.awning||'#3b2923',0,2.75,.82,g);
   for(const ax of [-w/2+.8,w/2-.8]){
-    box(.08,2.75,.08,'#1c1e26',ax,1.375,frontZ+1.15,g);
+    box(.08,2.75,.08,'#1c1e26',ax,1.375,1.35,g);
   }
-  acUnit(g,-w/2+.8,h-.6,frontZ+.22);
+  acUnitFront(g,-w/2+.8,h-.6);
 
-  const sign=label(spec.name,5.6,.78); sign.position.set(0,4.25,frontZ+.08); g.add(sign);
+  const sign=label(spec.name,5.6,.78); sign.position.set(0,4.25,.3); g.add(sign);
   slot(g,`${id}-glass`,'glass',-1.8,1.35,4.1,2.0);
-  const dMesh=box(1.5,2.45,.16,'#362419',2.35,1.225,frontZ+.08,g);
+  const dMesh=box(1.5,2.45,.16,'#362419',2.35,1.225,.28,g);
   box(1,.9,.03,'#799dad',0,.55,.09,dMesh);
 
   g.updateMatrixWorld(true);
-  const worldDoor=new THREE.Vector3(2.35,0,frontZ+1.1).applyMatrix4(g.matrixWorld);
+  const worldDoor=new THREE.Vector3(2.35,0,1.2).applyMatrix4(g.matrixWorld);
   door(worldDoor.x,worldDoor.z,id,'دخول '+spec.name,dMesh);
 }
 
+// واجهة جدار ملصقات فقط (بدون جوانب أو خلفية)
 function createWallPanelsBuilding(x,z,rotY,spec,id){
   const g=new THREE.Group(); g.position.set(x,0,z); g.rotation.y=rotY; scene.add(g);
+  const w=spec.w||12, h=3.6;
   const style=spec.style||'raw';
   const wallMat=new THREE.MeshLambertMaterial({
     map:makeSurfaceTexture(style,spec.color||'#7b7d85',3,1,spec.seed||17)
   });
-  box(8.4,.34,1.3,'#23252e',0,.17,0,g);
-  box(8,3.6,1,wallMat,0,1.8,0,g);
-  box(8.6,.24,1.35,'#22242d',0,3.72,0,g);
+  box(w,.32,.55,'#23252e',0,.16,.15,g);
+  box(w,h,.55,wallMat,0,h/2,0,g);
+  box(w,.22,.72,'#22242d',0,h+.11,.08,g);
   for(let r=0;r<3;r++)for(let i=0;i<6;i++){
-    slot(g,`${id}-${r}-${i}`,'wall',(i-2.5)*1.15,.85+r*.9,.9,.68);
+    slot(g,`${id}-${r}-${i}`,'wall',(i-2.5)*1.45,.85+r*.9,1.05,.68);
   }
 }
 
@@ -415,26 +406,26 @@ function lamp(x,z){
    4. 20 مثالاً متنوعاً: مباني مصبوغة + غير مصبوغة/خام + طوب
    ========================================================================= */
 const VARIATIONS_20 = [
-  { kind:'building', style:'painted', name:'منزل مدهون كريمي دافئ', floors:2, h:8.5, w:12, d:10, color:'#d6c7a8', balconies:true, ac:true, pitchedRoof:false, seed:1 },
-  { kind:'building', style:'painted', name:'عمارة مدهونة أزرق رمادي', floors:3, h:12, w:12, d:10, color:'#6d879e', balconies:true, ac:true, pitchedRoof:false, seed:2 },
-  { kind:'building', style:'raw',     name:'بناية خرسانية خام 4 طوابق', floors:4, h:17.5, w:12, d:10, color:'#777980', balconies:false, ac:true, pitchedRoof:false, seed:3 },
-  { kind:'building', style:'painted', name:'منزل مدهون أخضر مريمي', floors:2, h:8.2, w:12, d:10, color:'#768c74', balconies:false, ac:false, pitchedRoof:true, seed:4 },
-  { kind:'building', style:'brick',   name:'بناية طوب أحمر كلاسيكية', floors:3, h:12, w:12, d:10, color:'#8f493b', balconies:true, ac:true, pitchedRoof:false, seed:5 },
-  { kind:'building', style:'raw',     name:'منزل بلوك خام بطابق واحد', floors:1, h:5.6, w:12, d:10, color:'#85827b', balconies:false, ac:true, pitchedRoof:true, seed:6 },
-  { kind:'building', style:'painted', name:'عمارة مدهونة أصفر باهت', floors:4, h:17.5, w:12, d:10, color:'#ccb472', balconies:true, ac:true, pitchedRoof:false, seed:7 },
-  { kind:'building', style:'raw',     name:'منزل خرسانة مكشوفة بطابقين', floors:2, h:8.5, w:12, d:10, color:'#6b6e75', balconies:false, ac:true, pitchedRoof:true, seed:8 },
-  { kind:'building', style:'painted', name:'بناية مدهونة وردي ترابي', floors:3, h:12, w:12, d:10, color:'#b5827a', balconies:true, ac:false, pitchedRoof:false, seed:9 },
-  { kind:'building', style:'brick',   name:'منزل طوب قديم بطابقين', floors:2, h:8.0, w:12, d:10, color:'#7d5948', balconies:false, ac:true, pitchedRoof:true, seed:10 },
-  { kind:'shop',     style:'painted', name:'مخبز الزاوية', w:10, d:10, h:6, color:'#c9a87a', awning:'#4a2c22', seed:11 },
-  { kind:'shop',     style:'raw',     name:'بقالة الحي', w:10, d:10, h:6, color:'#74787d', awning:'#243a38', seed:12 },
-  { kind:'shop',     style:'raw',     name:'ورشة الإصلاح', w:10, d:10, h:6, color:'#686a70', awning:'#382f25', seed:13 },
-  { kind:'shop',     style:'painted', name:'مقهى المساء', w:10, d:10, h:6, color:'#9c6b78', awning:'#3b222a', seed:14 },
-  { kind:'shop',     style:'painted', name:'مكتبة المدينة', w:10, d:10, h:6, color:'#6c8199', awning:'#252d38', seed:15 },
-  { kind:'shop',     style:'brick',   name:'محل التحف', w:10, d:10, h:6, color:'#876443', awning:'#3d2e1e', seed:16 },
+  { kind:'building', style:'painted', name:'منزل مدهون كريمي دافئ', floors:2, h:8.5, color:'#d6c7a8', balconies:true, ac:true, seed:1 },
+  { kind:'building', style:'painted', name:'عمارة مدهونة أزرق رمادي', floors:3, h:12, color:'#6d879e', balconies:true, ac:true, seed:2 },
+  { kind:'building', style:'raw',     name:'بناية خرسانية خام 4 طوابق', floors:4, h:17.5, color:'#777980', balconies:false, ac:true, seed:3 },
+  { kind:'building', style:'painted', name:'منزل مدهون أخضر مريمي', floors:2, h:8.2, color:'#768c74', balconies:false, ac:false, seed:4 },
+  { kind:'building', style:'brick',   name:'بناية طوب أحمر كلاسيكية', floors:3, h:12, color:'#8f493b', balconies:true, ac:true, seed:5 },
+  { kind:'building', style:'raw',     name:'منزل بلوك خام بطابق واحد', floors:1, h:5.6, color:'#85827b', balconies:false, ac:true, seed:6 },
+  { kind:'building', style:'painted', name:'عمارة مدهونة أصفر باهت', floors:4, h:17.5, color:'#ccb472', balconies:true, ac:true, seed:7 },
+  { kind:'building', style:'raw',     name:'منزل خرسانة مكشوفة بطابقين', floors:2, h:8.5, color:'#6b6e75', balconies:false, ac:true, seed:8 },
+  { kind:'building', style:'painted', name:'بناية مدهونة وردي ترابي', floors:3, h:12, color:'#b5827a', balconies:true, ac:false, seed:9 },
+  { kind:'building', style:'brick',   name:'منزل طوب قديم بطابقين', floors:2, h:8.0, color:'#7d5948', balconies:false, ac:true, seed:10 },
+  { kind:'shop',     style:'painted', name:'مخبز الزاوية', h:6, color:'#c9a87a', awning:'#4a2c22', seed:11 },
+  { kind:'shop',     style:'raw',     name:'بقالة الحي', h:6, color:'#74787d', awning:'#243a38', seed:12 },
+  { kind:'shop',     style:'raw',     name:'ورشة الإصلاح', h:6, color:'#686a70', awning:'#382f25', seed:13 },
+  { kind:'shop',     style:'painted', name:'مقهى المساء', h:6, color:'#9c6b78', awning:'#3b222a', seed:14 },
+  { kind:'shop',     style:'painted', name:'مكتبة المدينة', h:6, color:'#6c8199', awning:'#252d38', seed:15 },
+  { kind:'shop',     style:'brick',   name:'محل التحف', h:6, color:'#876443', awning:'#3d2e1e', seed:16 },
   { kind:'wall',     style:'raw',     name:'جدار الملصقات 1', color:'#757880', seed:17 },
   { kind:'wall',     style:'painted', name:'جدار الملصقات 2', color:'#9e8f76', seed:18 },
-  { kind:'building', style:'brick',   name:'عمارة طوب 4 طوابق', floors:4, h:17.5, w:12, d:10, color:'#7c4d42', balconies:true, ac:true, pitchedRoof:false, seed:19 },
-  { kind:'building', style:'painted', name:'منزل مدهون رمادي لؤلؤي', floors:3, h:12, w:12, d:10, color:'#9da3ad', balconies:false, ac:true, pitchedRoof:true, seed:20 }
+  { kind:'building', style:'brick',   name:'عمارة طوب 4 طوابق', floors:4, h:17.5, color:'#7c4d42', balconies:true, ac:true, seed:19 },
+  { kind:'building', style:'painted', name:'منزل مدهون رمادي لؤلؤي', floors:3, h:12, color:'#9da3ad', balconies:false, ac:true, seed:20 }
 ];
 
 function spawnVariation(spec,x,z,rotY,id){
@@ -444,36 +435,36 @@ function spawnVariation(spec,x,z,rotY,id){
 }
 
 /* =========================================================================
-   5. بلوكات ملتحمة الصفوف داخل كل حي (4 بلوكات في كل حي: 2×2)
+   5. بلوكات بواجهات متلاصقة فقط داخل كل حي (4 بلوكات في كل حي: 2×2)
    ========================================================================= */
 function buildBlockBase(bx,bz){
   box(SCALE.blockW,.12,SCALE.blockL,'#5e5b55',bx,-.04,bz);
   box(SCALE.blockW,.14,SCALE.alleyWidth,'#34333b',bx,-.02,bz);
 }
 
-// المباني ملتحمة متجاورة في كل صف (المسافة الأفقية 10 أو 12 لتتلامس/تتلاصق) مع إبقاء الزقاق الأوسط سالكاً
 function buildRandomizedBlock(bx,bz,prefix,rngSeed){
   buildBlockBase(bx,bz);
 
-  // الصف الأمامي الملتحم (3 وحدات متجاورة بجانب بعضها: 12 + 10 + 12 = 34 ضمن عرض البلوك 40)
-  const frontRow=[
-    { x:bx-11, z:bz+10, rotY:0, w:12 },
-    { x:bx+0.5, z:bz+10, rotY:0, w:10 },
-    { x:bx+11.5, z:bz+10, rotY:0, w:12 }
-  ];
+  const widths=[12,12,12];
+  const totalW=widths.reduce((a,b)=>a+b,0);
+  let cursorX=bx - totalW/2;
 
-  // الصف الخلفي الملتحم (3 وحدات متجاورة بجانب بعضها)
-  const backRow=[
-    { x:bx-11, z:bz-10, rotY:Math.PI, w:12 },
-    { x:bx+0.5, z:bz-10, rotY:Math.PI, w:10 },
-    { x:bx+11.5, z:bz-10, rotY:Math.PI, w:12 }
-  ];
-
-  [...frontRow,...backRow].forEach((sp,idx)=>{
+  const rowSpecs=widths.map((w,idx)=>{
+    const cx=cursorX + w/2;
+    cursorX += w;
     const randIndex=Math.floor(hash2D(rngSeed+idx*23,bx*7+bz*13)*VARIATIONS_20.length)%VARIATIONS_20.length;
-    const baseSpec=VARIATIONS_20[randIndex];
-    const spec={...baseSpec,w:sp.w};
-    spawnVariation(spec,sp.x,sp.z,sp.rotY,`${prefix}_s${idx}_${randIndex}`);
+    return { w, cx, spec:VARIATIONS_20[randIndex], randIndex };
+  });
+
+  // الصف الأمامي المتلاصق (واجهة فقط)
+  rowSpecs.forEach((item,idx)=>{
+    spawnVariation({...item.spec,w:item.w},item.cx,bz+10,0,`${prefix}_f${idx}_${item.randIndex}`);
+  });
+
+  // الصف الخلفي المتلاصق (واجهة فقط)
+  rowSpecs.forEach((item,idx)=>{
+    const backRand=Math.floor(hash2D(rngSeed+(idx+5)*31,bx*11+bz*17)*VARIATIONS_20.length)%VARIATIONS_20.length;
+    spawnVariation({...VARIATIONS_20[backRand],w:item.w},item.cx,bz-10,Math.PI,`${prefix}_b${idx}_${backRand}`);
   });
 }
 
@@ -751,7 +742,7 @@ renderer.setAnimationLoop(()=>{
 
   const t=getAutoCycle(), k=darkness(t);
   const inside=place!=='city_map';
-  const placeName=inside?'داخل المحل':'خريطة المدينة الكاملة · مباني ملتحمة وتشكيلة متنوعة';
+  const placeName=inside?'داخل المحل':'خريطة المدينة الكاملة · واجهات متلاصقة فقط';
   const phase=inside?'داخل المحل':k<.15?'نهار':k>.85?'ليل':'انتقال تدريجي';
   const cursorState=document.pointerLockElement===cv?'الماوس مقفل (E للتفاعل)':'المؤشر حر (انقر للالتفات بالماوس)';
   const txt=`${placeName} · ${phase} · ${cursorState}`;
