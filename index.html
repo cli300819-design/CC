@@ -13,9 +13,17 @@ header{display:flex;gap:12px;align-items:center;justify-content:space-between;pa
 h1{font-size:18px}
 #info{color:var(--muted);font-size:13px}
 main{flex:1;min-height:0;position:relative}
-canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;display:block;touch-action:none;cursor:pointer}
+canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;display:block;touch-action:none;cursor:crosshair}
+
+/* مؤشر التصويب والتفاعل وسط الشاشة */
+#hud{position:absolute;inset:0;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+#reticle{width:8px;height:8px;border:2px solid rgba(255,255,255,.65);border-radius:50%;transition:transform .12s,border-color .12s,background .12s}
+#reticle.active{transform:scale(1.6);border-color:var(--accent);background:rgba(255,204,85,.35)}
+#prompt{background:rgba(20,22,31,.85);border:1px solid var(--accent);color:var(--ink);padding:4px 12px;border-radius:6px;font-size:13px;font-weight:700;opacity:0;transition:opacity .12s}
+#prompt.show{opacity:1}
+
 nav{flex-wrap:wrap;display:flex;gap:8px;padding:8px 16px;background:var(--panel);justify-content:center}
-button{user-select:none;touch-action:none;font:inherit;border:0;border-radius:6px;padding:8px 18px;background:#343950;color:var(--ink);cursor:pointer}
+button{user-select:none;touch-action:none;font:inherit;border:0;border-radius:6px;padding:8px 14px;background:#343950;color:var(--ink);cursor:pointer}
 button.main{background:var(--accent);color:#221a05;font-weight:700}
 button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 dialog{margin:auto;background:var(--panel);color:var(--ink);border:2px solid var(--accent);border-radius:10px;padding:18px;width:min(360px,92vw)}
@@ -28,22 +36,28 @@ input{width:100%;color:var(--muted)}
 </head>
 <body>
 <header><h1>مدينة البكسل</h1><span id="info"></span></header>
-<main><canvas id="c" aria-label="المدينة: استعمل الأسهم أو WASD للمشي واسحب لتدوير الكاميرا وانقر على النوافذ واللوحات"></canvas></main>
+<main>
+  <canvas id="c" aria-label="المدينة: استعمل WASD للحركة، الماوس للنظر، و E للتفاعل والدخول"></canvas>
+  <div id="hud">
+    <div id="reticle"></div>
+    <div id="prompt"></div>
+  </div>
+</main>
 <nav dir="ltr">
-<button id="l" aria-label="استدر يساراً">↺</button>
-<button id="f" aria-label="تقدم">▲</button>
-<button id="b" aria-label="تراجع">▼</button>
-<button id="enter" class="main">دخول</button>
-<button id="r" aria-label="استدر يميناً">↻</button>
-<button id="time">معاينة الوقت</button>
+  <button id="sl" aria-label="يسار (A)">◄ A</button>
+  <button id="f" aria-label="أمام (W)">▲ W</button>
+  <button id="b" aria-label="خلف (S)">▼ S</button>
+  <button id="sr" aria-label="يمين (D)">D ►</button>
+  <button id="enter" class="main">[E] تفاعل</button>
+  <button id="time">معاينة الوقت</button>
 </nav>
 <dialog id="dlg">
-<h3 id="title"></h3>
-<p>نسخة تجريبية: لا يوجد دفع، والصورة تُحفظ في متصفحك فقط.</p>
-<img id="prev" alt="" hidden>
-<input id="file" type="file" accept="image/*">
-<p id="err"></p>
-<div class="row"><button id="del">إزالة الصورة</button><button id="close" class="main">إغلاق</button></div>
+  <h3 id="title"></h3>
+  <p>نسخة تجريبية: لا يوجد دفع، والصورة تُحفظ في متصفحك فقط.</p>
+  <img id="prev" alt="" hidden>
+  <input id="file" type="file" accept="image/*">
+  <p id="err"></p>
+  <div class="row"><button id="del">إزالة الصورة</button><button id="close" class="main">إغلاق</button></div>
 </dialog>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
@@ -51,16 +65,23 @@ import * as THREE from 'three';
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+
 const $=id=>document.getElementById(id), cv=$('c');
-const PRICE={window:'نافذة: 2$ لشهر أو 3$ دائمة',glass:'واجهة محل: 2$ لشهر أو 3$ دائمة',wall:'ملصق على الجدار: 1$',board:'لوحة داخلية: 2$ لشهر أو 3$ دائمة',door:'باب بناية: 2$ لشهر أو 3$ دائمة'};
+const PRICE={
+  window:'نافذة: 2$ لشهر أو 3$ دائمة',
+  glass:'واجهة محل: 2$ لشهر أو 3$ دائمة',
+  wall:'ملصق على الجدار: 1$',
+  board:'لوحة داخلية: 2$ لشهر أو 3$ دائمة',
+  door:'باب بناية: 2$ لشهر أو 3$ دائمة'
+};
 
 let renderer;
 try{renderer=new THREE.WebGLRenderer({canvas:cv,antialias:false})}catch(e){$('info').textContent='متصفحك لا يدعم العرض ثلاثي الأبعاد (WebGL).';throw e}
 renderer.outputColorSpace=THREE.SRGBColorSpace;
-renderer.toneMapping=THREE.ACESFilmicToneMapping; // تدرج لوني سينمائي أقرب لإحساس الصور المرجعية
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure=1.05;
+
 const camera=new THREE.PerspectiveCamera(70,1,.4,120);
-/* مُركّب ما بعد المعالجة: توهج ناعم (bloom) حول الأنوار والمساحات المضيئة، فوق نفس الدقة البكسلية المنخفضة */
 const composer=new EffectComposer(renderer);
 const renderPass=new RenderPass(new THREE.Scene(),camera); composer.addPass(renderPass);
 const bloom=new UnrealBloomPass(new THREE.Vector2(1,1),.6,.5,.84); composer.addPass(bloom);
@@ -83,9 +104,9 @@ function label(text,w,h){
   const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.magFilter=THREE.NearestFilter;
   return new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t}));
 }
-/* واجهة: مجموعة محورها المحلي x على طول الحائط و z نحو الناظر */
 function facade(x,z,rot){const f=new THREE.Group();f.position.set(x,0,z);f.rotation.y=rot;scene.add(f);return f}
 const baseColor={window:'#9ed0e8',glass:'#b8dde8',wall:'#d8d2c4',board:'#e9e2cf',door:'#6d4a35'};
+
 function slot(f,id,type,x,y,w,h){
   box(w+.14,h+.14,.08,'#2b2a33',x,y,.04,f);
   const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),mat(baseColor[type]));
@@ -101,14 +122,13 @@ function apply(s){
   new THREE.TextureLoader().load(url,t=>{
     if(scene!==owner||saved[s.id]!==url||s.pic){t.dispose();return}
     t.colorSpace=THREE.SRGBColorSpace;
-    const k=Math.min(s.w/t.image.width,s.h/t.image.height); // الصورة كما رُفعت دون قص
+    const k=Math.min(s.w/t.image.width,s.h/t.image.height);
     const m=new THREE.Mesh(new THREE.PlaneGeometry(t.image.width*k,t.image.height*k),new THREE.MeshBasicMaterial({map:t,transparent:true,fog:false}));
     m.position.set(s.x,s.y,.15); m.userData.slot=s; s.frame.add(m); s.pic=m;
   });
 }
 function door(x,z,to,text,hit){const d={x,z,to,label:text};doors.push(d);if(hit)hit.userData.door=d}
 
-/* side: ‏-1 يسار الشارع، 1 يمينه */
 function building(side,z,len,floors,color,id,half){
   const h=floors*2.4+2;
   box(6,h,len,color,side*(half+3),h/2,z); box(6.3,.25,len+.3,'#3b3743',side*(half+3),h+.12,z);
@@ -121,8 +141,10 @@ function shop(side,z,color,name,id,half){
   const f=facade(side*half,z,-side*Math.PI/2);
   const sign=label(name,6,.9); sign.position.set(0,3.1,.12); f.add(sign);
   slot(f,id+'-glass','glass',-1.2,1.45,4,2);
-  const d=box(1.5,2.5,.12,'#4a3427',2.5,1.25,.07,f); box(1,.9,.02,'#9ed0e8',0,.55,.07,d);
+  const d=box(1.5,2.5,.12,'#4a3427',2.5,1.25,.07,f);
+  const glassInDoor=box(1,.9,.02,'#9ed0e8',0,.55,.07,d);
   door(side*(half-.8),z+side*2.5,id,'دخول '+name,d);
+  glassInDoor.userData.door=d.userData.door;
   for(let i=0;i<3;i++)slot(f,`${id}-up${i}`,'window',(i-1)*2.3,4.55,1.1,1.1);
 }
 function stickers(side,z,half,id){
@@ -151,7 +173,6 @@ function buildStreet(){
   building(-1,-18,9,3,'#7c86b0','b3',H);
   building(1,16,10,2,'#8fa66b','b4',H); shop(1,6,'#a5677f','المكتبة','books',H);
   building(1,-3,9,3,'#8d7a9e','b5',H); shop(1,-12.5,'#b98555','الحرفيون','craft',H);
-  // مدخل الزقاق في نهاية الشارع
   for(const s of [-1,1])box(4,7,1,'#8a6f62',s*3.6,3.5,-31);
   const gate=box(3.2,4,.2,'#23222b',0,2,-31); const a=label('الزقاق',2.6,.7); a.position.set(0,4.5,-30.4); scene.add(a);
   box(3.2,3,1,'#8a6f62',0,6.4,-31); door(0,-29.6,'alley','دخول الزقاق',gate);
@@ -179,26 +200,28 @@ function buildShop(id){
   const d=box(1.7,2.9,.12,'#4a3427',0,1.45,4.95); door(0,3.8,'street','الخروج إلى الشارع',d);
 }
 
-/* ---------- اللاعب (منظور الشخص الأول: لا يوجد جسم ظاهر، الكاميرا هي عين اللاعب) ---------- */
-const pos=new THREE.Vector3(); let yaw=0, step=0;
-const EYE=1.64; // ارتفاع العين عن الأرض
+/* ---------- اللاعب (منظور الشخص الأول: WASD + E) ---------- */
+const pos=new THREE.Vector3(); let yaw=0, pitch=0, step=0;
+const EYE=1.64;
+
 function load(to){
   const from=scene?place:null;
-  scene?.traverse(o=>{if(o.isMesh)free(o)}); // تفريغ المشهد السابق
+  scene?.traverse(o=>{if(o.isMesh)free(o)});
   scene=new THREE.Scene(); slots=[];doors=[];lamps=[];lit=[]; place=to; renderPass.scene=scene;
   hemi=new THREE.HemisphereLight('#ffffff','#776a5c',1.6); sun=new THREE.DirectionalLight('#fff3dc',1.6); sun.position.set(6,14,8); scene.add(hemi,sun);
   to==='street'?buildStreet():to==='alley'?buildAlley():buildShop(to);
   const back=doors.find(d=>d.to===from);
+  pitch=0;
   if(INSIDE[to]){pos.set(0,0,2.5);yaw=0}
-  else if(back&&INSIDE[from]){pos.set(back.x*.6,0,back.z);yaw=back.x<0?-Math.PI/2:Math.PI/2} // وجهك للخارج عند الخروج من المحل
+  else if(back&&INSIDE[from]){pos.set(back.x*.6,0,back.z);yaw=back.x<0?-Math.PI/2:Math.PI/2}
   else if(back){const s=back.z<0?1:-1;pos.set(0,0,back.z+s*1.5);yaw=s>0?Math.PI:0}
   else{pos.set(0,0,19);yaw=0}
 }
 
-/* ---------- الوقت: دورة 24 دقيقة موحدة للجميع ---------- */
+/* ---------- الوقت: دورة 24 دقيقة ---------- */
 let preview=null;
-function cycle(){return preview??(Date.now()/60000)%24}   // 0..12 نهار، 12..24 ليل
-function darkness(t){ // انتقال مدته 3 دقائق حول الغروب (12) والشروق (0/24)
+function cycle(){return preview??(Date.now()/60000)%24}
+function darkness(t){
   const s=v=>v*v*(3-2*v), k=1.5;
   if(t<k)return s(.5-t/(2*k));
   if(t<12-k)return 0;
@@ -207,7 +230,8 @@ function darkness(t){ // انتقال مدته 3 دقائق حول الغروب 
   return s(1-(t-24+k)/(2*k));
 }
 const day=new THREE.Color('#8ecaf0'), night=new THREE.Color('#0d1230'), sunset=new THREE.Color('#f08a5d');
-const near=()=>doors.find(d=>Math.hypot(pos.x-d.x,pos.z-d.z)<1.9);
+const near=()=>doors.find(d=>Math.hypot(pos.x-d.x,pos.z-d.z)<2.3);
+
 function lighting(){
   const inside=!!INSIDE[place], k=inside?0:darkness(cycle()), dusk=inside?0:1-Math.abs(k*2-1);
   const sky=inside?new THREE.Color('#0d0d12'):day.clone().lerp(night,k).lerp(sunset,dusk*.55);
@@ -217,38 +241,105 @@ function lighting(){
   for(const m of lit){m.material.emissive.set('#ffc85a');m.material.emissiveIntensity=k*.6}
 }
 
-/* ---------- التحكم ---------- */
-const keys=new Set(), MAP={ArrowUp:'f',KeyW:'f',ArrowDown:'b',KeyS:'b',ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r'};
-const enter=()=>{const d=near();if(d)load(d.to)};
+/* ---------- التحكم (WASD حركة ألعاب الفيديو + E للتفاعل + ماوس للنظر) ---------- */
+const keys=new Set();
+const MAP={
+  KeyW:'f', ArrowUp:'f',
+  KeyS:'b', ArrowDown:'b',
+  KeyA:'sl', ArrowLeft:'sl',
+  KeyD:'sr', ArrowRight:'sr'
+};
+
+const ray=new THREE.Raycaster();
+const CENTER=new THREE.Vector2(0,0);
+let aimed=null; // العنصر الذي يشير إليه المؤشر وسط الشاشة
+
+function getAimTarget(){
+  ray.setFromCamera(CENTER,camera);
+  const hits=ray.intersectObjects(scene.children,true);
+  for(const h of hits){
+    if(h.distance>6)break; // مدى التفاعل بالمؤشر
+    const obj=h.object;
+    const data=obj.userData.slot||obj.userData.door?obj.userData:obj.parent?.userData;
+    if(data?.door)return {type:'door',door:data.door,text:`[E] ${data.door.label}`};
+    if(data?.slot)return {type:'slot',slot:data.slot,text:`[E] ${PRICE[data.slot.type].split(':')[0]}`};
+  }
+  const d=near();
+  if(d)return {type:'door',door:d,text:`[E] ${d.label}`};
+  return null;
+}
+
+function interact(){
+  if($('dlg').open)return;
+  const target=aimed||getAimTarget();
+  if(!target)return;
+  if(target.type==='door')load(target.door.to);
+  else if(target.type==='slot')openSlot(target.slot);
+}
+
 addEventListener('keydown',e=>{
   if($('dlg').open)return;
   if(MAP[e.code]){keys.add(MAP[e.code]);e.preventDefault()}
-  if((e.code==='Enter'||e.code==='KeyE')&&e.target.tagName!=='BUTTON')enter();
+  if((e.code==='KeyE'||e.code==='Enter')&&e.target.tagName!=='BUTTON'){e.preventDefault();interact()}
 });
 addEventListener('keyup',e=>keys.delete(MAP[e.code]));
 addEventListener('blur',()=>keys.clear());
-for(const id of ['f','b','l','r']){
+
+for(const id of ['f','b','sl','sr']){
   const b=$(id); b.onpointerdown=()=>keys.add(id);
   b.onpointerup=b.onpointerleave=b.onpointercancel=()=>keys.delete(id);
 }
-$('enter').onclick=enter;
+$('enter').onclick=interact;
 $('time').onclick=()=>{preview=preview===null?6:preview===6?12:preview===12?18:null};
 
 let current=null, drag=null;
-const ray=new THREE.Raycaster();
-function openSlot(s){current=s;keys.clear();$('title').textContent=PRICE[s.type];$('err').textContent='';$('file').value='';show();$('dlg').showModal()}
+function openSlot(s){
+  if(document.pointerLockElement===cv)document.exitPointerLock();
+  current=s;keys.clear();
+  $('title').textContent=PRICE[s.type];$('err').textContent='';$('file').value='';
+  show();$('dlg').showModal();
+}
 function show(){const u=saved[current.id];$('prev').hidden=!u;if(u)$('prev').src=u;$('del').hidden=!u}
-function click(e){
+
+function clickAt(e){
   const b=cv.getBoundingClientRect();
   ray.setFromCamera(new THREE.Vector2((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1),camera);
   const o=ray.intersectObjects(scene.children,true)[0]?.object; if(!o)return;
-  const {slot:s,door:d}=o.userData.slot||o.userData.door?o.userData:o.parent.userData;
-  if(d&&near()===d)load(d.to); else if(s)openSlot(s);
+  const data=o.userData.slot||o.userData.door?o.userData:o.parent?.userData;
+  if(data?.door&&near()===data.door)load(data.door.to);
+  else if(data?.slot)openSlot(data.slot);
 }
-cv.onpointerdown=e=>{if(!e.isPrimary)return;cv.setPointerCapture(e.pointerId);drag={id:e.pointerId,x:e.clientX,start:e.clientX,y:e.clientY,moved:false}};
-cv.onpointermove=e=>{if(drag?.id!==e.pointerId)return;if(Math.hypot(e.clientX-drag.start,e.clientY-drag.y)>6)drag.moved=true;if(drag.moved)yaw+=(e.clientX-drag.x)*.006;drag.x=e.clientX};
-cv.onpointerup=e=>{if(drag?.id!==e.pointerId)return;if(!drag.moved)click(e);drag=null};
+
+/* تحريك الكاميرا بالماوس (Pointer Lock للحاسوب + سحب للمس والماوس) */
+cv.onpointerdown=e=>{
+  if(!e.isPrimary)return;
+  if(e.pointerType==='mouse'&&!$('dlg').open&&document.pointerLockElement!==cv){
+    cv.requestPointerLock?.();
+  }
+  cv.setPointerCapture(e.pointerId);
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,moved:false};
+};
+cv.onpointermove=e=>{
+  if(document.pointerLockElement===cv){
+    yaw-=e.movementX*.0024;
+    pitch=THREE.MathUtils.clamp(pitch-e.movementY*.002,-1.1,1.1);
+    return;
+  }
+  if(drag?.id!==e.pointerId)return;
+  if(Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)>6)drag.moved=true;
+  if(drag.moved){
+    yaw-=(e.clientX-drag.x)*.005;
+    pitch=THREE.MathUtils.clamp(pitch-(e.clientY-drag.y)*.004,-1.1,1.1);
+  }
+  drag.x=e.clientX; drag.y=e.clientY;
+};
+cv.onpointerup=e=>{
+  if(drag?.id!==e.pointerId)return;
+  if(!drag.moved&&document.pointerLockElement!==cv)clickAt(e);
+  drag=null;
+};
 cv.onpointercancel=()=>drag=null;
+
 $('file').onchange=e=>{
   const f=e.target.files[0]; if(!f)return;
   if(!f.type.startsWith('image/')||f.size>500*1024){$('err').textContent='اختر صورة حجمها أقل من 500 كيلوبايت.';return}
@@ -261,7 +352,7 @@ $('close').onclick=()=>$('dlg').close();
 
 function resize(){
   const w=cv.clientWidth,h=cv.clientHeight; if(!w||!h)return;
-  const ratio=Math.min(1,420/h); // دقة منخفضة = مظهر بكسلي وأداء أخف
+  const ratio=Math.min(1,420/h);
   renderer.setPixelRatio(ratio);
   renderer.setSize(w,h,false); camera.aspect=w/h; camera.fov=w<h?85:70; camera.updateProjectionMatrix();
   composer.setPixelRatio(ratio); composer.setSize(w,h);
@@ -272,24 +363,42 @@ new ResizeObserver(resize).observe(cv);
 const clock=new THREE.Clock();
 renderer.setAnimationLoop(()=>{
   const dt=Math.min(clock.getDelta(),.05), open=$('dlg').open;
-  const turn=open?0:keys.has('l')-keys.has('r'), mv=open?0:keys.has('f')-keys.has('b');
-  yaw+=turn*2.2*dt;
-  if(mv){
-    pos.x=THREE.MathUtils.clamp(pos.x-Math.sin(yaw)*mv*6*dt,-bounds.x,bounds.x);
-    pos.z=THREE.MathUtils.clamp(pos.z-Math.cos(yaw)*mv*6*dt,bounds.z0,bounds.z1);
+  const forward=open?0:keys.has('f')-keys.has('b'); // W / S
+  const strafe=open?0:keys.has('sr')-keys.has('sl'); // D / A
+
+  if(forward||strafe){
+    const len=Math.hypot(forward,strafe);
+    const nf=forward/len, ns=strafe/len;
+    // متجه الأمام (-sin(yaw), -cos(yaw)) ومتجه اليمين (cos(yaw), -sin(yaw))
+    const dx=(-Math.sin(yaw)*nf + Math.cos(yaw)*ns)*6*dt;
+    const dz=(-Math.cos(yaw)*nf - Math.sin(yaw)*ns)*6*dt;
+    pos.x=THREE.MathUtils.clamp(pos.x+dx,-bounds.x,bounds.x);
+    pos.z=THREE.MathUtils.clamp(pos.z+dz,bounds.z0,bounds.z1);
     step+=dt*10;
   }
-  // الكاميرا = عين اللاعب مباشرة (منظور الشخص الأول)، مع تمايل بسيط أثناء المشي يعطي إحساساً بالحركة
-  const bob=mv?Math.sin(step)*.045:Math.sin(step)*.01;
+
+  const bob=(forward||strafe)?Math.sin(step)*.045:Math.sin(step)*.01;
   camera.position.set(pos.x,EYE+bob,pos.z);
-  camera.lookAt(pos.x-Math.sin(yaw)*2,EYE+bob,pos.z-Math.cos(yaw)*2);
+  camera.rotation.order='YXZ';
+  camera.rotation.y=yaw;
+  camera.rotation.x=pitch;
+
   lighting(); composer.render();
-  const d=near(); $('enter').textContent=d?d.label:'دخول'; $('enter').disabled=!d; $('enter').style.opacity=d?1:.4;
+
+  aimed=getAimTarget();
+  $('reticle').classList.toggle('active',!!aimed);
+  $('prompt').textContent=aimed?aimed.text:'';
+  $('prompt').classList.toggle('show',!!aimed);
+  $('enter').textContent=aimed?aimed.text:'[E] تفاعل';
+  $('enter').disabled=!aimed;
+  $('enter').style.opacity=aimed?1:.45;
+
   const k=darkness(cycle()), t=cycle();
   const phase=INSIDE[place]?'داخل المحل':k===0?'نهار':k===1?'ليل':t>6&&t<18?'غروب':'شروق';
   const txt=NAMES[place]+' · '+phase+(preview!==null?' (معاينة)':'');
   if($('info').textContent!==txt)$('info').textContent=txt;
 });
+
 load('street');
 window.city={load,pos,setTime:v=>preview=v,turn:v=>yaw=v};
 </script>
