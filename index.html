@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>مدينة البكسل — واجهات متلاصقة فقط</title>
+<title>مدينة التفاصيل — دقة عالية وواجهات متلاصقة</title>
 <style>
 :root{--bg:#0f1118;--panel:#191c26;--ink:#f1efe6;--muted:#a7a9bb;--accent:#ffcc55}
 *{box-sizing:border-box;margin:0}
@@ -13,7 +13,7 @@ header{display:flex;gap:12px;align-items:center;justify-content:space-between;pa
 h1{font-size:18px}
 #info{color:var(--muted);font-size:13px}
 main{flex:1;min-height:0;position:relative}
-canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;display:block;touch-action:none}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #reticle{
   position:absolute;left:50%;top:50%;width:10px;height:10px;
   transform:translate(-50%,-50%);border:2px solid rgba(255,233,176,.88);
@@ -38,7 +38,7 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 </head>
 <body>
 <header>
-  <h1>مدينة البكسل</h1>
+  <h1>مدينة التفاصيل</h1>
   <span id="info"></span>
 </header>
 <main>
@@ -94,7 +94,7 @@ const CITY_W = DISTRICT_W * 2 + MAIN_ROAD;              // 202
 const CITY_L = DISTRICT_L * 2 + MAIN_ROAD;              // 162
 
 let renderer;
-try{renderer=new THREE.WebGLRenderer({canvas:cv,antialias:false})}
+try{renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true})}
 catch(e){$('info').textContent='متصفحك لا يدعم العرض ثلاثي الأبعاد (WebGL).';throw e}
 
 renderer.outputColorSpace=THREE.SRGBColorSpace;
@@ -107,7 +107,7 @@ camera.rotation.order='YXZ';
 const composer=new EffectComposer(renderer);
 const renderPass=new RenderPass(new THREE.Scene(),camera);
 composer.addPass(renderPass);
-const bloom=new UnrealBloomPass(new THREE.Vector2(1,1),.62,.48,.82);
+const bloom=new UnrealBloomPass(new THREE.Vector2(1,1),.55,.45,.85);
 composer.addPass(bloom);
 
 /* ---------- الحفظ المحلي ---------- */
@@ -119,7 +119,7 @@ function persist(){
 }
 
 /* =========================================================================
-   2. خامات متنوعة: طوب، مبانٍ مصبوغة (مدهونة)، ومبانٍ خام/خرسانية
+   2. خامات عالية الدقة (256×256) بتفاصيل دقيقة وتنعيم للابتعاد عن شكل ماينكرافت
    ========================================================================= */
 function shiftHex(hex,delta){
   const c=new THREE.Color(hex);
@@ -140,66 +140,79 @@ function makeSurfaceTexture(style,baseHex,rx=3,ry=4,seed=1){
   const key=`${style}|${baseHex}|${rx}|${ry}|${seed}`;
   if(texCache.has(key))return texCache.get(key);
 
-  const c=document.createElement('canvas'); c.width=64; c.height=64;
+  const size=256;
+  const c=document.createElement('canvas'); c.width=size; c.height=size;
   const g=c.getContext('2d');
 
   if(style==='painted'){
-    g.fillStyle=baseHex; g.fillRect(0,0,64,64);
-    for(let y=0;y<64;y+=4)for(let x=0;x<64;x+=4){
+    g.fillStyle=baseHex; g.fillRect(0,0,size,size);
+    for(let y=0;y<size;y+=4)for(let x=0;x<size;x+=4){
       const n=hash2D(x+seed*13,y+seed*29);
-      g.fillStyle=shiftHex(baseHex,(n-0.5)*0.07);
+      g.fillStyle=shiftHex(baseHex,(n-0.5)*0.06);
       g.fillRect(x,y,4,4);
     }
-    g.fillStyle=shiftHex(baseHex,-0.1);
-    g.fillRect(0,31,64,1);
+    g.fillStyle=shiftHex(baseHex,-0.09);
+    g.fillRect(0,63,size,1);
+    g.fillRect(0,127,size,1);
+    g.fillRect(0,191,size,1);
   }else if(style==='raw'){
-    g.fillStyle=baseHex; g.fillRect(0,0,64,64);
-    const rows=8, cols=4, bh=64/rows, bw=64/cols;
+    g.fillStyle=baseHex; g.fillRect(0,0,size,size);
+    const rows=24, cols=12, bh=size/rows, bw=size/cols;
     for(let r=0;r<rows;r++){
       for(let col=0;col<cols;col++){
         const n=hash2D(col*11+r*7+seed*17,r*23+seed*5);
-        g.fillStyle=shiftHex(baseHex,(n-0.5)*0.1);
+        g.fillStyle=shiftHex(baseHex,(n-0.5)*0.09);
         g.fillRect(col*bw+1,r*bh+1,bw-2,bh-2);
       }
-      g.fillStyle=shiftHex(baseHex,-0.16);
-      g.fillRect(0,r*bh,64,1);
+      g.fillStyle=shiftHex(baseHex,-0.15);
+      g.fillRect(0,r*bh,size,1);
     }
   }else{
-    const mortar=shiftHex(baseHex,-0.22);
-    g.fillStyle=mortar; g.fillRect(0,0,64,64);
-    const rows=8, cols=4, bh=64/rows, bw=64/cols;
+    const mortar=shiftHex(baseHex,-0.24);
+    g.fillStyle=mortar; g.fillRect(0,0,size,size);
+    const rows=32, cols=16, bh=size/rows, bw=size/cols;
     for(let r=0;r<rows;r++){
       const offset=(r%2)*(bw/2);
       for(let col=-1;col<=cols;col++){
         const n=hash2D(col*13+r*11+seed*19,r*29+seed*7);
-        g.fillStyle=shiftHex(baseHex,(n-0.5)*0.1);
+        g.fillStyle=shiftHex(baseHex,(n-0.5)*0.09);
         g.fillRect(col*bw+offset+1,r*bh+1,bw-2,bh-2);
       }
     }
+  }
+
+  for(let i=0;i<320;i++){
+    const px=Math.floor(hash2D(i+seed*7,seed*19)*size);
+    const py=Math.floor(hash2D(seed*23,i+seed*11)*size);
+    g.fillStyle=i%2===0?'rgba(255,255,255,0.04)':'rgba(0,0,0,0.08)';
+    g.fillRect(px,py,2,2);
   }
 
   const t=new THREE.CanvasTexture(c);
   t.colorSpace=THREE.SRGBColorSpace;
   t.wrapS=t.wrapT=THREE.RepeatWrapping;
   t.repeat.set(rx,ry);
-  t.magFilter=THREE.NearestFilter; t.minFilter=THREE.NearestFilter;
+  t.magFilter=THREE.LinearFilter; t.minFilter=THREE.LinearMipmapLinearFilter;
+  t.generateMipmaps=true;
   texCache.set(key,t);
   return t;
 }
 
 function makeWindowPaneTexture(litWindow=false){
-  const c=document.createElement('canvas'); c.width=32; c.height=32;
+  const size=128;
+  const c=document.createElement('canvas'); c.width=size; c.height=size;
   const g=c.getContext('2d');
   g.fillStyle=litWindow?'#df9c3d':'#233240';
-  g.fillRect(0,0,32,32);
+  g.fillRect(0,0,size,size);
   g.fillStyle=litWindow?'#ffd27d':'#415c73';
-  g.fillRect(5,6,7,18);
+  g.fillRect(16,20,34,76);
   g.fillStyle='#191b22';
-  g.fillRect(15,0,2,32);
-  g.fillRect(0,15,32,2);
+  g.fillRect(62,0,4,size);
+  g.fillRect(0,62,size,4);
   const t=new THREE.CanvasTexture(c);
   t.colorSpace=THREE.SRGBColorSpace;
-  t.magFilter=THREE.NearestFilter; t.minFilter=THREE.NearestFilter;
+  t.magFilter=THREE.LinearFilter; t.minFilter=THREE.LinearMipmapLinearFilter;
+  t.generateMipmaps=true;
   return t;
 }
 
@@ -207,37 +220,50 @@ const winTexDark=makeWindowPaneTexture(false);
 const winTexLit=makeWindowPaneTexture(true);
 
 function makeRoadTexture(rx=2,ry=12){
-  const c=document.createElement('canvas'); c.width=64; c.height=64;
+  const size=256;
+  const c=document.createElement('canvas'); c.width=size; c.height=size;
   const g=c.getContext('2d');
-  g.fillStyle='#15171e'; g.fillRect(0,0,64,64);
-  for(let y=0;y<64;y+=2)for(let x=0;x<64;x+=2){
-    const n=hash2D(x,y);
-    g.fillStyle=shiftHex('#1a1c24',(n-0.5)*0.06);
+  g.fillStyle='#15171e'; g.fillRect(0,0,size,size);
+  for(let i=0;i<1400;i++){
+    const x=Math.floor(hash2D(i*3,17)*size);
+    const y=Math.floor(hash2D(29,i*5)*size);
+    g.fillStyle=shiftHex('#1a1c24',(hash2D(x,y)-0.5)*0.07);
     g.fillRect(x,y,2,2);
   }
   g.fillStyle='#c2b78d';
-  g.fillRect(30,8,4,18);
-  g.fillRect(30,38,4,16);
+  g.fillRect(122,28,12,72);
+  g.fillRect(122,152,12,68);
   const t=new THREE.CanvasTexture(c);
   t.colorSpace=THREE.SRGBColorSpace;
   t.wrapS=t.wrapT=THREE.RepeatWrapping;
   t.repeat.set(rx,ry);
-  t.magFilter=THREE.NearestFilter; t.minFilter=THREE.NearestFilter;
+  t.magFilter=THREE.LinearFilter; t.minFilter=THREE.LinearMipmapLinearFilter;
+  t.generateMipmaps=true;
   return t;
 }
 
 function makeSidewalkTexture(rx=2,ry=16){
-  const c=document.createElement('canvas'); c.width=32; c.height=32;
+  const size=128;
+  const c=document.createElement('canvas'); c.width=size; c.height=size;
   const g=c.getContext('2d');
-  g.fillStyle='#706e68'; g.fillRect(0,0,32,32);
+  g.fillStyle='#706e68'; g.fillRect(0,0,size,size);
+  for(let i=0;i<400;i++){
+    const x=Math.floor(hash2D(i*7,11)*size);
+    const y=Math.floor(hash2D(19,i*13)*size);
+    g.fillStyle=shiftHex('#706e68',(hash2D(x,y)-0.5)*0.08);
+    g.fillRect(x,y,2,2);
+  }
   g.fillStyle='#4e4c47';
-  g.fillRect(0,15,32,1);
-  g.fillRect(15,0,1,15);
+  for(let p=0;p<size;p+=32){
+    g.fillRect(0,p,size,1);
+    g.fillRect(p,0,1,size);
+  }
   const t=new THREE.CanvasTexture(c);
   t.colorSpace=THREE.SRGBColorSpace;
   t.wrapS=t.wrapT=THREE.RepeatWrapping;
   t.repeat.set(rx,ry);
-  t.magFilter=THREE.NearestFilter; t.minFilter=THREE.NearestFilter;
+  t.magFilter=THREE.LinearFilter; t.minFilter=THREE.LinearMipmapLinearFilter;
+  t.generateMipmaps=true;
   return t;
 }
 
@@ -249,12 +275,12 @@ function box(w,h,d,c,x,y,z,parent=scene){
   m.position.set(x,y,z); parent.add(m); return m;
 }
 function label(text,w,h){
-  const c=document.createElement('canvas'); c.width=128; c.height=Math.round(128*h/w);
+  const c=document.createElement('canvas'); c.width=256; c.height=Math.round(256*h/w);
   const g=c.getContext('2d'); g.fillStyle='#191b24'; g.fillRect(0,0,c.width,c.height);
-  g.strokeStyle='#e5a443'; g.lineWidth=4; g.strokeRect(3,3,c.width-6,c.height-6);
-  g.fillStyle='#ffe2a8'; g.font=`bold ${Math.min(c.height*.58,19)}px sans-serif`;
-  g.textAlign='center'; g.textBaseline='middle'; g.fillText(text,64,c.height/2);
-  const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.magFilter=THREE.NearestFilter;
+  g.strokeStyle='#e5a443'; g.lineWidth=6; g.strokeRect(4,4,c.width-8,c.height-8);
+  g.fillStyle='#ffe2a8'; g.font=`bold ${Math.min(c.height*.56,36)}px sans-serif`;
+  g.textAlign='center'; g.textBaseline='middle'; g.fillText(text,128,c.height/2);
+  const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.magFilter=THREE.LinearFilter; t.minFilter=THREE.LinearMipmapLinearFilter; t.generateMipmaps=true;
   return new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t}));
 }
 function facade(x,y,z,rot){
@@ -281,6 +307,7 @@ function apply(s){
   new THREE.TextureLoader().load(url,t=>{
     if(scene!==owner||saved[s.id]!==url||s.pic){t.dispose();return}
     t.colorSpace=THREE.SRGBColorSpace;
+    t.magFilter=THREE.LinearFilter; t.minFilter=THREE.LinearMipmapLinearFilter; t.generateMipmaps=true;
     const k=Math.min(s.w/t.image.width,s.h/t.image.height);
     const m=new THREE.Mesh(
       new THREE.PlaneGeometry(t.image.width*k,t.image.height*k),
@@ -294,7 +321,7 @@ function door(x,z,to,text,hit){
 }
 
 /* =========================================================================
-   3. بناء الواجهة الأمامية فقط لكل مبنى/محل/جدار (بدون جوانب أو ظهر)
+   3. بناء الواجهة الأمامية فقط بتلاصق واقعي وتفاوت مدروس في الارتفاع والعمق
    ========================================================================= */
 function balconyFront(parent,x,y,w=2.3){
   box(w,.14,.85,'#2b2d38',x,y-.65,.42,parent);
@@ -309,7 +336,6 @@ function acUnitFront(parent,x,y){
   box(.4,.4,.04,'#23262e',x-.14,y,.37,parent);
 }
 
-// واجهة مبنى فقط (سمك الواجهة رقيق 0.6 بدون جوانب جانبية أو خلفية)
 function createHouseOrBuilding(x,z,rotY,spec,id){
   const floors=THREE.MathUtils.clamp(spec.floors,1,4);
   const h=spec.h || (floors===1?5.6:floors===2?8.5:floors===3?12:17.5);
@@ -322,9 +348,9 @@ function createHouseOrBuilding(x,z,rotY,spec,id){
     map:makeSurfaceTexture(style,spec.color,3,Math.max(2,floors),spec.seed||1)
   });
 
-  // الواجهة الأمامية فقط + قاعدة أمامية + إفريز علوي أمامي
   box(bw,.32,.55,'#23252e',0,.16,.15,g);
   box(bw,h,.55,wallMat,0,h/2,0,g);
+  box(.12,h,.62,'#1e2028',-bw/2+.06,h/2,.02,g);
   box(bw,.22,.72,'#22242d',0,h+.11,.08,g);
 
   for(let r=0;r<floors;r++){
@@ -346,7 +372,6 @@ function createHouseOrBuilding(x,z,rotY,spec,id){
   slot(g,`${id}-door`,'door',0,1.08,1.15,2.1);
 }
 
-// واجهة محل فقط (بدون جوانب أو خلفية)
 function createShopBuilding(x,z,rotY,spec,id){
   const g=new THREE.Group(); g.position.set(x,0,z); g.rotation.y=rotY; scene.add(g);
   const w=spec.w||12, h=spec.h||6;
@@ -357,6 +382,7 @@ function createShopBuilding(x,z,rotY,spec,id){
 
   box(w,.34,.55,'#23252e',0,.17,.15,g);
   box(w,h,.55,wallMat,0,h/2,0,g);
+  box(.12,h,.62,'#1e2028',-w/2+.06,h/2,.02,g);
   box(w,.22,.72,'#22242d',0,h+.11,.08,g);
 
   box(w-.3,.14,1.15,spec.awning||'#3b2923',0,2.75,.82,g);
@@ -375,16 +401,16 @@ function createShopBuilding(x,z,rotY,spec,id){
   door(worldDoor.x,worldDoor.z,id,'دخول '+spec.name,dMesh);
 }
 
-// واجهة جدار ملصقات فقط (بدون جوانب أو خلفية)
 function createWallPanelsBuilding(x,z,rotY,spec,id){
   const g=new THREE.Group(); g.position.set(x,0,z); g.rotation.y=rotY; scene.add(g);
-  const w=spec.w||12, h=3.6;
+  const w=spec.w||12, h=spec.h||5.6;
   const style=spec.style||'raw';
   const wallMat=new THREE.MeshLambertMaterial({
     map:makeSurfaceTexture(style,spec.color||'#7b7d85',3,1,spec.seed||17)
   });
   box(w,.32,.55,'#23252e',0,.16,.15,g);
   box(w,h,.55,wallMat,0,h/2,0,g);
+  box(.12,h,.62,'#1e2028',-w/2+.06,h/2,.02,g);
   box(w,.22,.72,'#22242d',0,h+.11,.08,g);
   for(let r=0;r<3;r++)for(let i=0;i<6;i++){
     slot(g,`${id}-${r}-${i}`,'wall',(i-2.5)*1.45,.85+r*.9,1.05,.68);
@@ -422,8 +448,8 @@ const VARIATIONS_20 = [
   { kind:'shop',     style:'painted', name:'مقهى المساء', h:6, color:'#9c6b78', awning:'#3b222a', seed:14 },
   { kind:'shop',     style:'painted', name:'مكتبة المدينة', h:6, color:'#6c8199', awning:'#252d38', seed:15 },
   { kind:'shop',     style:'brick',   name:'محل التحف', h:6, color:'#876443', awning:'#3d2e1e', seed:16 },
-  { kind:'wall',     style:'raw',     name:'جدار الملصقات 1', color:'#757880', seed:17 },
-  { kind:'wall',     style:'painted', name:'جدار الملصقات 2', color:'#9e8f76', seed:18 },
+  { kind:'wall',     style:'raw',     name:'جدار الملصقات 1', h:5.6, color:'#757880', seed:17 },
+  { kind:'wall',     style:'painted', name:'جدار الملصقات 2', h:5.6, color:'#9e8f76', seed:18 },
   { kind:'building', style:'brick',   name:'عمارة طوب 4 طوابق', floors:4, h:17.5, color:'#7c4d42', balconies:true, ac:true, seed:19 },
   { kind:'building', style:'painted', name:'منزل مدهون رمادي لؤلؤي', floors:3, h:12, color:'#9da3ad', balconies:false, ac:true, seed:20 }
 ];
@@ -435,7 +461,7 @@ function spawnVariation(spec,x,z,rotY,id){
 }
 
 /* =========================================================================
-   5. بلوكات بواجهات متلاصقة فقط داخل كل حي (4 بلوكات في كل حي: 2×2)
+   5. بلوكات بواجهات متلاصقة واقعياً داخل كل حي (4 بلوكات في كل حي: 2×2)
    ========================================================================= */
 function buildBlockBase(bx,bz){
   box(SCALE.blockW,.12,SCALE.blockL,'#5e5b55',bx,-.04,bz);
@@ -453,18 +479,18 @@ function buildRandomizedBlock(bx,bz,prefix,rngSeed){
     const cx=cursorX + w/2;
     cursorX += w;
     const randIndex=Math.floor(hash2D(rngSeed+idx*23,bx*7+bz*13)*VARIATIONS_20.length)%VARIATIONS_20.length;
-    return { w, cx, spec:VARIATIONS_20[randIndex], randIndex };
+    const stepZ=(hash2D(rngSeed+idx*37,bz*19)-0.5)*0.45;
+    return { w, cx, stepZ, spec:VARIATIONS_20[randIndex], randIndex };
   });
 
-  // الصف الأمامي المتلاصق (واجهة فقط)
   rowSpecs.forEach((item,idx)=>{
-    spawnVariation({...item.spec,w:item.w},item.cx,bz+10,0,`${prefix}_f${idx}_${item.randIndex}`);
+    spawnVariation({...item.spec,w:item.w},item.cx,bz+10+item.stepZ,0,`${prefix}_f${idx}_${item.randIndex}`);
   });
 
-  // الصف الخلفي المتلاصق (واجهة فقط)
   rowSpecs.forEach((item,idx)=>{
     const backRand=Math.floor(hash2D(rngSeed+(idx+5)*31,bx*11+bz*17)*VARIATIONS_20.length)%VARIATIONS_20.length;
-    spawnVariation({...VARIATIONS_20[backRand],w:item.w},item.cx,bz-10,Math.PI,`${prefix}_b${idx}_${backRand}`);
+    const stepZ=(hash2D(rngSeed+(idx+9)*41,bx*23)-0.5)*0.45;
+    spawnVariation({...VARIATIONS_20[backRand],w:item.w},item.cx,bz-10+stepZ,Math.PI,`${prefix}_b${idx}_${backRand}`);
   });
 }
 
@@ -689,7 +715,7 @@ function updatePointed(){
 
 function resize(){
   const w=cv.clientWidth,h=cv.clientHeight; if(!w||!h)return;
-  const ratio=Math.min(1,480/h);
+  const ratio=Math.min(window.devicePixelRatio||1,2);
   renderer.setPixelRatio(ratio);
   renderer.setSize(w,h,false);
   camera.aspect=w/h; camera.fov=w<h?85:70; camera.updateProjectionMatrix();
@@ -742,7 +768,7 @@ renderer.setAnimationLoop(()=>{
 
   const t=getAutoCycle(), k=darkness(t);
   const inside=place!=='city_map';
-  const placeName=inside?'داخل المحل':'خريطة المدينة الكاملة · واجهات متلاصقة فقط';
+  const placeName=inside?'داخل المحل':'خريطة المدينة الكاملة · دقة عالية';
   const phase=inside?'داخل المحل':k<.15?'نهار':k>.85?'ليل':'انتقال تدريجي';
   const cursorState=document.pointerLockElement===cv?'الماوس مقفل (E للتفاعل)':'المؤشر حر (انقر للالتفات بالماوس)';
   const txt=`${placeName} · ${phase} · ${cursorState}`;
