@@ -380,11 +380,12 @@
         let buildingCounter = 0;
         const rng = mulberry32(20261216);
 
-        const cleanPalette = [
-          "#f8fafc", "#f1f5f9", "#e2e8f0", "#fef9c3",
-          "#e0f2fe", "#dcfce7", "#fae8ff", "#ffedd5"
-        ];
-        const trimPalette = ["#334155", "#475569", "#0f766e", "#1d4ed8", "#b45309"];
+        // لون المبنى يعتمد على نوعه: المحلات بألوان دافئة/جذابة، والمباني العادية بألوان محايدة هادئة
+        // ألوان أكثر واقعية: طوب/تيراكوتا وواجهات محلات خشبية بدل الألوان الباستيل الفاقعة
+        const shopWallPalette = ["#b5543f", "#8a6a4d", "#c79a4b", "#5f7a6d", "#3f5a73", "#9c5b3c"];
+        const shopTrimPalette = ["#2b2420", "#3a2e22", "#1f2d26", "#241b14", "#302018"];
+        const plainWallPalette = ["#d9cfc0", "#c9c2b4", "#b8b3a8", "#cfc8b9", "#bdb6a4"];
+        const plainTrimPalette = ["#5b5447", "#6b6358", "#4a4640"];
 
         for (const bp of BLOCK_BLUEPRINTS) {
           if (bp.kind === "garden") {
@@ -441,8 +442,12 @@
               const bx = startX + c * cellSize;
               const bz = startZ + r * cellSize;
               const height = isShop ? 6.6 : 6.4 + Math.floor(rng() * 4) * 1.4;
-              const wallColor = cleanPalette[Math.floor(rng() * cleanPalette.length)];
-              const trimColor = trimPalette[Math.floor(rng() * trimPalette.length)];
+              const wallColor = isShop
+                ? shopWallPalette[Math.floor(rng() * shopWallPalette.length)]
+                : plainWallPalette[Math.floor(rng() * plainWallPalette.length)];
+              const trimColor = isShop
+                ? shopTrimPalette[Math.floor(rng() * shopTrimPalette.length)]
+                : plainTrimPalette[Math.floor(rng() * plainTrimPalette.length)];
 
               // 6 exterior panels on alley-facing wall (for every building)
               const alleyPanels = [];
@@ -615,6 +620,94 @@
         exteriorRoot.add(pole, arm, head);
       }
 
+      // Green planting strip (with trees) between the sidewalk and the building row
+      const grassMat = new THREE.MeshBasicMaterial({ color: 0x3f7a3d, toneMapped: false });
+      const treeTrunkMat = new THREE.MeshStandardMaterial({ color: 0x6b4a32, roughness: 0.9 });
+      const treeLeafMat = new THREE.MeshStandardMaterial({ color: 0x2f6b3c, roughness: 0.85 });
+      function addTree(x, z) {
+        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.17, 1.1, 6), treeTrunkMat);
+        trunk.position.set(x, 0.55, z);
+        const leaves = new THREE.Mesh(new THREE.ConeGeometry(0.9, 2.0, 7), treeLeafMat);
+        leaves.position.set(x, 2.0, z);
+        exteriorRoot.add(trunk, leaves);
+      }
+      function addGrassStrip(x, z, w, d) {
+        const g = new THREE.Mesh(new THREE.BoxGeometry(w, 0.09, d), grassMat);
+        g.position.set(x, 0.045, z);
+        exteriorRoot.add(g);
+      }
+      function buildBlockGreenery(blk) {
+        const bw = blk.width / 2,
+          bd = blk.depth / 2;
+        const stripW = 2.6; // عرض الشريط الأخضر بين واجهة المبنى والرصيف/الممر
+        const o = bw + stripW / 2,
+          od = bd + stripW / 2;
+        // إطار أخضر كامل حول محيط البلوك
+        addGrassStrip(blk.gx, blk.gz - od, blk.width + stripW * 2, stripW);
+        addGrassStrip(blk.gx, blk.gz + od, blk.width + stripW * 2, stripW);
+        addGrassStrip(blk.gx - o, blk.gz, stripW, blk.depth + stripW * 2);
+        addGrassStrip(blk.gx + o, blk.gz, stripW, blk.depth + stripW * 2);
+        // أشجار موزعة على طول كل ضلع + في الزوايا الأربع
+        const edgeOff = bw + stripW / 2;
+        for (let t = -bw + 4; t <= bw - 4; t += 10) {
+          addTree(blk.gx + t, blk.gz - edgeOff);
+          addTree(blk.gx + t, blk.gz + edgeOff);
+        }
+        for (let t = -bd + 4; t <= bd - 4; t += 10) {
+          addTree(blk.gx - edgeOff, blk.gz + t);
+          addTree(blk.gx + edgeOff, blk.gz + t);
+        }
+        for (const cx of [-edgeOff, edgeOff]) for (const cz of [-edgeOff, edgeOff]) addTree(blk.gx + cx, blk.gz + cz);
+      }
+
+      // Floating number badge shown above every shop door (so its ID is visible from outside)
+      function makeShopNumberSprite(shopId) {
+        const canvas = document.createElement("canvas");
+        canvas.width = 128;
+        canvas.height = 72;
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#dc2626";
+        ctx.fillRect(4, 4, 120, 64);
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 4;
+        ctx.strokeRect(4, 4, 120, 64);
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 36px Arial";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("#" + shopId, 64, 38);
+        const tex = new THREE.CanvasTexture(canvas);
+        const mat = new THREE.SpriteMaterial({ map: tex, toneMapped: false });
+        const sprite = new THREE.Sprite(mat);
+        sprite.scale.set(1.5, 0.85, 1);
+        return sprite;
+      }
+
+      // Red-brick wall ringing the whole city boundary
+      function buildCityBoundaryWall() {
+        const brickMat = new THREE.MeshStandardMaterial({ color: 0x8a3324, roughness: 0.92, metalness: 0.02 });
+        const R = 292,
+          H = 4.2,
+          TH = 1.1;
+        const segs = [
+          { w: R * 2 + TH * 2, d: TH, x: 0, z: -R },
+          { w: R * 2 + TH * 2, d: TH, x: 0, z: R },
+          { w: TH, d: R * 2 + TH * 2, x: -R, z: 0 },
+          { w: TH, d: R * 2 + TH * 2, x: R, z: 0 }
+        ];
+        for (const s of segs) {
+          const wall = new THREE.Mesh(new THREE.BoxGeometry(s.w, H, s.d), brickMat);
+          wall.position.set(s.x, H / 2, s.z);
+          exteriorRoot.add(wall);
+          const cap = new THREE.Mesh(
+            new THREE.BoxGeometry(s.w + 0.3, 0.3, s.d + 0.3),
+            new THREE.MeshStandardMaterial({ color: 0x5c2318, roughness: 0.8 })
+          );
+          cap.position.set(s.x, H + 0.15, s.z);
+          exteriorRoot.add(cap);
+        }
+      }
+
       function buildCityGroundAndStreets() {
         const groundMat = new THREE.MeshStandardMaterial({
           color: 0xe2e8f0, // Clean stylized light slate/pavement
@@ -627,16 +720,27 @@
         exteriorRoot.add(ground);
 
         // Streets encircling every 4-block group and the 6-block cluster + alleys between blocks
-        const streetMat = new THREE.MeshStandardMaterial({
-          color: 0x334155,
-          roughness: 0.8,
-          metalness: 0.05
+        // Basic (unlit) materials + toneMapped:false so the asphalt reads truly black and the
+        // sidewalk truly gray on screen, instead of being washed out lighter by scene lighting
+        // and the ACES tone-mapping curve the way a lit material would be.
+        const streetMat = new THREE.MeshBasicMaterial({
+          color: 0x0b0c0f, // أسفلت أسود
+          toneMapped: false
         });
         const laneMat = new THREE.MeshStandardMaterial({
           color: 0xf8fafc,
           roughness: 0.7,
           metalness: 0.0
         });
+        const sidewalkMat = new THREE.MeshBasicMaterial({
+          color: 0x4d5155, // رصيف رمادي
+          toneMapped: false
+        });
+        function addSidewalk(x, z, w, d) {
+          const slab = new THREE.Mesh(new THREE.BoxGeometry(w, 0.1, d), sidewalkMat);
+          slab.position.set(x, 0.05, z);
+          exteriorRoot.add(slab);
+        }
 
         // Key avenues framing the 4-block groups and 6-block cluster
         const streetSpecs = [
@@ -671,10 +775,22 @@
             }
           }
 
-          // Street lamps lining both sides of every street/alley segment
+          // Sidewalks flanking both sides of the road (gray), between the asphalt and the lamps
           const along = s.w >= s.d ? "x" : "z";
+          const roadHalf = Math.min(s.w, s.d) / 2;
+          const sidewalkWidth = 2.1;
+          const sidewalkOffset = roadHalf + sidewalkWidth / 2;
+          if (along === "x") {
+            addSidewalk(s.x, s.z - sidewalkOffset, s.w + sidewalkWidth, sidewalkWidth);
+            addSidewalk(s.x, s.z + sidewalkOffset, s.w + sidewalkWidth, sidewalkWidth);
+          } else {
+            addSidewalk(s.x - sidewalkOffset, s.z, sidewalkWidth, s.d + sidewalkWidth);
+            addSidewalk(s.x + sidewalkOffset, s.z, sidewalkWidth, s.d + sidewalkWidth);
+          }
+
+          // Street lamps lining both sides of every street/alley segment, just past the sidewalk
           const length = Math.max(s.w, s.d);
-          const laneOffset = Math.min(s.w, s.d) / 2 + 1.3;
+          const laneOffset = roadHalf + sidewalkWidth + 0.6;
           for (let t = -length / 2 + 14; t <= length / 2 - 14; t += 24) {
             if (along === "x") {
               addStreetLamp(s.x + t, s.z - laneOffset);
@@ -697,6 +813,10 @@
       }
 
       buildCityGroundAndStreets();
+      for (const blk of worldData.blocks) {
+        if (blk.kind !== "garden") buildBlockGreenery(blk);
+      }
+      buildCityBoundaryWall();
 
       // =========================================================================
       // 5. ON-DEMAND TEXTURE GENERATOR & CACHE FOR $2 PANELS
@@ -885,7 +1005,7 @@
           metalness: 0.15
         });
         const doorMat = new THREE.MeshStandardMaterial({
-          color: 0x0284c7,
+          color: 0xdc2626, // أحمر: كل باب هو مدخل محل قابل للدخول فعلياً
           roughness: 0.4,
           metalness: 0.1
         });
@@ -944,6 +1064,14 @@
             }
             bldgGroup.add(door);
 
+            // رقم مرئي فوق باب كل محل قابل للتفاعل معه
+            const numSprite = makeShopNumberSprite(b.shopId);
+            if (b.facing === "south") numSprite.position.set(0, 2.95, half + 0.15);
+            else if (b.facing === "north") numSprite.position.set(0, 2.95, -half - 0.15);
+            else if (b.facing === "east") numSprite.position.set(half + 0.15, 2.95, 0);
+            else numSprite.position.set(-half - 0.15, 2.95, 0);
+            bldgGroup.add(numSprite);
+
             doorMarkers.push({
               shopId: b.shopId,
               pos: computeDoorWorldPos(b),
@@ -961,13 +1089,14 @@
 
           for (let p = 0; p < b.alleyPanels.length; p++) {
             const pMeta = b.alleyPanels[p];
-            const col = p % 3; // 0, 1, 2
-            const row = Math.floor(p / 3); // 0, 1
-            const along = (col - 1) * 1.65;
-            const py = 1.6 + row * 1.35;
+            // 2 columns (clear of the door on both sides) x 3 rows — never overlaps/crowds the door
+            const col = p % 2; // 0 = left of door, 1 = right of door
+            const row = Math.floor(p / 2); // 0, 1, 2
+            const along = (col === 0 ? -1 : 1) * 1.5;
+            const py = 1.0 + row * 0.85; // stays clear of the door below and the facade windows above (y≈4.2)
 
             const pMesh = new THREE.Mesh(
-              new THREE.BoxGeometry(1.35, 0.95, 0.12),
+              new THREE.BoxGeometry(1.0, 0.68, 0.12),
               alleyPanelMatBase.clone()
             );
             if (b.facing === "south") {
@@ -1139,7 +1268,7 @@
         interiorRoot.visible = false;
         exteriorRoot.visible = true;
         scene.background = new THREE.Color(0xdce7f2);
-        scene.fog = new THREE.FogExp2(0xdce7f2, 0.0042);
+        scene.fog = new THREE.FogExp2(0xdce7f2, 0.0026);
 
         if (shop && shop.doorWorldPos) {
           const backStep = new THREE.Vector3(0, 0, 2.2);
@@ -1161,7 +1290,7 @@
 
       // Initialize exterior sky & fog
       scene.background = new THREE.Color(0xdce7f2);
-      scene.fog = new THREE.FogExp2(0xdce7f2, 0.0042);
+      scene.fog = new THREE.FogExp2(0xdce7f2, 0.0026);
 
       // =========================================================================
       // 8. MULTIPLAYER AVATARS & TRANSPARENCY CONTROL (100%, 75%, 50%, 25%, 0%)
@@ -1652,10 +1781,29 @@
       // =========================================================================
       const clock = new THREE.Clock();
 
+      // 12 min day + 12 min night = 24 min full cycle, alternating automatically and smoothly
+      const DAY_NIGHT_CYCLE_SECONDS = 24 * 60;
+      const SKY_DAY = new THREE.Color(0xdce7f2);
+      const SKY_NIGHT = new THREE.Color(0x0b1220);
+      function updateDayNightCycle(elapsed) {
+        const t = (elapsed % DAY_NIGHT_CYCLE_SECONDS) / DAY_NIGHT_CYCLE_SECONDS;
+        const dayFactor = (Math.cos(t * Math.PI * 2) + 1) / 2; // 1 = ظهر، 0 = منتصف الليل
+        state.dayFactor = dayFactor;
+        hemiLight.intensity = 0.22 + dayFactor * 0.72;
+        dirLight.intensity = 0.05 + dayFactor * 0.7;
+        fillLight.intensity = 0.08 + dayFactor * 0.3;
+        const sky = SKY_DAY.clone().lerp(SKY_NIGHT, 1 - dayFactor);
+        scene.background = sky;
+        if (scene.fog) scene.fog.color.copy(sky);
+        lampHeadMat.emissiveIntensity = 0.35 + (1 - dayFactor) * 1.4;
+      }
+
       function animate() {
         requestAnimationFrame(animate);
         const dt = Math.min(clock.getDelta(), 0.05);
         const elapsed = clock.elapsedTime;
+
+        if (state.mode === "exterior") updateDayNightCycle(elapsed);
 
         // Movement via WASD + Arrow keys
         const moveSpeed = 9.5;
