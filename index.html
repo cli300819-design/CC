@@ -564,7 +564,26 @@
         const spawnX = b04 ? b04.gx : 0;
         const spawnZ = hStreetMidZ;
 
-        return { blueprints, alleys, sidewalks, streets, lamps, spawnX, spawnZ };
+        // Overall footprint (every block + every street), used to place the city boundary wall
+        let footMinX = Infinity, footMaxX = -Infinity, footMinZ = Infinity, footMaxZ = -Infinity;
+        blueprints.forEach((bp) => {
+          const pad = bp.kind === "garden" ? 1.2 : 0;
+          footMinX = Math.min(footMinX, bp.gx - bp.width * 0.5 - pad);
+          footMaxX = Math.max(footMaxX, bp.gx + bp.width * 0.5 + pad);
+          footMinZ = Math.min(footMinZ, bp.gz - bp.depth * 0.5 - pad);
+          footMaxZ = Math.max(footMaxZ, bp.gz + bp.depth * 0.5 + pad);
+        });
+        streets.forEach((st) => {
+          footMinX = Math.min(footMinX, st.x - st.w * 0.5);
+          footMaxX = Math.max(footMaxX, st.x + st.w * 0.5);
+          footMinZ = Math.min(footMinZ, st.z - st.d * 0.5);
+          footMaxZ = Math.max(footMaxZ, st.z + st.d * 0.5);
+        });
+
+        return {
+          blueprints, alleys, sidewalks, streets, lamps, spawnX, spawnZ,
+          cityMinX: footMinX, cityMaxX: footMaxX, cityMinZ: footMinZ, cityMaxZ: footMaxZ
+        };
       }
 
       const CITY_LAYOUT = computeCityLayout();
@@ -820,6 +839,27 @@
       buildWorldMetadata();
 
       // =========================================================================
+      // 3B. RED-BRICK CITY BOUNDARY WALL (computed from the real layout footprint)
+      // =========================================================================
+      const WALL_MARGIN = 10;     // gap between the outermost street/garden and the wall's inner face
+      const WALL_THICKNESS = 1.4;
+      const WALL_HEIGHT = 5.2;
+      const CITY_BOUNDS = {
+        minX: CITY_LAYOUT.cityMinX - WALL_MARGIN,
+        maxX: CITY_LAYOUT.cityMaxX + WALL_MARGIN,
+        minZ: CITY_LAYOUT.cityMinZ - WALL_MARGIN,
+        maxZ: CITY_LAYOUT.cityMaxZ + WALL_MARGIN
+      };
+
+      // Solid collision for the wall so the player can never walk through it
+      worldData.solidBoxes.push(
+        { minX: CITY_BOUNDS.minX - WALL_THICKNESS, maxX: CITY_BOUNDS.maxX + WALL_THICKNESS, minZ: CITY_BOUNDS.minZ - WALL_THICKNESS, maxZ: CITY_BOUNDS.minZ, blockId: "WALL_N", isGarden: true },
+        { minX: CITY_BOUNDS.minX - WALL_THICKNESS, maxX: CITY_BOUNDS.maxX + WALL_THICKNESS, minZ: CITY_BOUNDS.maxZ, maxZ: CITY_BOUNDS.maxZ + WALL_THICKNESS, blockId: "WALL_S", isGarden: true },
+        { minX: CITY_BOUNDS.minX - WALL_THICKNESS, maxX: CITY_BOUNDS.minX, minZ: CITY_BOUNDS.minZ - WALL_THICKNESS, maxZ: CITY_BOUNDS.maxZ + WALL_THICKNESS, blockId: "WALL_W", isGarden: true },
+        { minX: CITY_BOUNDS.maxX, maxX: CITY_BOUNDS.maxX + WALL_THICKNESS, minZ: CITY_BOUNDS.minZ - WALL_THICKNESS, maxZ: CITY_BOUNDS.maxZ + WALL_THICKNESS, blockId: "WALL_E", isGarden: true }
+      );
+
+      // =========================================================================
       // 4. THREE.JS SCENE, CLEAN STYLIZED LIGHTING & STRICT ISOLATION
       // =========================================================================
       const canvas = document.getElementById("scene-canvas");
@@ -994,7 +1034,33 @@
         }
       }
 
+      // Red-brick wall ringing the whole city, sized from the real computed footprint
+      function buildCityBoundaryWall() {
+        const brickMat = new THREE.MeshStandardMaterial({ color: 0x9a3b2e, roughness: 0.8, metalness: 0.03 });
+        const capMat = new THREE.MeshStandardMaterial({ color: 0x5c2318, roughness: 0.7, metalness: 0.05 });
+
+        function addWallSegment(cx, cz, w, d) {
+          const body = new THREE.Mesh(new THREE.BoxGeometry(w, WALL_HEIGHT, d), brickMat);
+          body.position.set(cx, WALL_HEIGHT * 0.5, cz);
+          exteriorRoot.add(body);
+          const cap = new THREE.Mesh(new THREE.BoxGeometry(w + 0.3, 0.3, d + 0.3), capMat);
+          cap.position.set(cx, WALL_HEIGHT + 0.15, cz);
+          exteriorRoot.add(cap);
+        }
+
+        const fullW = (CITY_BOUNDS.maxX - CITY_BOUNDS.minX) + WALL_THICKNESS * 2;
+        const fullD = (CITY_BOUNDS.maxZ - CITY_BOUNDS.minZ) + WALL_THICKNESS * 2;
+        const cxMid = (CITY_BOUNDS.minX + CITY_BOUNDS.maxX) * 0.5;
+        const czMid = (CITY_BOUNDS.minZ + CITY_BOUNDS.maxZ) * 0.5;
+
+        addWallSegment(cxMid, CITY_BOUNDS.minZ - WALL_THICKNESS * 0.5, fullW, WALL_THICKNESS);
+        addWallSegment(cxMid, CITY_BOUNDS.maxZ + WALL_THICKNESS * 0.5, fullW, WALL_THICKNESS);
+        addWallSegment(CITY_BOUNDS.minX - WALL_THICKNESS * 0.5, czMid, WALL_THICKNESS, fullD);
+        addWallSegment(CITY_BOUNDS.maxX + WALL_THICKNESS * 0.5, czMid, WALL_THICKNESS, fullD);
+      }
+
       buildCityGroundAndStreets();
+      buildCityBoundaryWall();
 
       // =========================================================================
       // 4B. SOLID COLLISION RESOLUTION (PREVENT WALKING THROUGH BUILDINGS/WALLS)
@@ -1994,8 +2060,8 @@
         }
 
         if (state.mode === "exterior") {
-          state.playerPos.x = Math.max(-270, Math.min(270, state.playerPos.x));
-          state.playerPos.z = Math.max(-270, Math.min(270, state.playerPos.z));
+          state.playerPos.x = Math.max(CITY_BOUNDS.minX + 0.8, Math.min(CITY_BOUNDS.maxX - 0.8, state.playerPos.x));
+          state.playerPos.z = Math.max(CITY_BOUNDS.minZ + 0.8, Math.min(CITY_BOUNDS.maxZ - 0.8, state.playerPos.z));
           const post = resolveCircleCollisionXZ(state.playerPos.x, state.playerPos.z, state.playerRadius);
           state.playerPos.x = post.x;
           state.playerPos.z = post.z;
