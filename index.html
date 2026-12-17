@@ -42,15 +42,15 @@
     }
     /* Soft glassmorphism HUD tuned for Clean Stylized */
     .hud-card {
-      background: rgba(255, 255, 255, 0.86);
+      background: rgba(255, 255, 255, 0.88);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(15, 23, 42, 0.1);
+      border: 1px solid rgba(15, 23, 42, 0.12);
       box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
       border-radius: 16px;
     }
     .hud-dark {
-      background: rgba(15, 23, 42, 0.84);
+      background: rgba(15, 23, 42, 0.86);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       border: 1px solid rgba(255, 255, 255, 0.14);
@@ -66,8 +66,8 @@
       height: 10px;
       transform: translate(-50%, -50%);
       border-radius: 999px;
-      border: 2px solid rgba(15, 23, 42, 0.72);
-      background: rgba(255, 255, 255, 0.85);
+      border: 2px solid rgba(15, 23, 42, 0.75);
+      background: rgba(255, 255, 255, 0.88);
       pointer-events: none;
       z-index: 20;
       transition: transform 0.12s ease, background-color 0.12s ease, border-color 0.12s ease;
@@ -79,7 +79,6 @@
       border-color: #ffffff;
       box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.3);
     }
-    /* Custom scrollbar for modal */
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
@@ -163,7 +162,7 @@
     <div id="controls-bar" class="hud-card px-3.5 py-2 pointer-events-auto flex flex-wrap items-center gap-3 text-xs font-semibold text-slate-700">
       <span><kbd class="px-1.5 py-0.5 bg-slate-200 rounded text-slate-900 font-bold">W A S D</kbd> حركة</span>
       <span><kbd class="px-1.5 py-0.5 bg-slate-200 rounded text-slate-900 font-bold">سحب الماوس</kbd> تدوير النظر</span>
-      <span><kbd class="px-1.5 py-0.5 bg-slate-200 rounded text-slate-900 font-bold">E</kbd> دخول/خروج محل (قرب شديد + توجيه مباشر)</span>
+      <span><kbd class="px-1.5 py-0.5 bg-slate-200 rounded text-slate-900 font-bold">E أو نقر الباب</kbd> دخول/خروج محل</span>
       <span><kbd class="px-1.5 py-0.5 bg-slate-200 rounded text-slate-900 font-bold">نقر على لوحة</kbd> حجز أو عرض ($2)</span>
     </div>
 
@@ -185,11 +184,12 @@
         <button id="close-help-btn" type="button" class="text-slate-500 hover:text-slate-900 font-bold text-lg px-2 cursor-pointer">✕</button>
       </div>
       <div class="space-y-2.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
-        <p><strong>1. شبكة الـ 23 بلوكاً:</strong> 19 بلوك مباني بإجمالي <strong>656 مبنى</strong> و<strong>323 محلاً</strong> (4 بلوكات 7×8، 4 بلوكات 5×7، 6 بلوكات 4×8، 5 بلوكات 4×5)، بالإضافة إلى <strong>4 بلوكات حدائق</strong> (كبيرة، متوسطة، وصغيرتان) مع أزقة وشوارع تحيط بكل 4 بلوكات ومنظومة 6 بلوكات محاطة بشوارع وذات أزقة داخلية.</p>
-        <p><strong>2. الواجهات واللوحات الخارجية:</strong> المباني متلاصقة بلا فجوات وتظهر واجهتها المطلة على الشارع أو الزقاق مع نوافذ، ويوجد على جدار كل مبنى مطل على الزقاق <strong>6 لوحات خارجية</strong>.</p>
-        <p><strong>3. داخل المحلات (400 لوحة لكل محل):</strong> 100 لوحة على كل جدار من الجدران الثلاثة الداخلية (دون جدار الواجهة) = 300، بالإضافة إلى 100 لوحة على السقف، قابلة للحجز والتخصيص بـ <strong>$2</strong>.</p>
-        <p><strong>4. التحميل حسب الرؤية والعزل التام:</strong> يتم تحميل ما هو قريب/مرئي فقط؛ ومن في الخارج لا يرى أو يحمّل الداخل، ومن في الداخل لا يرى أو يحمّل الخارج.</p>
-        <p><strong>5. الدخول والخروج بزر E:</strong> يجب الاقتراب الشديد من الباب وتوجيه النظر مباشرة نحو الباب ثم الضغط على <strong>E</strong>.</p>
+        <p><strong>1. شبكة الـ 23 بلوكاً:</strong> 19 بلوك مباني بإجمالي <strong>656 مبنى</strong> و<strong>323 محلاً</strong> (4 بلوكات 7×8، 4 بلوكات 5×7، 6 بلوكات 4×8، 5 بلوكات 4×5)، بالإضافة إلى <strong>4 بلوكات حدائق</strong> (كبيرة، متوسطة، وصغيرتان) مع أزقة متصلة بشوارع تحيط بكل 4 بلوكات ومنظومة 6 بلوكات محاطة بشوارع وذات أزقة داخلية.</p>
+        <p><strong>2. الشوارع والأرصفة والأزقة:</strong> شوارع ملونة بالأسفلت مع خطوط المسارات وأرصفة ملونة على حواف الشوارع والحدائق، وأزقة متصلة بالشوارع بدون أرصفة.</p>
+        <p><strong>3. الواجهات واللوحات الخارجية:</strong> المباني متلاصقة بلا فجوات وتظهر واجهتها المطلة على الشارع أو الزقاق مع نوافذ، ويوجد على جدار كل مبنى مطل على الزقاق <strong>6 لوحات خارجية</strong>.</p>
+        <p><strong>4. داخل المحلات (200 لوحة لكل محل):</strong> 100 لوحة على الجدران الثلاثة الداخلية (بدون جدار الواجهة) + 100 لوحة على السقف = <strong>200 لوحة</strong> قابلة للحجز والتخصيص بـ <strong>$2</strong>.</p>
+        <p><strong>5. التحميل حسب الرؤية والعزل التام:</strong> يتم تحميل ما هو قريب/مرئي فقط؛ ومن في الخارج لا يرى أو يحمّل الداخل، ومن في الداخل لا يرى أو يحمّل الخارج.</p>
+        <p><strong>6. الدخول والخروج بزر E:</strong> يجب الاقتراب الشديد من الباب وتوجيه النظر مباشرة نحو الباب ثم الضغط على <strong>E</strong> (أو النقر على الباب عند القرب والتوجيه).</p>
       </div>
       <div class="mt-4 flex justify-end">
         <button id="ok-help-btn" type="button" class="bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold px-4 py-2 rounded-xl cursor-pointer">فهمت، لنبدأ</button>
@@ -245,7 +245,7 @@
     </div>
   </div>
 
-  <!-- Three.js CDN with clean fallback -->
+  <!-- Three.js CDN -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script>
     (function () {
@@ -260,70 +260,318 @@
         gardenBlocksCount: 4,
         totalBuildings: 656,
         totalShops: 323,
-        interiorWallPanelsPerShop: 300, // 100 on EACH of the 3 interior walls (excluding front door wall)
-        interiorCeilingPanelsPerShop: 100, // On shop ceiling
-        interiorPanelsPerShop: 400,
-        alleyExteriorPanelsPerBuilding: 6,
+        interiorWallPanelsPerShop: 100, // 100 panels across the 3 interior walls (excluding front door wall)
+        interiorCeilingPanelsPerShop: 100, // 100 panels on shop ceiling
+        interiorPanelsPerShop: 200, // 200 total panels per shop
+        alleyExteriorPanelsPerBuilding: 6, // 6 panels on exterior wall facing alleys
         panelPriceUSD: 2,
         doorEnterMaxDistance: 2.35, // Very close proximity required
         doorAimMinDot: 0.78, // Direct aim cone towards door
-        panelLoadMaxDistance: 24,
-        blockActiveRadius: 260, // large enough that every block is visible/active once built
-        playerRadius: 0.38 // collision radius against building walls
+        panelLoadMaxDistance: 26,
+        blockActiveRadius: 340,
+        playerRadius: 0.42, // Solid collision radius against building walls and shops
+        // Deterministic Layout Constants (zero guessed gaps)
+        cellSize: 6.2,
+        alleyWidth: 4.2,
+        sidewalkWidth: 2.6,
+        streetWidth: 10.0
       };
 
+      // =========================================================================
+      // 1B. DETERMINISTIC CITY LAYOUT GENERATOR (MATHEMATICAL EDGE-TO-EDGE FIT)
+      // =========================================================================
       // Exact 19 building blocks totaling 656 buildings & 323 shops:
       // 4 Large (7x8 = 56 * 4 = 224) -> 28 shops each = 112
       // 4 Med-Large (5x7 = 35 * 4 = 140) -> 17, 17, 17, 18 shops = 69
       // 6 Long (4x8 = 32 * 6 = 192) -> 16 shops each = 96
       // 5 Medium (4x5 = 20 * 5 = 100) -> 9, 9, 9, 9, 10 shops = 46
-      // Total = 19 blocks, 656 buildings, 323 shops
-      const BLOCK_BLUEPRINTS = [
-        // Cluster A (4 blocks encircled by streets with alleys between them)
-        { id: "B01", kind: "building", archetype: "7x8", cols: 7, rows: 8, shops: 28, cluster: "street-4-A", gx: -140, gz: -140 },
-        { id: "B02", kind: "building", archetype: "5x7", cols: 5, rows: 7, shops: 17, cluster: "street-4-A", gx: -55, gz: -140 },
-        { id: "B03", kind: "building", archetype: "4x8", cols: 4, rows: 8, shops: 16, cluster: "street-4-A", gx: -140, gz: -55 },
-        { id: "B04", kind: "building", archetype: "4x5", cols: 4, rows: 5, shops: 9,  cluster: "street-4-A", gx: -55, gz: -55 },
+      // Total = 19 building blocks (656 buildings, 323 shops) + 4 garden blocks = 23 blocks
+      function computeCityLayout() {
+        const CS = CITY_SPECS.cellSize;
+        const ALLEY = CITY_SPECS.alleyWidth;
+        const SW = CITY_SPECS.sidewalkWidth;
+        const ST = CITY_SPECS.streetWidth;
 
-        // Cluster B (4 blocks encircled by streets with alleys between them)
-        { id: "B05", kind: "building", archetype: "7x8", cols: 7, rows: 8, shops: 28, cluster: "street-4-B", gx: 65, gz: -140 },
-        { id: "B06", kind: "building", archetype: "5x7", cols: 5, rows: 7, shops: 17, cluster: "street-4-B", gx: 150, gz: -140 },
-        { id: "B07", kind: "building", archetype: "4x8", cols: 4, rows: 8, shops: 16, cluster: "street-4-B", gx: 65, gz: -55 },
-        { id: "B08", kind: "building", archetype: "4x5", cols: 4, rows: 5, shops: 9,  cluster: "street-4-B", gx: 150, gz: -55 },
+        const blockDefs = {
+          // Cluster A (4 blocks)
+          B01: { id: "B01", kind: "building", archetype: "7x8", cols: 7, rows: 8, shops: 28, cluster: "street-4-A" },
+          B02: { id: "B02", kind: "building", archetype: "5x7", cols: 5, rows: 7, shops: 17, cluster: "street-4-A" },
+          B03: { id: "B03", kind: "building", archetype: "4x8", cols: 4, rows: 8, shops: 16, cluster: "street-4-A" },
+          B04: { id: "B04", kind: "building", archetype: "4x5", cols: 4, rows: 5, shops: 9,  cluster: "street-4-A" },
+          // Cluster B (4 blocks)
+          B05: { id: "B05", kind: "building", archetype: "7x8", cols: 7, rows: 8, shops: 28, cluster: "street-4-B" },
+          B06: { id: "B06", kind: "building", archetype: "5x7", cols: 5, rows: 7, shops: 17, cluster: "street-4-B" },
+          B07: { id: "B07", kind: "building", archetype: "4x8", cols: 4, rows: 8, shops: 16, cluster: "street-4-B" },
+          B08: { id: "B08", kind: "building", archetype: "4x5", cols: 4, rows: 5, shops: 9,  cluster: "street-4-B" },
+          // Cluster C (6 blocks in 3x2)
+          B09: { id: "B09", kind: "building", archetype: "7x8", cols: 7, rows: 8, shops: 28, cluster: "cluster-6" },
+          B10: { id: "B10", kind: "building", archetype: "5x7", cols: 5, rows: 7, shops: 17, cluster: "cluster-6" },
+          B11: { id: "B11", kind: "building", archetype: "4x8", cols: 4, rows: 8, shops: 16, cluster: "cluster-6" },
+          B12: { id: "B12", kind: "building", archetype: "4x8", cols: 4, rows: 8, shops: 16, cluster: "cluster-6" },
+          B13: { id: "B13", kind: "building", archetype: "4x5", cols: 4, rows: 5, shops: 9,  cluster: "cluster-6" },
+          B14: { id: "B14", kind: "building", archetype: "4x5", cols: 4, rows: 5, shops: 10, cluster: "cluster-6" },
+          // Cluster D (4 blocks + B19 east strip)
+          B15: { id: "B15", kind: "building", archetype: "7x8", cols: 7, rows: 8, shops: 28, cluster: "street-4-D" },
+          B16: { id: "B16", kind: "building", archetype: "5x7", cols: 5, rows: 7, shops: 18, cluster: "street-4-D" },
+          B17: { id: "B17", kind: "building", archetype: "4x8", cols: 4, rows: 8, shops: 16, cluster: "street-4-D" },
+          B18: { id: "B18", kind: "building", archetype: "4x8", cols: 4, rows: 8, shops: 16, cluster: "street-4-D" },
+          B19: { id: "B19", kind: "building", archetype: "4x5", cols: 4, rows: 5, shops: 9,  cluster: "east-strip" }
+        };
 
-        // Cluster C (6-block cluster surrounded by streets with internal alleys)
-        { id: "B09", kind: "building", archetype: "7x8", cols: 7, rows: 8, shops: 28, cluster: "cluster-6", gx: -165, gz: 65 },
-        { id: "B10", kind: "building", archetype: "5x7", cols: 5, rows: 7, shops: 17, cluster: "cluster-6", gx: -95, gz: 65 },
-        { id: "B11", kind: "building", archetype: "4x8", cols: 4, rows: 8, shops: 16, cluster: "cluster-6", gx: -25, gz: 65 },
-        { id: "B12", kind: "building", archetype: "4x8", cols: 4, rows: 8, shops: 16, cluster: "cluster-6", gx: -165, gz: 145 },
-        { id: "B13", kind: "building", archetype: "4x5", cols: 4, rows: 5, shops: 9,  cluster: "cluster-6", gx: -95, gz: 145 },
-        { id: "B14", kind: "building", archetype: "4x5", cols: 4, rows: 5, shops: 10, cluster: "cluster-6", gx: -25, gz: 145 },
+        Object.values(blockDefs).forEach((b) => {
+          b.width = b.cols * CS;
+          b.depth = b.rows * CS;
+        });
 
-        // Remaining 5 building blocks (7x8, 5x7, 4x8, 4x8, 4x5 -> + 18 in B06? Let's verify exact sum!)
-        // Wait: above B01..B14 sum:
-        // 7x8: B01(28), B05(28), B09(28) = 3 blocks (84 shops) -> need 1 more 7x8 block (28 shops)
-        // 5x7: B02(17), B06(17), B10(17) = 3 blocks (51 shops) -> need 1 more 5x7 block (18 shops)
-        // 4x8: B03(16), B07(16), B11(16), B12(16) = 4 blocks (64 shops) -> need 2 more 4x8 blocks (32 shops)
-        // 4x5: B04(9), B08(9), B13(9), B14(10) = 4 blocks (37 shops) -> need 1 more 4x5 block (9 shops)
-        // Check: 3+3+4+4 = 14 blocks. Remaining = 5 building blocks:
-        // B15: 7x8 (28), B16: 5x7 (18), B17: 4x8 (16), B18: 4x8 (16), B19: 4x5 (9)
-        // Sum of remaining shops: 28 + 18 + 16 + 16 + 9 = 87.
-        // Total shops: (84 + 51 + 64 + 37) + 87 = 236 + 87 = 323 exact!
-        { id: "B15", kind: "building", archetype: "7x8", cols: 7, rows: 8, shops: 28, cluster: "street-4-D", gx: 85, gz: 65 },
-        { id: "B16", kind: "building", archetype: "5x7", cols: 5, rows: 7, shops: 18, cluster: "street-4-D", gx: 170, gz: 65 },
-        { id: "B17", kind: "building", archetype: "4x8", cols: 4, rows: 8, shops: 16, cluster: "street-4-D", gx: 85, gz: 145 },
-        { id: "B18", kind: "building", archetype: "4x8", cols: 4, rows: 8, shops: 16, cluster: "east-strip", gx: 170, gz: 145 },
-        { id: "B19", kind: "building", archetype: "4x5", cols: 4, rows: 5, shops: 9,  cluster: "east-strip", gx: 235, gz: 105 },
+        const blueprints = [];
+        const alleys = [];
+        const sidewalks = [];
+        const streets = [];
+        const lamps = [];
 
-        // 4 Garden Blocks (1 Large, 1 Medium, 2 Small) -> Total 23 blocks
-        { id: "G01", kind: "garden", gardenSize: "large",  label: "حديقة المدينة الكبرى", gx: 0, gz: -215, width: 76, depth: 44 },
-        { id: "G02", kind: "garden", gardenSize: "medium", label: "الحديقة المتوسطة",    gx: 235, gz: -95, width: 46, depth: 56 },
-        { id: "G03", kind: "garden", gardenSize: "small",  label: "حديقة النسيم الصغرى", gx: -235, gz: -95, width: 38, depth: 44 },
-        { id: "G04", kind: "garden", gardenSize: "small",  label: "حديقة الواحة الصغرى", gx: 35, gz: 215,  width: 44, depth: 36 }
-      ];
+        function packClusterGrid(name, gridRows, originX, originZ) {
+          // Compute exact column widths and row depths from real block dimensions
+          const colCount = gridRows[0].length;
+          const colWidths = Array(colCount).fill(0);
+          const rowDepths = gridRows.map((row) => {
+            let maxD = 0;
+            row.forEach((id, c) => {
+              if (!id) return;
+              const b = blockDefs[id];
+              if (b.width > colWidths[c]) colWidths[c] = b.width;
+              if (b.depth > maxD) maxD = b.depth;
+            });
+            return maxD;
+          });
+
+          const totalW = colWidths.reduce((s, w) => s + w, 0) + (colCount - 1) * ALLEY;
+          const totalD = rowDepths.reduce((s, d) => s + d, 0) + (gridRows.length - 1) * ALLEY;
+
+          // Place each block flush within its cell
+          let curZ = originZ;
+          for (let r = 0; r < gridRows.length; r++) {
+            let curX = originX;
+            for (let c = 0; c < colCount; c++) {
+              const id = gridRows[r][c];
+              if (id) {
+                const b = blockDefs[id];
+                const gx = curX + colWidths[c] * 0.5;
+                const gz = curZ + rowDepths[r] * 0.5;
+                blueprints.push({ ...b, gx, gz });
+              }
+              curX += colWidths[c] + (c < colCount - 1 ? ALLEY : 0);
+            }
+            curZ += rowDepths[r] + (r < gridRows.length - 1 ? ALLEY : 0);
+          }
+
+          // Vertical internal alleys (no sidewalks inside alleys)
+          let ax = originX;
+          for (let c = 0; c < colCount - 1; c++) {
+            ax += colWidths[c];
+            alleys.push({
+              x: ax + ALLEY * 0.5,
+              z: originZ + totalD * 0.5,
+              w: ALLEY,
+              d: totalD + SW * 2 // runs flush through sidewalk edge to meet street asphalt
+            });
+            ax += ALLEY;
+          }
+
+          // Horizontal internal alleys (no sidewalks inside alleys)
+          let az = originZ;
+          for (let r = 0; r < gridRows.length - 1; r++) {
+            az += rowDepths[r];
+            alleys.push({
+              x: originX + totalW * 0.5,
+              z: az + ALLEY * 0.5,
+              w: totalW + SW * 2,
+              d: ALLEY
+            });
+            az += ALLEY;
+          }
+
+          // Outer sidewalk ring flush with cluster perimeter (0 gap to buildings & street)
+          sidewalks.push({
+            x: originX + totalW * 0.5,
+            z: originZ - SW * 0.5,
+            w: totalW + SW * 2,
+            d: SW
+          });
+          sidewalks.push({
+            x: originX + totalW * 0.5,
+            z: originZ + totalD + SW * 0.5,
+            w: totalW + SW * 2,
+            d: SW
+          });
+          sidewalks.push({
+            x: originX - SW * 0.5,
+            z: originZ + totalD * 0.5,
+            w: SW,
+            d: totalD
+          });
+          sidewalks.push({
+            x: originX + totalW + SW * 0.5,
+            z: originZ + totalD * 0.5,
+            w: SW,
+            d: totalD
+          });
+
+          // Corner street lamps on the sidewalk
+          const pad = SW * 0.5;
+          lamps.push(
+            [originX - pad, originZ - pad],
+            [originX + totalW + pad, originZ - pad],
+            [originX - pad, originZ + totalD + pad],
+            [originX + totalW + pad, originZ + totalD + pad]
+          );
+
+          return {
+            name,
+            minX: originX,
+            maxX: originX + totalW,
+            minZ: originZ,
+            maxZ: originZ + totalD,
+            outerMinX: originX - SW,
+            outerMaxX: originX + totalW + SW,
+            outerMinZ: originZ - SW,
+            outerMaxZ: originZ + totalD + SW,
+            width: totalW,
+            depth: totalD
+          };
+        }
+
+        // Measure Cluster A and Cluster B first so outer boulevards align exactly
+        const clusterA = packClusterGrid("ClusterA", [
+          ["B01", "B02"],
+          ["B03", "B04"]
+        ], -100, -100);
+
+        const clusterBOriginX = clusterA.outerMaxX + ST + SW;
+        const clusterB = packClusterGrid("ClusterB", [
+          ["B05", "B06"],
+          ["B07", "B08"]
+        ], clusterBOriginX, -100);
+
+        // North/South street axis separates top row (A, B) from bottom row (C, D)
+        const southClusterZ = Math.max(clusterA.outerMaxZ, clusterB.outerMaxZ) + ST + SW;
+
+        const clusterC = packClusterGrid("ClusterC", [
+          ["B09", "B10", "B11"],
+          ["B12", "B13", "B14"]
+        ], -100, southClusterZ);
+
+        const clusterDOriginX = Math.max(clusterC.outerMaxX, clusterB.outerMinX - SW - ST) + ST + SW;
+        const clusterD = packClusterGrid("ClusterD", [
+          ["B15", "B16"],
+          ["B17", "B18"]
+        ], clusterDOriginX, southClusterZ);
+
+        // Connect B19 cleanly along the east side of Cluster D separated by an alley
+        const b19X = clusterD.maxX + ALLEY + blockDefs.B19.width * 0.5;
+        const b19Z = clusterD.minZ + blockDefs.B19.depth * 0.5;
+        blueprints.push({
+          ...blockDefs.B19,
+          gx: b19X,
+          gz: b19Z
+        });
+        alleys.push({
+          x: clusterD.maxX + ALLEY * 0.5,
+          z: clusterD.minZ + blockDefs.B19.depth * 0.5,
+          w: ALLEY,
+          d: blockDefs.B19.depth + SW * 2
+        });
+        sidewalks.push({
+          x: b19X + SW * 0.5,
+          z: clusterD.minZ - SW * 0.5,
+          w: blockDefs.B19.width + SW,
+          d: SW
+        });
+        sidewalks.push({
+          x: b19X + SW * 0.5,
+          z: clusterD.minZ + blockDefs.B19.depth + SW * 0.5,
+          w: blockDefs.B19.width + SW,
+          d: SW
+        });
+        sidewalks.push({
+          x: clusterD.maxX + ALLEY + blockDefs.B19.width + SW * 0.5,
+          z: b19Z,
+          w: SW,
+          d: blockDefs.B19.depth
+        });
+
+        // Compute overall city outer bounds (inside streets)
+        const cityMinX = Math.min(clusterA.outerMinX, clusterC.outerMinX);
+        const cityMaxX = Math.max(clusterB.outerMaxX, clusterD.outerMaxX, clusterD.maxX + ALLEY + blockDefs.B19.width + SW);
+        const cityMinZ = Math.min(clusterA.outerMinZ, clusterB.outerMinZ);
+        const cityMaxZ = Math.max(clusterC.outerMaxZ, clusterD.outerMaxZ);
+
+        // Derived horizontal streets (zero guessed coordinates)
+        const hStreetNorthZ = cityMinZ - ST * 0.5;
+        const hStreetMidZ = Math.max(clusterA.outerMaxZ, clusterB.outerMaxZ) + ST * 0.5;
+        const hStreetSouthZ = cityMaxZ + ST * 0.5;
+        const hStreetSpan = (cityMaxX - cityMinX) + ST * 2;
+        const hStreetCenterX = (cityMinX + cityMaxX) * 0.5;
+
+        [hStreetNorthZ, hStreetMidZ, hStreetSouthZ].forEach((z) => {
+          streets.push({ orientation: "h", x: hStreetCenterX, z, w: hStreetSpan, d: ST });
+        });
+
+        // Derived vertical streets (zero guessed coordinates)
+        const vStreetWestX = cityMinX - ST * 0.5;
+        const vStreetMidTopX = clusterA.outerMaxX + ST * 0.5;
+        const vStreetMidBotX = clusterC.outerMaxX + ST * 0.5;
+        const vStreetEastX = cityMaxX + ST * 0.5;
+        const vStreetSpan = (cityMaxZ - cityMinZ) + ST * 2;
+        const vStreetCenterZ = (cityMinZ + cityMaxZ) * 0.5;
+
+        streets.push({ orientation: "v", x: vStreetWestX, z: vStreetCenterZ, w: ST, d: vStreetSpan });
+        streets.push({ orientation: "v", x: vStreetMidTopX, z: (cityMinZ + hStreetMidZ) * 0.5, w: ST, d: (hStreetMidZ - cityMinZ) + ST });
+        streets.push({ orientation: "v", x: vStreetMidBotX, z: (hStreetMidZ + cityMaxZ) * 0.5, w: ST, d: (cityMaxZ - hStreetMidZ) + ST });
+        streets.push({ orientation: "v", x: vStreetEastX, z: vStreetCenterZ, w: ST, d: vStreetSpan });
+
+        // 4 Garden Blocks snapped flush to the outer street edges with colored sidewalks
+        const g01W = 76, g01D = 44;
+        blueprints.push({
+          id: "G01", kind: "garden", gardenSize: "large", label: "حديقة المدينة الكبرى",
+          gx: hStreetCenterX,
+          gz: hStreetNorthZ - ST * 0.5 - SW - g01D * 0.5,
+          width: g01W, depth: g01D
+        });
+        const g02W = 46, g02D = 56;
+        blueprints.push({
+          id: "G02", kind: "garden", gardenSize: "medium", label: "الحديقة المتوسطة",
+          gx: vStreetEastX + ST * 0.5 + SW + g02W * 0.5,
+          gz: (clusterB.minZ + clusterB.maxZ) * 0.5,
+          width: g02W, depth: g02D
+        });
+        const g03W = 38, g03D = 44;
+        blueprints.push({
+          id: "G03", kind: "garden", gardenSize: "small", label: "حديقة النسيم الصغرى",
+          gx: vStreetWestX - ST * 0.5 - SW - g03W * 0.5,
+          gz: (clusterA.minZ + clusterA.maxZ) * 0.5,
+          width: g03W, depth: g03D
+        });
+        const g04W = 44, g04D = 36;
+        blueprints.push({
+          id: "G04", kind: "garden", gardenSize: "small", label: "حديقة الواحة الصغرى",
+          gx: hStreetCenterX,
+          gz: hStreetSouthZ + ST * 0.5 + SW + g04D * 0.5,
+          width: g04W, depth: g04D
+        });
+
+        // Initial spawn right in front of B04 on the main boulevard asphalt/sidewalk facing north
+        const b04 = blueprints.find((b) => b.id === "B04");
+        const spawnX = b04 ? b04.gx : 0;
+        const spawnZ = hStreetMidZ;
+
+        return { blueprints, alleys, sidewalks, streets, lamps, spawnX, spawnZ };
+      }
+
+      const CITY_LAYOUT = computeCityLayout();
+      const BLOCK_BLUEPRINTS = CITY_LAYOUT.blueprints;
 
       // =========================================================================
-      // 2. APPLICATION STATE & ON-DEMAND PANEL STORE
+      // 2. APPLICATION STATE & ON-DEMAND PANEL STORE (NO CHARACTERS/NPCS ON MAP)
       // =========================================================================
       const PRESET_STYLES = {
         sky:   { bg: "#e0f2fe", accent: "#0284c7", text: "#0c4a6e" },
@@ -335,26 +583,25 @@
       const state = {
         mode: "exterior", // "exterior" | "interior"
         currentShopId: null,
-        playerPos: new THREE.Vector3(-55, 1.75, -18), // spawn on the boulevard, facing block B04 (street+alley+lamps all in view)
+        playerPos: new THREE.Vector3(CITY_LAYOUT.spawnX, 1.75, CITY_LAYOUT.spawnZ),
         yaw: 0,
         pitch: 0,
-        otherPlayersOpacity: 1.0, // 1.00, 0.75, 0.50, 0.25, 0.00
+        otherPlayersOpacity: 1.0, // kept for UI preference; zero character meshes spawned on map
         keys: Object.create(null),
         isDraggingLook: false,
         lastPointerX: 0,
         lastPointerY: 0,
-        activePrompt: null, // { type: 'enter_shop' | 'exit_shop', shopId, doorPos }
-        aimedPanel: null, // panel descriptor under crosshair
+        pointerDownPos: { x: 0, y: 0 },
+        activePrompt: null,
+        aimedPanel: null,
+        aimedDoor: null,
         selectedPanel: null,
-        // Reserved/customized panels map: panelKey -> { title, preset, imageUrl, linkUrl, ownerPrice }
         customPanels: new Map(),
-        // On-demand texture cache: panelKey -> { texture, signature }
         loadedPanelTextures: new Map(),
         loadedPanelsCount: 0,
         activeBlocksCount: 0
       };
 
-      // Deterministic PRNG for building heights, colors, and shop assignment
       function mulberry32(seed) {
         let a = seed >>> 0;
         return function () {
@@ -367,12 +614,13 @@
       }
 
       // =========================================================================
-      // 3. BUILD DETERMINISTIC WORLD DATA (656 BUILDINGS, 323 SHOPS, ALLEY PANELS)
+      // 3. BUILD DETERMINISTIC WORLD DATA & COLLISION FOOTPRINTS
       // =========================================================================
       const worldData = {
         blocks: [],
         shopsById: new Map(),
-        allPanelsMeta: new Map()
+        allPanelsMeta: new Map(),
+        solidBoxes: [] // { minX, maxX, minZ, maxZ, blockId, isGarden }
       };
 
       function buildWorldMetadata() {
@@ -380,15 +628,30 @@
         let buildingCounter = 0;
         const rng = mulberry32(20261216);
 
-        // لون المبنى يعتمد على نوعه: المحلات بألوان دافئة/جذابة، والمباني العادية بألوان محايدة هادئة
-        // ألوان أكثر واقعية: طوب/تيراكوتا وواجهات محلات خشبية بدل الألوان الباستيل الفاقعة
-        const shopWallPalette = ["#b5543f", "#8a6a4d", "#c79a4b", "#5f7a6d", "#3f5a73", "#9c5b3c"];
-        const shopTrimPalette = ["#2b2420", "#3a2e22", "#1f2d26", "#241b14", "#302018"];
-        const plainWallPalette = ["#d9cfc0", "#c9c2b4", "#b8b3a8", "#cfc8b9", "#bdb6a4"];
-        const plainTrimPalette = ["#5b5447", "#6b6358", "#4a4640"];
+        // Rich Clean Stylized colors for buildings & trims
+        const cleanPalette = [
+          "#f8fafc", "#e0f2fe", "#fef3c7", "#dcfce7",
+          "#fce7f3", "#e0e7ff", "#ffedd5", "#ccfbf1"
+        ];
+        const trimPalette = ["#0284c7", "#0d9488", "#4f46e5", "#d97706", "#334155", "#e11d48"];
+
+        worldData.blocks = [];
+        worldData.shopsById.clear();
+        worldData.allPanelsMeta.clear();
+        worldData.solidBoxes = [];
 
         for (const bp of BLOCK_BLUEPRINTS) {
           if (bp.kind === "garden") {
+            const hw = bp.width * 0.5;
+            const hd = bp.depth * 0.5;
+            worldData.solidBoxes.push({
+              minX: bp.gx - hw,
+              maxX: bp.gx + hw,
+              minZ: bp.gz - hd,
+              maxZ: bp.gz + hd,
+              blockId: bp.id,
+              isGarden: true
+            });
             worldData.blocks.push({
               ...bp,
               buildings: [],
@@ -398,14 +661,23 @@
             continue;
           }
 
-          // Tightly adjacent buildings with no gaps: cellSize = 6.2m
+          // Tightly adjacent buildings with zero gaps
           const cellSize = 6.2;
           const totalW = bp.cols * cellSize;
           const totalD = bp.rows * cellSize;
           const startX = bp.gx - totalW / 2 + cellSize / 2;
           const startZ = bp.gz - totalD / 2 + cellSize / 2;
 
-          // Choose which cells in this block are shops (exact bp.shops count)
+          // Solid collision box for building block footprint
+          worldData.solidBoxes.push({
+            minX: bp.gx - totalW * 0.5,
+            maxX: bp.gx + totalW * 0.5,
+            minZ: bp.gz - totalD * 0.5,
+            maxZ: bp.gz + totalD * 0.5,
+            blockId: bp.id,
+            isGarden: false
+          });
+
           const totalCells = bp.cols * bp.rows;
           const indices = Array.from({ length: totalCells }, (_, i) => i);
           for (let i = indices.length - 1; i > 0; i--) {
@@ -427,8 +699,7 @@
               }
 
               // Determine outward-facing side (front facade facing street/alley)
-              // Perimeter cells face outward; interior cells face nearest edge
-              let facing = "south"; // +Z
+              let facing = "south";
               const distTop = r;
               const distBottom = bp.rows - 1 - r;
               const distLeft = c;
@@ -442,14 +713,10 @@
               const bx = startX + c * cellSize;
               const bz = startZ + r * cellSize;
               const height = isShop ? 6.6 : 6.4 + Math.floor(rng() * 4) * 1.4;
-              const wallColor = isShop
-                ? shopWallPalette[Math.floor(rng() * shopWallPalette.length)]
-                : plainWallPalette[Math.floor(rng() * plainWallPalette.length)];
-              const trimColor = isShop
-                ? shopTrimPalette[Math.floor(rng() * shopTrimPalette.length)]
-                : plainTrimPalette[Math.floor(rng() * plainTrimPalette.length)];
+              const wallColor = cleanPalette[Math.floor(rng() * cleanPalette.length)];
+              const trimColor = trimPalette[Math.floor(rng() * trimPalette.length)];
 
-              // 6 exterior panels on alley-facing wall (for every building)
+              // 6 exterior panels on alley-facing wall
               const alleyPanels = [];
               for (let p = 0; p < CITY_SPECS.alleyExteriorPanelsPerBuilding; p++) {
                 const panelId = `ALLEY_${bp.id}_B${buildingCounter}_P${p + 1}`;
@@ -470,7 +737,7 @@
                 blockId: bp.id,
                 x: bx,
                 z: bz,
-                size: cellSize, // exact adjacency with zero gap
+                size: cellSize,
                 height,
                 facing,
                 isShop,
@@ -510,18 +777,18 @@
 
       function computeDoorWorldPos(bldg) {
         const half = bldg.size * 0.5;
-        const offset = half + 0.08;
+        const offset = half + 0.1;
         if (bldg.facing === "south") return new THREE.Vector3(bldg.x, 1.3, bldg.z + offset);
         if (bldg.facing === "north") return new THREE.Vector3(bldg.x, 1.3, bldg.z - offset);
         if (bldg.facing === "east")  return new THREE.Vector3(bldg.x + offset, 1.3, bldg.z);
         return new THREE.Vector3(bldg.x - offset, 1.3, bldg.z);
       }
 
-      // 400 panels per shop: 100 on EACH of the 3 interior walls (excluding front door wall) + 100 on ceiling
+      // 200 panels per shop: 100 across the 3 interior walls (excluding front door wall) + 100 on ceiling
       function buildShopPanelsMeta(shopId) {
         const list = [];
-        for (let i = 1; i <= 300; i++) {
-          const wallZone = i <= 100 ? "الجدار الأيسر" : i <= 200 ? "الجدار الخلفي" : "الجدار الأيمن";
+        for (let i = 1; i <= CITY_SPECS.interiorWallPanelsPerShop; i++) {
+          const wallZone = i <= 34 ? "الجدار الأيسر" : i <= 67 ? "الجدار الخلفي" : "الجدار الأيمن";
           const key = `SHOP_${shopId}_WALL_${i}`;
           const meta = {
             key,
@@ -534,8 +801,7 @@
           list.push(meta);
           worldData.allPanelsMeta.set(key, meta);
         }
-        // 100 panels on ceiling
-        for (let i = 1; i <= 100; i++) {
+        for (let i = 1; i <= CITY_SPECS.interiorCeilingPanelsPerShop; i++) {
           const key = `SHOP_${shopId}_CEIL_${i}`;
           const meta = {
             key,
@@ -565,11 +831,12 @@
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.outputEncoding = THREE.sRGBEncoding;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.02;
+      renderer.toneMappingExposure = 1.03;
 
       const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0xdce7f2);
 
-      // Exterior Group (Sky, Streets, Alleys, 23 Blocks, Exterior Players)
+      // Exterior Group (Sky, Streets, Sidewalks, Connected Alleys, 23 Blocks)
       const exteriorRoot = new THREE.Group();
       exteriorRoot.name = "ExteriorRoot";
       scene.add(exteriorRoot);
@@ -584,25 +851,24 @@
         68,
         window.innerWidth / window.innerHeight,
         0.15,
-        240
+        360
       );
       camera.rotation.order = "YXZ";
 
-      // Soft balanced Clean Stylized lighting (prevents harsh glare on user images/links)
-      const hemiLight = new THREE.HemisphereLight(0xf8fafc, 0xcbd5e1, 0.92);
+      // Soft balanced Clean Stylized lighting
+      const hemiLight = new THREE.HemisphereLight(0xf8fafc, 0xcbd5e1, 0.95);
       hemiLight.position.set(0, 80, 0);
       scene.add(hemiLight);
 
-      const dirLight = new THREE.DirectionalLight(0xfffbeb, 0.72);
+      const dirLight = new THREE.DirectionalLight(0xfffbeb, 0.75);
       dirLight.position.set(55, 95, 45);
       scene.add(dirLight);
 
-      const fillLight = new THREE.DirectionalLight(0xe0f2fe, 0.35);
+      const fillLight = new THREE.DirectionalLight(0xe0f2fe, 0.36);
       fillLight.position.set(-50, 40, -40);
       scene.add(fillLight);
 
-      // Base Ground & Street/Alley Network
-      // Clean, simple lamp post (pole + glowing head) — visual landmark lighting the streets and alleys
+      // Street lamp landmark
       const lampPoleMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.55, metalness: 0.35 });
       const lampHeadMat = new THREE.MeshStandardMaterial({
         color: 0xfff6d8,
@@ -620,506 +886,315 @@
         exteriorRoot.add(pole, arm, head);
       }
 
-      // Green planting strip (with trees) between the sidewalk and the building row
-      const grassMat = new THREE.MeshBasicMaterial({ color: 0x3f7a3d, toneMapped: false });
-      const treeTrunkMat = new THREE.MeshStandardMaterial({ color: 0x6b4a32, roughness: 0.9 });
-      const treeLeafMat = new THREE.MeshStandardMaterial({ color: 0x2f6b3c, roughness: 0.85 });
-      function addTree(x, z) {
-        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.17, 1.1, 6), treeTrunkMat);
-        trunk.position.set(x, 0.55, z);
-        const leaves = new THREE.Mesh(new THREE.ConeGeometry(0.9, 2.0, 7), treeLeafMat);
-        leaves.position.set(x, 2.0, z);
-        exteriorRoot.add(trunk, leaves);
-      }
-      function addGrassStrip(x, z, w, d) {
-        const g = new THREE.Mesh(new THREE.BoxGeometry(w, 0.09, d), grassMat);
-        g.position.set(x, 0.045, z);
-        exteriorRoot.add(g);
-      }
-      function buildBlockGreenery(blk) {
-        const bw = blk.width / 2,
-          bd = blk.depth / 2;
-        const stripW = 2.6; // عرض الشريط الأخضر بين واجهة المبنى والرصيف/الممر
-        const o = bw + stripW / 2,
-          od = bd + stripW / 2;
-        // إطار أخضر كامل حول محيط البلوك
-        addGrassStrip(blk.gx, blk.gz - od, blk.width + stripW * 2, stripW);
-        addGrassStrip(blk.gx, blk.gz + od, blk.width + stripW * 2, stripW);
-        addGrassStrip(blk.gx - o, blk.gz, stripW, blk.depth + stripW * 2);
-        addGrassStrip(blk.gx + o, blk.gz, stripW, blk.depth + stripW * 2);
-        // أشجار موزعة على طول كل ضلع + في الزوايا الأربع
-        const edgeOff = bw + stripW / 2;
-        for (let t = -bw + 4; t <= bw - 4; t += 10) {
-          addTree(blk.gx + t, blk.gz - edgeOff);
-          addTree(blk.gx + t, blk.gz + edgeOff);
-        }
-        for (let t = -bd + 4; t <= bd - 4; t += 10) {
-          addTree(blk.gx - edgeOff, blk.gz + t);
-          addTree(blk.gx + edgeOff, blk.gz + t);
-        }
-        for (const cx of [-edgeOff, edgeOff]) for (const cz of [-edgeOff, edgeOff]) addTree(blk.gx + cx, blk.gz + cz);
-      }
-
-      // Floating number badge shown above every shop door (so its ID is visible from outside)
-      function makeShopNumberSprite(shopId) {
-        const canvas = document.createElement("canvas");
-        canvas.width = 128;
-        canvas.height = 72;
-        const ctx = canvas.getContext("2d");
-        ctx.fillStyle = "#dc2626";
-        ctx.fillRect(4, 4, 120, 64);
-        ctx.strokeStyle = "#ffffff";
-        ctx.lineWidth = 4;
-        ctx.strokeRect(4, 4, 120, 64);
-        ctx.fillStyle = "#ffffff";
-        ctx.font = "bold 36px Arial";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText("#" + shopId, 64, 38);
-        const tex = new THREE.CanvasTexture(canvas);
-        const mat = new THREE.SpriteMaterial({ map: tex, toneMapped: false });
-        const sprite = new THREE.Sprite(mat);
-        sprite.scale.set(1.5, 0.85, 1);
-        return sprite;
-      }
-
-      // Red-brick wall ringing the whole city boundary
-      function buildCityBoundaryWall() {
-        const brickMat = new THREE.MeshStandardMaterial({ color: 0x8a3324, roughness: 0.92, metalness: 0.02 });
-        const R = 292,
-          H = 4.2,
-          TH = 1.1;
-        const segs = [
-          { w: R * 2 + TH * 2, d: TH, x: 0, z: -R },
-          { w: R * 2 + TH * 2, d: TH, x: 0, z: R },
-          { w: TH, d: R * 2 + TH * 2, x: -R, z: 0 },
-          { w: TH, d: R * 2 + TH * 2, x: R, z: 0 }
-        ];
-        for (const s of segs) {
-          const wall = new THREE.Mesh(new THREE.BoxGeometry(s.w, H, s.d), brickMat);
-          wall.position.set(s.x, H / 2, s.z);
-          exteriorRoot.add(wall);
-          const cap = new THREE.Mesh(
-            new THREE.BoxGeometry(s.w + 0.3, 0.3, s.d + 0.3),
-            new THREE.MeshStandardMaterial({ color: 0x5c2318, roughness: 0.8 })
-          );
-          cap.position.set(s.x, H + 0.15, s.z);
-          exteriorRoot.add(cap);
-        }
-      }
-
+      // Colored Asphalt Streets, Colored Sidewalks, and Connected Sidewalk-Free Alleys
       function buildCityGroundAndStreets() {
-        const groundMat = new THREE.MeshStandardMaterial({
-          color: 0xe2e8f0, // Clean stylized light slate/pavement
-          roughness: 0.85,
-          metalness: 0.05
+        // Base ground under the whole city map
+        const alleyGroundMat = new THREE.MeshStandardMaterial({
+          color: 0xe6dcc8, // Sidewalk-free alley surface tone
+          roughness: 0.88,
+          metalness: 0.03
         });
-        const ground = new THREE.Mesh(new THREE.PlaneGeometry(620, 620), groundMat);
+        const ground = new THREE.Mesh(new THREE.PlaneGeometry(760, 760), alleyGroundMat);
         ground.rotation.x = -Math.PI / 2;
         ground.position.y = 0;
         exteriorRoot.add(ground);
 
-        // Streets encircling every 4-block group and the 6-block cluster + alleys between blocks
-        // Basic (unlit) materials + toneMapped:false so the asphalt reads truly black and the
-        // sidewalk truly gray on screen, instead of being washed out lighter by scene lighting
-        // and the ACES tone-mapping curve the way a lit material would be.
-        const streetMat = new THREE.MeshBasicMaterial({
-          color: 0x0b0c0f, // أسفلت أسود
-          toneMapped: false
+        // Colored asphalt road material
+        const streetMat = new THREE.MeshStandardMaterial({
+          color: 0x273244, // Distinct dark slate asphalt color
+          roughness: 0.78,
+          metalness: 0.06
         });
+
+        // Colored sidewalk curb/walkway material (used along streets and gardens, NEVER inside alleys)
+        const sidewalkMat = new THREE.MeshStandardMaterial({
+          color: 0xcbd5e1,
+          roughness: 0.72,
+          metalness: 0.05
+        });
+
+        // Crisp dashed lane markings
         const laneMat = new THREE.MeshStandardMaterial({
-          color: 0xf8fafc,
-          roughness: 0.7,
-          metalness: 0.0
+          color: 0xfbbf24,
+          roughness: 0.5,
+          metalness: 0.05
         });
-        const sidewalkMat = new THREE.MeshBasicMaterial({
-          color: 0x4d5155, // رصيف رمادي
-          toneMapped: false
+
+        // Alley paving material (no sidewalks inside alleys)
+        const alleyMat = new THREE.MeshStandardMaterial({
+          color: 0x64748b,
+          roughness: 0.84,
+          metalness: 0.04
         });
-        function addSidewalk(x, z, w, d) {
-          const slab = new THREE.Mesh(new THREE.BoxGeometry(w, 0.1, d), sidewalkMat);
-          slab.position.set(x, 0.05, z);
-          exteriorRoot.add(slab);
+
+        // Render computed sidewalk slabs flush against cluster exteriors
+        for (const sw of CITY_LAYOUT.sidewalks) {
+          const mesh = new THREE.Mesh(new THREE.BoxGeometry(sw.w, 0.08, sw.d), sidewalkMat);
+          mesh.position.set(sw.x, 0.04, sw.z);
+          exteriorRoot.add(mesh);
         }
 
-        // Key avenues framing the 4-block groups and 6-block cluster
-        const streetSpecs = [
-          { x: -97.5, z: -97.5, w: 150, d: 10 }, // horizontal street in 4-block A
-          { x: -97.5, z: -97.5, w: 10, d: 150 }, // vertical street in 4-block A
-          { x: 107.5, z: -97.5, w: 150, d: 10 }, // horizontal street in 4-block B
-          { x: 107.5, z: -97.5, w: 10, d: 150 }, // vertical street in 4-block B
-          { x: -95, z: 105, w: 210, d: 11 },    // street through 6-block cluster
-          { x: -130, z: 105, w: 11, d: 140 },   // alley/street west in 6-block cluster
-          { x: -60, z: 105, w: 11, d: 140 },    // alley/street east in 6-block cluster
-          { x: 127.5, z: 105, w: 145, d: 10 },  // street in 4-block D
-          { x: 0, z: -18, w: 560, d: 12 }       // main central boulevard
-        ];
+        // Render computed internal alleys (sidewalk-free, connected straight into streets)
+        for (const al of CITY_LAYOUT.alleys) {
+          const mesh = new THREE.Mesh(new THREE.BoxGeometry(al.w, 0.05, al.d), alleyMat);
+          mesh.position.set(al.x, 0.025, al.z);
+          exteriorRoot.add(mesh);
+        }
 
-        for (const s of streetSpecs) {
-          const road = new THREE.Mesh(new THREE.BoxGeometry(s.w, 0.1, s.d), streetMat);
-          road.position.set(s.x, 0.05, s.z);
+        // Render computed asphalt streets and dashed center markings
+        for (const st of CITY_LAYOUT.streets) {
+          const road = new THREE.Mesh(new THREE.BoxGeometry(st.w, 0.06, st.d), streetMat);
+          road.position.set(st.x, 0.03, st.z);
           exteriorRoot.add(road);
 
-          // Clean center divider dashes
-          if (s.w > s.d) {
-            for (let dx = -s.w * 0.4; dx <= s.w * 0.4; dx += 12) {
-              const mark = new THREE.Mesh(new THREE.BoxGeometry(4, 0.08, 0.35), laneMat);
-              mark.position.set(s.x + dx, 0.11, s.z);
-              exteriorRoot.add(mark);
+          if (st.orientation === "h") {
+            const startX = st.x - st.w * 0.5 + 8;
+            const endX = st.x + st.w * 0.5 - 8;
+            for (let x = startX; x <= endX; x += 14) {
+              const stripe = new THREE.Mesh(new THREE.BoxGeometry(6.5, 0.08, 0.24), laneMat);
+              stripe.position.set(x, 0.04, st.z);
+              exteriorRoot.add(stripe);
             }
           } else {
-            for (let dz = -s.d * 0.4; dz <= s.d * 0.4; dz += 12) {
-              const mark = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.08, 4), laneMat);
-              mark.position.set(s.x, 0.11, s.z + dz);
-              exteriorRoot.add(mark);
-            }
-          }
-
-          // Sidewalks flanking both sides of the road (gray), between the asphalt and the lamps
-          const along = s.w >= s.d ? "x" : "z";
-          const roadHalf = Math.min(s.w, s.d) / 2;
-          const sidewalkWidth = 2.1;
-          const sidewalkOffset = roadHalf + sidewalkWidth / 2;
-          if (along === "x") {
-            addSidewalk(s.x, s.z - sidewalkOffset, s.w + sidewalkWidth, sidewalkWidth);
-            addSidewalk(s.x, s.z + sidewalkOffset, s.w + sidewalkWidth, sidewalkWidth);
-          } else {
-            addSidewalk(s.x - sidewalkOffset, s.z, sidewalkWidth, s.d + sidewalkWidth);
-            addSidewalk(s.x + sidewalkOffset, s.z, sidewalkWidth, s.d + sidewalkWidth);
-          }
-
-          // Street lamps lining both sides of every street/alley segment, just past the sidewalk
-          const length = Math.max(s.w, s.d);
-          const laneOffset = roadHalf + sidewalkWidth + 0.6;
-          for (let t = -length / 2 + 14; t <= length / 2 - 14; t += 24) {
-            if (along === "x") {
-              addStreetLamp(s.x + t, s.z - laneOffset);
-              addStreetLamp(s.x + t, s.z + laneOffset);
-            } else {
-              addStreetLamp(s.x - laneOffset, s.z + t);
-              addStreetLamp(s.x + laneOffset, s.z + t);
+            const startZ = st.z - st.d * 0.5 + 8;
+            const endZ = st.z + st.d * 0.5 - 8;
+            for (let z = startZ; z <= endZ; z += 14) {
+              const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.08, 6.5), laneMat);
+              stripe.position.set(st.x, 0.04, z);
+              exteriorRoot.add(stripe);
             }
           }
         }
 
-        // Extra lamps around every building block's perimeter (lights the alleys between blocks)
-        for (const blk of worldData.blocks) {
-          if (blk.kind === "garden") continue;
-          const hw = blk.width / 2 + 3.2, hd = blk.depth / 2 + 3.2;
-          for (const cx of [-hw, 0, hw]) {
-            for (const cz of [-hd, hd]) addStreetLamp(blk.gx + cx, blk.gz + cz);
-          }
+        // Render corner street lamps from computed sidewalk positions
+        for (const [lx, lz] of CITY_LAYOUT.lamps) {
+          addStreetLamp(lx, lz);
         }
       }
 
       buildCityGroundAndStreets();
-      for (const blk of worldData.blocks) {
-        if (blk.kind !== "garden") buildBlockGreenery(blk);
-      }
-      buildCityBoundaryWall();
 
       // =========================================================================
-      // 5. ON-DEMAND TEXTURE GENERATOR & CACHE FOR $2 PANELS
+      // 4B. SOLID COLLISION RESOLUTION (PREVENT WALKING THROUGH BUILDINGS/WALLS)
       // =========================================================================
-      const defaultPanelTexture = (() => {
-        const c = document.createElement("canvas");
-        c.width = 256;
-        c.height = 160;
-        const ctx = c.getContext("2d");
-        ctx.fillStyle = "#f1f5f9";
-        ctx.fillRect(0, 0, c.width, c.height);
-        ctx.strokeStyle = "#94a3b8";
-        ctx.lineWidth = 6;
-        ctx.strokeRect(6, 6, c.width - 12, c.height - 12);
-        ctx.fillStyle = "#0284c7";
-        ctx.font = "bold 24px Cairo, sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText("متاح للحجز — $2", c.width / 2, 74);
-        ctx.fillStyle = "#475569";
-        ctx.font = "600 15px Cairo, sans-serif";
-        ctx.fillText("انقر للعرض أو التخصيص", c.width / 2, 110);
-        const tex = new THREE.CanvasTexture(c);
-        tex.encoding = THREE.sRGBEncoding;
-        return tex;
-      })();
+      function resolveCircleCollisionXZ(x, z, radius) {
+        let rx = x;
+        let rz = z;
 
-      function createCustomCanvasTexture(data) {
-        const preset = PRESET_STYLES[data.preset] || PRESET_STYLES.sky;
-        const c = document.createElement("canvas");
-        c.width = 320;
-        c.height = 200;
-        const ctx = c.getContext("2d");
+        if (state.mode === "exterior") {
+          for (let i = 0; i < worldData.solidBoxes.length; i++) {
+            const box = worldData.solidBoxes[i];
+            const closestX = Math.max(box.minX, Math.min(rx, box.maxX));
+            const closestZ = Math.max(box.minZ, Math.min(rz, box.maxZ));
+            const dx = rx - closestX;
+            const dz = rz - closestZ;
+            const distSq = dx * dx + dz * dz;
 
-        ctx.fillStyle = preset.bg;
-        ctx.fillRect(0, 0, c.width, c.height);
-
-        ctx.strokeStyle = preset.accent;
-        ctx.lineWidth = 8;
-        ctx.strokeRect(6, 6, c.width - 12, c.height - 12);
-
-        ctx.fillStyle = preset.accent;
-        ctx.fillRect(18, 18, c.width - 36, 34);
-
-        ctx.fillStyle = "#ffffff";
-        ctx.font = "bold 16px Cairo, sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText(data.linkUrl ? "إعلان ورابط نشط ($2)" : "لوحة محجوزة ($2)", c.width / 2, 41);
-
-        ctx.fillStyle = preset.text;
-        ctx.font = "bold 22px Cairo, sans-serif";
-        const title = (data.title || "لوحة مخصصة").slice(0, 26);
-        ctx.fillText(title, c.width / 2, 108);
-
-        if (data.linkUrl) {
-          ctx.fillStyle = "#334155";
-          ctx.font = "600 13px Inter, sans-serif";
-          ctx.fillText(data.linkUrl.slice(0, 36), c.width / 2, 146);
-        }
-
-        const tex = new THREE.CanvasTexture(c);
-        tex.encoding = THREE.sRGBEncoding;
-
-        // If an external image URL is provided, load on-demand and swap cleanly
-        if (data.imageUrl && /^https?:\/\//i.test(data.imageUrl)) {
-          const img = new Image();
-          img.crossOrigin = "anonymous";
-          img.onload = () => {
-            try {
-              ctx.clearRect(0, 0, c.width, c.height);
-              ctx.drawImage(img, 0, 0, c.width, c.height);
-              ctx.strokeStyle = preset.accent;
-              ctx.lineWidth = 6;
-              ctx.strokeRect(3, 3, c.width - 6, c.height - 6);
-              tex.needsUpdate = true;
-            } catch (_) {
-              // Keep canvas fallback if tainted
-            }
-          };
-          img.src = data.imageUrl;
-        }
-
-        return tex;
-      }
-
-      // Loads or retrieves cached panel texture ONLY when panel is close or aimed at
-      function ensurePanelTextureLoaded(panelMeshObj) {
-        const key = panelMeshObj.userData.panelKey;
-        const custom = state.customPanels.get(key);
-        const signature = custom
-          ? JSON.stringify({
-              t: custom.title || "",
-              p: custom.preset || "sky",
-              i: custom.imageUrl || "",
-              l: custom.linkUrl || ""
-            })
-          : "__DEFAULT__";
-
-        const cached = state.loadedPanelTextures.get(key);
-        if (cached && cached.signature === signature) {
-          if (panelMeshObj.material.map !== cached.texture) {
-            panelMeshObj.material.map = cached.texture;
-            panelMeshObj.material.needsUpdate = true;
-          }
-          panelMeshObj.userData.isTextureLoaded = true;
-          return;
-        }
-
-        const tex = custom ? createCustomCanvasTexture(custom) : defaultPanelTexture;
-        state.loadedPanelTextures.set(key, { texture: tex, signature });
-        panelMeshObj.material.map = tex;
-        panelMeshObj.material.needsUpdate = true;
-        panelMeshObj.userData.isTextureLoaded = true;
-      }
-
-      function refreshSinglePanelIfLoaded(key) {
-        state.loadedPanelTextures.delete(key);
-        const meta = worldData.allPanelsMeta.get(key);
-        if (!meta) return;
-        if (meta.scope === "interior" && state.mode === "interior" && state.currentShopId === meta.shopId) {
-          const shop = worldData.shopsById.get(meta.shopId);
-          const mesh = shop && shop.panelMeshes.get(key);
-          if (mesh) ensurePanelTextureLoaded(mesh);
-        } else if (meta.scope === "exterior" && state.mode === "exterior") {
-          for (const blk of worldData.blocks) {
-            if (!blk.built || !blk.group) continue;
-            for (const child of blk.group.children) {
-              if (child.userData && child.userData.panelKey === key) {
-                ensurePanelTextureLoaded(child);
+            if (distSq < radius * radius) {
+              const dist = Math.sqrt(distSq);
+              if (dist > 1e-5) {
+                const overlap = radius - dist;
+                rx += (dx / dist) * overlap;
+                rz += (dz / dist) * overlap;
+              } else {
+                const penLeft = Math.abs(rx - box.minX);
+                const penRight = Math.abs(box.maxX - rx);
+                const penTop = Math.abs(rz - box.minZ);
+                const penBot = Math.abs(box.maxZ - rz);
+                const minPen = Math.min(penLeft, penRight, penTop, penBot);
+                if (minPen === penLeft) rx = box.minX - radius;
+                else if (minPen === penRight) rx = box.maxX + radius;
+                else if (minPen === penTop) rz = box.minZ - radius;
+                else rz = box.maxZ + radius;
               }
             }
           }
+        } else {
+          // Strict interior shop boundaries (15m x 15m -> [-7.5, 7.5])
+          const bound = 7.5 - radius - 0.15;
+          rx = Math.max(-bound, Math.min(bound, rx));
+          rz = Math.max(-bound, Math.min(bound, rz));
         }
+
+        return { x: rx, z: rz };
       }
 
       // =========================================================================
-      // 6. VIEW-BASED BLOCK & GARDEN BUILDER (FACADE-ONLY + 6 ALLEY PANELS)
+      // 5. DYNAMIC PANEL TEXTURE GENERATOR ($2 CUSTOMIZATION & ON-DEMAND CACHE)
       // =========================================================================
-      const interactivePanelMeshes = [];
-      const doorMarkers = []; // { shopId, pos, normal, label }
+      function getPanelSignature(panelKey) {
+        const custom = state.customPanels.get(panelKey);
+        if (!custom) return "default_unclaimed";
+        return JSON.stringify(custom);
+      }
 
-      function buildBlockGroup(blk) {
-        if (blk.built) return;
-        const grp = new THREE.Group();
-        grp.position.set(blk.gx, 0, blk.gz);
+      function createPanelCanvasTexture(panelKey) {
+        const meta = worldData.allPanelsMeta.get(panelKey);
+        const custom = state.customPanels.get(panelKey);
 
-        if (blk.kind === "garden") {
-          const turfMat = new THREE.MeshStandardMaterial({ color: 0x86efac, roughness: 0.9 });
-          const pathMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.85 });
-          const base = new THREE.Mesh(new THREE.BoxGeometry(blk.width, 0.14, blk.depth), turfMat);
-          base.position.y = 0.07;
-          grp.add(base);
+        const c = document.createElement("canvas");
+        c.width = 256;
+        c.height = 160;
+        const g = c.getContext("2d");
 
-          const path = new THREE.Mesh(new THREE.BoxGeometry(blk.width * 0.72, 0.16, 3.2), pathMat);
-          path.position.y = 0.08;
-          grp.add(path);
+        if (!custom) {
+          g.fillStyle = "#f8fafc";
+          g.fillRect(0, 0, c.width, c.height);
+          g.strokeStyle = "#94a3b8";
+          g.lineWidth = 6;
+          g.strokeRect(4, 4, c.width - 8, c.height - 8);
 
-          // Clean stylized trees
-          const trunkMat = new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.85 });
-          const crownMat = new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.75 });
-          const treeCount = blk.gardenSize === "large" ? 10 : blk.gardenSize === "medium" ? 6 : 3;
-          for (let t = 0; t < treeCount; t++) {
-            const tx = ((t / Math.max(1, treeCount - 1)) - 0.5) * (blk.width * 0.75);
-            const tz = (t % 2 === 0 ? -1 : 1) * (blk.depth * 0.25);
-            const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.36, 1.8, 8), trunkMat);
-            trunk.position.set(tx, 0.9, tz);
-            const crown = new THREE.Mesh(new THREE.DodecahedronGeometry(1.55, 0), crownMat);
-            crown.position.set(tx, 2.5, tz);
-            grp.add(trunk, crown);
+          g.fillStyle = "#0284c7";
+          g.font = "bold 24px Cairo, sans-serif";
+          g.textAlign = "center";
+          g.fillText("متاح — $2", c.width / 2, 68);
+
+          g.fillStyle = "#475569";
+          g.font = "bold 14px Cairo, sans-serif";
+          g.fillText(meta ? meta.label : panelKey, c.width / 2, 104);
+
+          g.fillStyle = "#64748b";
+          g.font = "13px Cairo, sans-serif";
+          g.fillText("انقر للحجز أو عرض رابط", c.width / 2, 132);
+        } else {
+          const style = PRESET_STYLES[custom.preset] || PRESET_STYLES.sky;
+          g.fillStyle = style.bg;
+          g.fillRect(0, 0, c.width, c.height);
+
+          g.strokeStyle = style.accent;
+          g.lineWidth = 8;
+          g.strokeRect(4, 4, c.width - 8, c.height - 8);
+
+          g.fillStyle = style.accent;
+          g.fillRect(14, 14, c.width - 28, 28);
+          g.fillStyle = "#ffffff";
+          g.font = "bold 14px Cairo, sans-serif";
+          g.textAlign = "center";
+          g.fillText("محجوز ($2) • Clean Stylized", c.width / 2, 33);
+
+          g.fillStyle = style.text;
+          g.font = "bold 20px Cairo, sans-serif";
+          const titleText = (custom.title || "لوحة مخصصة").slice(0, 22);
+          g.fillText(titleText, c.width / 2, 82);
+
+          if (custom.linkUrl) {
+            g.fillStyle = style.accent;
+            g.font = "bold 13px Inter, sans-serif";
+            g.fillText(custom.linkUrl.slice(0, 30), c.width / 2, 116);
           }
 
-          blk.group = grp;
-          blk.built = true;
-          exteriorRoot.add(grp);
-          return;
+          if (custom.imageUrl) {
+            const img = new Image();
+            img.crossOrigin = "anonymous";
+            img.onload = function () {
+              const cached = state.loadedPanelTextures.get(panelKey);
+              if (!cached) return;
+              g.clearRect(0, 0, c.width, c.height);
+              g.drawImage(img, 8, 8, c.width - 16, c.height - 16);
+              if (custom.title) {
+                g.fillStyle = "rgba(15, 23, 42, 0.72)";
+                g.fillRect(8, c.height - 42, c.width - 16, 34);
+                g.fillStyle = "#ffffff";
+                g.font = "bold 16px Cairo, sans-serif";
+                g.textAlign = "center";
+                g.fillText(custom.title.slice(0, 24), c.width / 2, c.height - 19);
+              }
+              cached.texture.needsUpdate = true;
+            };
+            img.src = custom.imageUrl;
+          }
         }
 
-        // Building block: tightly adjacent buildings (zero gaps), showing facade facing street/alley
-        const blockBaseMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.9 });
-        const slab = new THREE.Mesh(new THREE.BoxGeometry(blk.width, 0.12, blk.depth), blockBaseMat);
-        slab.position.y = 0.06;
-        grp.add(slab);
+        const tex = new THREE.CanvasTexture(c);
+        tex.encoding = THREE.sRGBEncoding;
+        tex.minFilter = THREE.LinearFilter;
+        return tex;
+      }
 
-        const winMat = new THREE.MeshStandardMaterial({
-          color: 0xbae6fd,
-          roughness: 0.25,
-          metalness: 0.15
-        });
-        const doorMat = new THREE.MeshStandardMaterial({
-          color: 0xdc2626, // أحمر: كل باب هو مدخل محل قابل للدخول فعلياً
-          roughness: 0.4,
-          metalness: 0.1
-        });
-
-        for (const b of blk.buildings) {
-          const localX = b.x - blk.gx;
-          const localZ = b.z - blk.gz;
-          const bldgGroup = new THREE.Group();
-          bldgGroup.position.set(localX, 0, localZ);
-
-          // Main mass (tightly adjacent, no gap)
-          const bodyMat = new THREE.MeshStandardMaterial({
-            color: b.wallColor,
-            roughness: 0.78,
-            metalness: 0.05
-          });
-          const body = new THREE.Mesh(new THREE.BoxGeometry(b.size, b.height, b.size), bodyMat);
-          body.position.y = b.height / 2;
-          bldgGroup.add(body);
-
-          // Facade trim & windows on outward facing side
-          const half = b.size * 0.5;
-          const trimMat = new THREE.MeshStandardMaterial({ color: b.trimColor, roughness: 0.7 });
-          const cornice = new THREE.Mesh(new THREE.BoxGeometry(b.size + 0.12, 0.35, b.size + 0.12), trimMat);
-          cornice.position.y = b.height;
-          bldgGroup.add(cornice);
-
-          // Windows on upper facade
-          for (let w = -1; w <= 1; w += 2) {
-            const win = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.3, 0.14), winMat);
-            if (b.facing === "south") win.position.set(w * 1.45, 4.2, half + 0.04);
-            else if (b.facing === "north") win.position.set(w * 1.45, 4.2, -half - 0.04);
-            else if (b.facing === "east") {
-              win.rotation.y = Math.PI / 2;
-              win.position.set(half + 0.04, 4.2, w * 1.45);
-            } else {
-              win.rotation.y = Math.PI / 2;
-              win.position.set(-half - 0.04, 4.2, w * 1.45);
-            }
-            bldgGroup.add(win);
-          }
-
-          // Shop door marker if this building is a shop
-          if (b.isShop) {
-            const door = new THREE.Mesh(new THREE.BoxGeometry(1.35, 2.3, 0.18), doorMat);
-            if (b.facing === "south") door.position.set(0, 1.15, half + 0.05);
-            else if (b.facing === "north") {
-              door.rotation.y = Math.PI;
-              door.position.set(0, 1.15, -half - 0.05);
-            } else if (b.facing === "east") {
-              door.rotation.y = Math.PI / 2;
-              door.position.set(half + 0.05, 1.15, 0);
-            } else {
-              door.rotation.y = -Math.PI / 2;
-              door.position.set(-half - 0.05, 1.15, 0);
-            }
-            bldgGroup.add(door);
-
-            // رقم مرئي فوق باب كل محل قابل للتفاعل معه
-            const numSprite = makeShopNumberSprite(b.shopId);
-            if (b.facing === "south") numSprite.position.set(0, 2.95, half + 0.15);
-            else if (b.facing === "north") numSprite.position.set(0, 2.95, -half - 0.15);
-            else if (b.facing === "east") numSprite.position.set(half + 0.15, 2.95, 0);
-            else numSprite.position.set(-half - 0.15, 2.95, 0);
-            bldgGroup.add(numSprite);
-
-            doorMarkers.push({
-              shopId: b.shopId,
-              pos: computeDoorWorldPos(b),
-              facing: b.facing,
-              label: `محل #${b.shopId}`
-            });
-          }
-
-          // 6 exterior panels on the building's OUTWARD-facing wall (3x2 grid), same facing as the door/windows
-          const alleyPanelMatBase = new THREE.MeshStandardMaterial({
-            map: defaultPanelTexture,
+      function acquirePanelMaterial(panelKey) {
+        const sig = getPanelSignature(panelKey);
+        let entry = state.loadedPanelTextures.get(panelKey);
+        if (!entry) {
+          const tex = createPanelCanvasTexture(panelKey);
+          const mat = new THREE.MeshStandardMaterial({
+            map: tex,
             roughness: 0.45,
             metalness: 0.05
           });
+          entry = { texture: tex, material: mat, signature: sig };
+          state.loadedPanelTextures.set(panelKey, entry);
+        } else if (entry.signature !== sig) {
+          if (entry.texture) entry.texture.dispose();
+          const newTex = createPanelCanvasTexture(panelKey);
+          entry.texture = newTex;
+          entry.material.map = newTex;
+          entry.material.needsUpdate = true;
+          entry.signature = sig;
+        }
+        return entry.material;
+      }
 
-          for (let p = 0; p < b.alleyPanels.length; p++) {
-            const pMeta = b.alleyPanels[p];
-            // 2 columns (clear of the door on both sides) x 3 rows — never overlaps/crowds the door
-            const col = p % 2; // 0 = left of door, 1 = right of door
-            const row = Math.floor(p / 2); // 0, 1, 2
-            const along = (col === 0 ? -1 : 1) * 1.5;
-            const py = 1.0 + row * 0.85; // stays clear of the door below and the facade windows above (y≈4.2)
+      // =========================================================================
+      // 6. ON-DEMAND BLOCK & GARDEN BUILDERS (23 BLOCKS, 656 BUILDINGS, 323 SHOPS)
+      // =========================================================================
+      const doorMat = new THREE.MeshStandardMaterial({
+        color: 0x0284c7,
+        roughness: 0.35,
+        metalness: 0.15
+      });
+      const nonShopDoorMat = new THREE.MeshStandardMaterial({
+        color: 0x64748b,
+        roughness: 0.5,
+        metalness: 0.1
+      });
+      const windowMat = new THREE.MeshStandardMaterial({
+        color: 0x7dd3fc,
+        roughness: 0.2,
+        metalness: 0.25
+      });
+      const defaultPanelPlaceholderMat = new THREE.MeshStandardMaterial({
+        color: 0xe2e8f0,
+        roughness: 0.55
+      });
 
-            const pMesh = new THREE.Mesh(
-              new THREE.BoxGeometry(1.0, 0.68, 0.12),
-              alleyPanelMatBase.clone()
-            );
-            if (b.facing === "south") {
-              pMesh.position.set(along, py, half + 0.08);
-            } else if (b.facing === "north") {
-              pMesh.rotation.y = Math.PI;
-              pMesh.position.set(-along, py, -half - 0.08);
-            } else if (b.facing === "east") {
-              pMesh.rotation.y = Math.PI / 2;
-              pMesh.position.set(half + 0.08, py, -along);
-            } else {
-              pMesh.rotation.y = -Math.PI / 2;
-              pMesh.position.set(-half - 0.08, py, along);
-            }
-            pMesh.userData = {
-              panelKey: pMeta.key,
-              isTextureLoaded: false
-            };
-            bldgGroup.add(pMesh);
-            interactivePanelMeshes.push(pMesh);
-          }
+      function buildGardenBlockMesh(blk) {
+        const grp = new THREE.Group();
+        grp.name = `Garden_${blk.id}`;
 
-          grp.add(bldgGroup);
+        // Colored sidewalk border around garden
+        const borderMesh = new THREE.Mesh(
+          new THREE.BoxGeometry(blk.width + 2.4, 0.06, blk.depth + 2.4),
+          new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.75 })
+        );
+        borderMesh.position.set(blk.gx, 0.03, blk.gz);
+        grp.add(borderMesh);
+
+        // Lush Clean Stylized lawn
+        const lawnColor =
+          blk.gardenSize === "large" ? 0x4ade80 :
+          blk.gardenSize === "medium" ? 0x34d399 : 0x86efac;
+
+        const lawn = new THREE.Mesh(
+          new THREE.BoxGeometry(blk.width, 0.12, blk.depth),
+          new THREE.MeshStandardMaterial({ color: lawnColor, roughness: 0.8 })
+        );
+        lawn.position.set(blk.gx, 0.06, blk.gz);
+        grp.add(lawn);
+
+        // Clean stylized trees (crown + trunk)
+        const trunkMat = new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.8 });
+        const crownMat = new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.65 });
+        const treeCount = blk.gardenSize === "large" ? 14 : blk.gardenSize === "medium" ? 8 : 5;
+        const rng = mulberry32(blk.id.charCodeAt(1) * 997);
+
+        for (let i = 0; i < treeCount; i++) {
+          const tx = blk.gx + (rng() - 0.5) * (blk.width - 8);
+          const tz = blk.gz + (rng() - 0.5) * (blk.depth - 8);
+          const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.3, 1.4, 7), trunkMat);
+          trunk.position.set(tx, 0.7, tz);
+          const crown = new THREE.Mesh(new THREE.ConeGeometry(1.45, 2.8, 8), crownMat);
+          crown.position.set(tx, 2.6, tz);
+          grp.add(trunk, crown);
         }
 
         blk.group = grp;
@@ -1127,388 +1202,462 @@
         exteriorRoot.add(grp);
       }
 
-      // Build every block once at startup: buildings, streets and alleys must always be
-      // present and visible as soon as the player is anywhere near them. The distance
-      // check in the animation loop below only toggles .visible for performance — it no
-      // longer gates whether a block gets constructed in the first place.
-      for (const blk of worldData.blocks) buildBlockGroup(blk);
+      function buildBuildingBlockMesh(blk) {
+        const grp = new THREE.Group();
+        grp.name = `Block_${blk.id}`;
+
+        const panelGeo = new THREE.PlaneGeometry(1.15, 0.75);
+
+        for (const b of blk.buildings) {
+          // Solid exterior building shell (zero interior leak)
+          const bldgMat = new THREE.MeshStandardMaterial({
+            color: b.wallColor,
+            roughness: 0.68,
+            metalness: 0.04
+          });
+          const body = new THREE.Mesh(new THREE.BoxGeometry(b.size, b.height, b.size), bldgMat);
+          body.position.set(b.x, b.height * 0.5, b.z);
+          body.userData = { buildingId: b.id, blockId: blk.id };
+          grp.add(body);
+
+          // Colored roof cap for Clean Stylized visual clarity
+          const roofMat = new THREE.MeshStandardMaterial({
+            color: b.trimColor,
+            roughness: 0.55,
+            metalness: 0.1
+          });
+          const roof = new THREE.Mesh(new THREE.BoxGeometry(b.size + 0.08, 0.24, b.size + 0.08), roofMat);
+          roof.position.set(b.x, b.height + 0.12, b.z);
+          grp.add(roof);
+
+          // Windows on front facade
+          const half = b.size * 0.5;
+          const winGeo = new THREE.BoxGeometry(1.1, 0.95, 0.08);
+          if (b.facing === "south" || b.facing === "north") {
+            const zSign = b.facing === "south" ? 1 : -1;
+            const w1 = new THREE.Mesh(winGeo, windowMat);
+            w1.position.set(b.x - 1.5, 2.8, b.z + zSign * (half + 0.03));
+            const w2 = new THREE.Mesh(winGeo, windowMat);
+            w2.position.set(b.x + 1.5, 2.8, b.z + zSign * (half + 0.03));
+            grp.add(w1, w2);
+          } else {
+            const xSign = b.facing === "east" ? 1 : -1;
+            const w1 = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.95, 1.1), windowMat);
+            w1.position.set(b.x + xSign * (half + 0.03), 2.8, b.z - 1.5);
+            const w2 = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.95, 1.1), windowMat);
+            w2.position.set(b.x + xSign * (half + 0.03), 2.8, b.z + 1.5);
+            grp.add(w1, w2);
+          }
+
+          // Door on front facade (shop doors are interactive via E or click)
+          const doorMesh = new THREE.Mesh(
+            new THREE.BoxGeometry(1.15, 2.15, 0.14),
+            b.isShop ? doorMat : nonShopDoorMat
+          );
+          if (b.facing === "south") {
+            doorMesh.position.set(b.x, 1.075, b.z + half + 0.06);
+          } else if (b.facing === "north") {
+            doorMesh.position.set(b.x, 1.075, b.z - half - 0.06);
+          } else if (b.facing === "east") {
+            doorMesh.position.set(b.x + half + 0.06, 1.075, b.z);
+            doorMesh.rotation.y = Math.PI / 2;
+          } else {
+            doorMesh.position.set(b.x - half - 0.06, 1.075, b.z);
+            doorMesh.rotation.y = Math.PI / 2;
+          }
+
+          if (b.isShop) {
+            doorMesh.userData = {
+              interactiveType: "shop_door",
+              shopId: b.shopId,
+              doorWorldPos: computeDoorWorldPos(b)
+            };
+          }
+          grp.add(doorMesh);
+
+          // 6 exterior panels on alley-facing wall (built lazily, content loaded on proximity/view)
+          for (let p = 0; p < b.alleyPanels.length; p++) {
+            const pMeta = b.alleyPanels[p];
+            const pMesh = new THREE.Mesh(panelGeo, defaultPanelPlaceholderMat);
+            const colIdx = p % 3;
+            const rowIdx = Math.floor(p / 3);
+            const offsetAlong = (colIdx - 1) * 1.55;
+            const offsetY = 1.65 + rowIdx * 1.15;
+
+            if (b.facing === "south") {
+              pMesh.position.set(b.x + offsetAlong, offsetY, b.z - half - 0.04);
+              pMesh.rotation.y = Math.PI;
+            } else if (b.facing === "north") {
+              pMesh.position.set(b.x + offsetAlong, offsetY, b.z + half + 0.04);
+            } else if (b.facing === "east") {
+              pMesh.position.set(b.x - half - 0.04, offsetY, b.z + offsetAlong);
+              pMesh.rotation.y = -Math.PI / 2;
+            } else {
+              pMesh.position.set(b.x + half + 0.04, offsetY, b.z + offsetAlong);
+              pMesh.rotation.y = Math.PI / 2;
+            }
+
+            pMesh.userData = {
+              interactiveType: "panel",
+              panelKey: pMeta.key,
+              contentLoaded: false
+            };
+            grp.add(pMesh);
+          }
+        }
+
+        blk.group = grp;
+        blk.built = true;
+        exteriorRoot.add(grp);
+      }
+
+      function updateExteriorBlocksAndPanels() {
+        let activeCount = 0;
+        let loadedPanels = 0;
+
+        for (const blk of worldData.blocks) {
+          const dist = Math.hypot(state.playerPos.x - blk.gx, state.playerPos.z - blk.gz);
+          const shouldBeActive = dist <= CITY_SPECS.blockActiveRadius;
+
+          if (shouldBeActive) {
+            activeCount++;
+            if (!blk.built) {
+              if (blk.kind === "garden") buildGardenBlockMesh(blk);
+              else buildBuildingBlockMesh(blk);
+            }
+            if (blk.group) blk.group.visible = true;
+
+            if (blk.kind === "building" && blk.group) {
+              for (const child of blk.group.children) {
+                if (child.userData && child.userData.interactiveType === "panel") {
+                  const pDist = child.position.distanceTo(state.playerPos);
+                  if (pDist <= CITY_SPECS.panelLoadMaxDistance) {
+                    child.material = acquirePanelMaterial(child.userData.panelKey);
+                    child.userData.contentLoaded = true;
+                    loadedPanels++;
+                  } else {
+                    child.material = defaultPanelPlaceholderMat;
+                    child.userData.contentLoaded = false;
+                  }
+                }
+              }
+            }
+          } else if (blk.group) {
+            blk.group.visible = false;
+          }
+        }
+
+        state.activeBlocksCount = activeCount;
+        state.loadedPanelsCount = loadedPanels;
+      }
 
       // =========================================================================
-      // 7. STRICT INTERIOR SHOP BUILDER (400 PANELS: 300 WALLS [100x3] + 100 CEILING)
+      // 7. STRICT INTERIOR / EXTERIOR ISOLATION & SHOP INTERIOR (200 PANELS)
       // =========================================================================
+      function buildShopInteriorGroup(shop) {
+        const grp = new THREE.Group();
+        grp.name = `ShopInterior_${shop.shopId}`;
+
+        const roomW = 15;
+        const roomD = 15;
+        const roomH = 6.2;
+
+        // Clean stylized interior floor
+        const floor = new THREE.Mesh(
+          new THREE.PlaneGeometry(roomW, roomD),
+          new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.7 })
+        );
+        floor.rotation.x = -Math.PI / 2;
+        grp.add(floor);
+
+        // 4 interior walls (Front door wall at +Z, Back wall at -Z, Left wall at -X, Right wall at +X)
+        const wallMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.8 });
+        const frontWall = new THREE.Mesh(new THREE.BoxGeometry(roomW, roomH, 0.3), wallMat);
+        frontWall.position.set(0, roomH * 0.5, roomD * 0.5);
+        const backWall = new THREE.Mesh(new THREE.BoxGeometry(roomW, roomH, 0.3), wallMat);
+        backWall.position.set(0, roomH * 0.5, -roomD * 0.5);
+        const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.3, roomH, roomD), wallMat);
+        leftWall.position.set(-roomW * 0.5, roomH * 0.5, 0);
+        const rightWall = new THREE.Mesh(new THREE.BoxGeometry(0.3, roomH, roomD), wallMat);
+        rightWall.position.set(roomW * 0.5, roomH * 0.5, 0);
+        grp.add(frontWall, backWall, leftWall, rightWall);
+
+        // Ceiling
+        const ceiling = new THREE.Mesh(
+          new THREE.PlaneGeometry(roomW, roomD),
+          new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.85 })
+        );
+        ceiling.rotation.x = Math.PI / 2;
+        ceiling.position.y = roomH;
+        grp.add(ceiling);
+
+        // Exit Door on front wall (press E or click when close & aimed)
+        const exitDoor = new THREE.Mesh(
+          new THREE.BoxGeometry(1.4, 2.2, 0.2),
+          new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.35 })
+        );
+        exitDoor.position.set(0, 1.1, roomD * 0.5 - 0.22);
+        exitDoor.userData = { interactiveType: "exit_door", shopId: shop.shopId };
+        grp.add(exitDoor);
+
+        // 100 panels distributed across the 3 interior walls (excluding front door wall)
+        const wallPanelGeo = new THREE.PlaneGeometry(0.82, 0.52);
+        let wallIdx = 0;
+
+        // Left wall (-X): 34 panels
+        for (let row = 0; row < 2; row++) {
+          for (let col = 0; col < 17; col++) {
+            if (wallIdx >= 100) break;
+            wallIdx++;
+            const key = `SHOP_${shop.shopId}_WALL_${wallIdx}`;
+            const mesh = new THREE.Mesh(wallPanelGeo, defaultPanelPlaceholderMat);
+            mesh.position.set(-roomW * 0.5 + 0.18, 1.6 + row * 1.4, -5.6 + col * 0.7);
+            mesh.rotation.y = Math.PI / 2;
+            mesh.userData = { interactiveType: "panel", panelKey: key, contentLoaded: false };
+            grp.add(mesh);
+            shop.panelMeshes.set(key, mesh);
+          }
+        }
+
+        // Back wall (-Z): 33 panels
+        for (let row = 0; row < 2; row++) {
+          const colsInRow = row === 0 ? 17 : 16;
+          for (let col = 0; col < colsInRow; col++) {
+            if (wallIdx >= 100) break;
+            wallIdx++;
+            const key = `SHOP_${shop.shopId}_WALL_${wallIdx}`;
+            const mesh = new THREE.Mesh(wallPanelGeo, defaultPanelPlaceholderMat);
+            mesh.position.set(-5.6 + col * 0.7, 1.6 + row * 1.4, -roomD * 0.5 + 0.18);
+            mesh.userData = { interactiveType: "panel", panelKey: key, contentLoaded: false };
+            grp.add(mesh);
+            shop.panelMeshes.set(key, mesh);
+          }
+        }
+
+        // Right wall (+X): remaining panels up to 100
+        for (let row = 0; row < 2; row++) {
+          for (let col = 0; col < 17; col++) {
+            if (wallIdx >= 100) break;
+            wallIdx++;
+            const key = `SHOP_${shop.shopId}_WALL_${wallIdx}`;
+            const mesh = new THREE.Mesh(wallPanelGeo, defaultPanelPlaceholderMat);
+            mesh.position.set(roomW * 0.5 - 0.18, 1.6 + row * 1.4, -5.6 + col * 0.7);
+            mesh.rotation.y = -Math.PI / 2;
+            mesh.userData = { interactiveType: "panel", panelKey: key, contentLoaded: false };
+            grp.add(mesh);
+            shop.panelMeshes.set(key, mesh);
+          }
+        }
+
+        // 100 panels on ceiling (10x10 grid)
+        const ceilPanelGeo = new THREE.PlaneGeometry(0.95, 0.95);
+        for (let cIdx = 1; cIdx <= CITY_SPECS.interiorCeilingPanelsPerShop; cIdx++) {
+          const r = Math.floor((cIdx - 1) / 10);
+          const c = (cIdx - 1) % 10;
+          const key = `SHOP_${shop.shopId}_CEIL_${cIdx}`;
+          const mesh = new THREE.Mesh(ceilPanelGeo, defaultPanelPlaceholderMat);
+          mesh.position.set(-4.95 + c * 1.1, roomH - 0.05, -4.95 + r * 1.1);
+          mesh.rotation.x = Math.PI / 2;
+          mesh.userData = { interactiveType: "panel", panelKey: key, contentLoaded: false };
+          grp.add(mesh);
+          shop.panelMeshes.set(key, mesh);
+        }
+
+        shop.interiorGroup = grp;
+        interiorRoot.add(grp);
+      }
+
+      function updateInteriorPanelsOnDemand(shop) {
+        if (!shop || !shop.interiorGroup) return;
+        let loaded = 0;
+        shop.panelMeshes.forEach((mesh, key) => {
+          const dist = mesh.position.distanceTo(state.playerPos);
+          if (dist <= CITY_SPECS.panelLoadMaxDistance) {
+            mesh.material = acquirePanelMaterial(key);
+            mesh.userData.contentLoaded = true;
+            loaded++;
+          } else {
+            mesh.material = defaultPanelPlaceholderMat;
+            mesh.userData.contentLoaded = false;
+          }
+        });
+        state.activeBlocksCount = 0;
+        state.loadedPanelsCount = loaded;
+      }
+
       function enterShopInterior(shopId) {
         const shop = worldData.shopsById.get(shopId);
         if (!shop) return;
 
-        // Clear any previous interior children
+        // Strictly isolate: hide & unload exterior scene
+        exteriorRoot.visible = false;
+        interiorRoot.visible = true;
+
+        // Remove any previously mounted shop interior so only active shop is loaded
         while (interiorRoot.children.length > 0) {
           interiorRoot.remove(interiorRoot.children[0]);
         }
+        worldData.shopsById.forEach((s) => {
+          s.interiorGroup = null;
+          s.panelMeshes.clear();
+        });
 
-        const shopGroup = new THREE.Group();
-        const width = 22;
-        const depth = 22;
-        const height = 7.5;
-
-        // Floor, 3 interior walls (excluding front door wall), and ceiling
-        const floor = new THREE.Mesh(
-          new THREE.PlaneGeometry(width, depth),
-          new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.75 })
-        );
-        floor.rotation.x = -Math.PI / 2;
-        shopGroup.add(floor);
-
-        const wallMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.8 });
-        // Left wall (-X)
-        const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.3, height, depth), wallMat);
-        leftWall.position.set(-width / 2, height / 2, 0);
-        // Back wall (-Z)
-        const backWall = new THREE.Mesh(new THREE.BoxGeometry(width, height, 0.3), wallMat);
-        backWall.position.set(0, height / 2, -depth / 2);
-        // Right wall (+X)
-        const rightWall = new THREE.Mesh(new THREE.BoxGeometry(0.3, height, depth), wallMat);
-        rightWall.position.set(width / 2, height / 2, 0);
-        // Ceiling (+Y)
-        const ceiling = new THREE.Mesh(
-          new THREE.PlaneGeometry(width, depth),
-          new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.85 })
-        );
-        ceiling.rotation.x = Math.PI / 2;
-        ceiling.position.y = height;
-
-        shopGroup.add(leftWall, backWall, rightWall, ceiling);
-
-        // Exit Door near front (+Z) so player can press E to return to exterior
-        const exitDoor = new THREE.Mesh(
-          new THREE.BoxGeometry(1.8, 2.5, 0.22),
-          new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.4 })
-        );
-        exitDoor.position.set(0, 1.25, depth / 2 - 0.25);
-        shopGroup.add(exitDoor);
-
-        shop.panelMeshes.clear();
-
-        // Place 100 wall panels on EACH of the 3 interior walls (10x10 grid per wall = 300 total)
-        for (let i = 1; i <= 300; i++) {
-          const key = `SHOP_${shopId}_WALL_${i}`;
-          const pMesh = new THREE.Mesh(
-            new THREE.BoxGeometry(0.85, 0.55, 0.07),
-            new THREE.MeshStandardMaterial({ map: defaultPanelTexture, roughness: 0.45 })
-          );
-
-          if (i <= 100) {
-            const idx = i - 1;
-            const col = idx % 10;
-            const row = Math.floor(idx / 10);
-            pMesh.rotation.y = Math.PI / 2;
-            pMesh.position.set(-width / 2 + 0.2, 1.3 + row * 0.62, -9 + col * 2);
-          } else if (i <= 200) {
-            const idx = i - 101;
-            const col = idx % 10;
-            const row = Math.floor(idx / 10);
-            pMesh.position.set(-9 + col * 2, 1.3 + row * 0.62, -depth / 2 + 0.2);
-          } else {
-            const idx = i - 201;
-            const col = idx % 10;
-            const row = Math.floor(idx / 10);
-            pMesh.rotation.y = -Math.PI / 2;
-            pMesh.position.set(width / 2 - 0.2, 1.3 + row * 0.62, -9 + col * 2);
-          }
-
-          pMesh.userData = { panelKey: key, isTextureLoaded: false };
-          shopGroup.add(pMesh);
-          shop.panelMeshes.set(key, pMesh);
-        }
-
-        // Place 100 ceiling panels (10x10 grid)
-        for (let i = 1; i <= 100; i++) {
-          const key = `SHOP_${shopId}_CEIL_${i}`;
-          const idx = i - 1;
-          const col = idx % 10;
-          const row = Math.floor(idx / 10);
-          const pMesh = new THREE.Mesh(
-            new THREE.BoxGeometry(1.35, 0.08, 1.35),
-            new THREE.MeshStandardMaterial({ map: defaultPanelTexture, roughness: 0.45 })
-          );
-          pMesh.rotation.x = Math.PI / 2;
-          pMesh.position.set(-8.1 + col * 1.8, height - 0.1, -8.1 + row * 1.8);
-          pMesh.userData = { panelKey: key, isTextureLoaded: false };
-          shopGroup.add(pMesh);
-          shop.panelMeshes.set(key, pMesh);
-        }
-
-        interiorRoot.add(shopGroup);
-
-        // Strict isolation switch: hide/disable exterior, show interior
+        buildShopInteriorGroup(shop);
         state.mode = "interior";
         state.currentShopId = shopId;
-        exteriorRoot.visible = false;
-        interiorRoot.visible = true;
-        scene.background = new THREE.Color(0xf1f5f9);
-        scene.fog = null;
-
-        state.playerPos.set(0, 1.75, depth / 2 - 3.2);
+        state.playerPos.set(0, 1.75, 4.8);
         state.yaw = 0;
         state.pitch = 0;
 
-        updateLocationHUD();
-        showToast(`تم الدخول إلى محل #${shopId} — 400 لوحة (100×3 جدران + 100 سقف)`);
+        updateInteriorPanelsOnDemand(shop);
+        updateRealmHUD();
+        showToast(`دخلت إلى محل #${shopId} — 200 لوحة (100 جدران + 100 سقف)`);
       }
 
       function exitShopToExterior() {
-        const prevShopId = state.currentShopId;
-        const shop = worldData.shopsById.get(prevShopId);
+        const shop = worldData.shopsById.get(state.currentShopId);
 
+        // Strictly isolate: hide & clear interior scene
+        interiorRoot.visible = false;
         while (interiorRoot.children.length > 0) {
           interiorRoot.remove(interiorRoot.children[0]);
         }
+        if (shop) {
+          shop.interiorGroup = null;
+          shop.panelMeshes.clear();
+        }
 
+        exteriorRoot.visible = true;
         state.mode = "exterior";
         state.currentShopId = null;
-        interiorRoot.visible = false;
-        exteriorRoot.visible = true;
-        scene.background = new THREE.Color(0xdce7f2);
-        scene.fog = new THREE.FogExp2(0xdce7f2, 0.0026);
 
         if (shop && shop.doorWorldPos) {
-          const backStep = new THREE.Vector3(0, 0, 2.2);
-          if (shop.doorFacing === "south") backStep.set(0, 0, 2.2);
-          else if (shop.doorFacing === "north") backStep.set(0, 0, -2.2);
-          else if (shop.doorFacing === "east") backStep.set(2.2, 0, 0);
-          else backStep.set(-2.2, 0, 0);
-
-          state.playerPos.set(
-            shop.doorWorldPos.x + backStep.x,
-            1.75,
-            shop.doorWorldPos.z + backStep.z
-          );
+          const dPos = shop.doorWorldPos.clone();
+          if (shop.doorFacing === "south") dPos.z += 1.6;
+          else if (shop.doorFacing === "north") dPos.z -= 1.6;
+          else if (shop.doorFacing === "east") dPos.x += 1.6;
+          else dPos.x -= 1.6;
+          const safe = resolveCircleCollisionXZ(dPos.x, dPos.z, state.playerRadius);
+          state.playerPos.set(safe.x, 1.75, safe.z);
+        } else {
+          state.playerPos.set(-55, 1.75, -24);
         }
+        state.yaw = 0;
+        state.pitch = 0;
 
-        updateLocationHUD();
-        showToast(`خرجت إلى المدينة من محل #${prevShopId}`);
-      }
-
-      // Initialize exterior sky & fog
-      scene.background = new THREE.Color(0xdce7f2);
-      scene.fog = new THREE.FogExp2(0xdce7f2, 0.0026);
-
-      // =========================================================================
-      // 8. MULTIPLAYER AVATARS & TRANSPARENCY CONTROL (100%, 75%, 50%, 25%, 0%)
-      // =========================================================================
-      const simulatedPeers = [
-        { name: "سارة", realm: "exterior", baseX: -12, baseZ: -14, phase: 0.4, bodyMat: null, headMat: null, group: null },
-        { name: "طارق", realm: "exterior", baseX: 18, baseZ: -22, phase: 1.9, bodyMat: null, headMat: null, group: null },
-        { name: "ليلى", realm: "exterior", baseX: -95, baseZ: -95, phase: 3.1, bodyMat: null, headMat: null, group: null },
-        { name: "يوسف", realm: "interior", baseX: -4, baseZ: -2, phase: 1.1, bodyMat: null, headMat: null, group: null }
-      ];
-
-      function initSimulatedPeers() {
-        const peerColors = [0x0ea5e9, 0x10b981, 0xf59e0b, 0x8b5cf6];
-        simulatedPeers.forEach((p, idx) => {
-          const g = new THREE.Group();
-          const bodyMat = new THREE.MeshStandardMaterial({
-            color: peerColors[idx % peerColors.length],
-            roughness: 0.5,
-            transparent: true,
-            opacity: state.otherPlayersOpacity
-          });
-          const headMat = new THREE.MeshStandardMaterial({
-            color: 0xfde68a,
-            roughness: 0.6,
-            transparent: true,
-            opacity: state.otherPlayersOpacity
-          });
-          const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 1.3, 10), bodyMat);
-          torso.position.y = 0.95;
-          const head = new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 12), headMat);
-          head.position.y = 1.72;
-          g.add(torso, head);
-
-          p.group = g;
-          p.bodyMat = bodyMat;
-          p.headMat = headMat;
-
-          if (p.realm === "exterior") exteriorRoot.add(g);
-          else interiorRoot.add(g);
-        });
-      }
-
-      initSimulatedPeers();
-
-      function applyOtherPlayersVisibility(opacityValue) {
-        state.otherPlayersOpacity = opacityValue;
-        const isHidden = opacityValue <= 0.001;
-        for (const p of simulatedPeers) {
-          if (!p.group) continue;
-          p.group.visible = !isHidden;
-          p.bodyMat.opacity = opacityValue;
-          p.headMat.opacity = opacityValue;
-          p.bodyMat.depthWrite = opacityValue > 0.85;
-          p.headMat.depthWrite = opacityValue > 0.85;
-        }
+        updateExteriorBlocksAndPanels();
+        updateRealmHUD();
+        showToast("عدت إلى شوارع المدينة — الخارج معزول عن الداخل بالكامل");
       }
 
       // =========================================================================
-      // 9. VIEW-BASED BLOCK LOADING, PROXIMITY PANEL LOADING & DOOR CHECKS
+      // 8. RAYCASTING, DOOR PROXIMITY/AIM CHECK & $2 PANEL MODAL
       // =========================================================================
       const raycaster = new THREE.Raycaster();
       const centerNDC = new THREE.Vector2(0, 0);
 
-      function updateViewBasedLoadingAndInteractions(elapsedSec) {
-        let activeBlocks = 0;
-        let loadedPanels = 0;
+      function evaluateAimAndPrompts() {
+        state.aimedPanel = null;
+        state.aimedDoor = null;
+        state.activePrompt = null;
+
+        const crosshair = document.getElementById("crosshair");
+        const promptEl = document.getElementById("interaction-prompt");
+        const promptText = document.getElementById("prompt-text");
+
+        raycaster.setFromCamera(centerNDC, camera);
+        raycaster.far = 7.5;
 
         if (state.mode === "exterior") {
-          // Load/show only blocks within active radius of player
+          const targets = [];
           for (const blk of worldData.blocks) {
-            const dx = blk.gx - state.playerPos.x;
-            const dz = blk.gz - state.playerPos.z;
-            const dist = Math.hypot(dx, dz);
-            const shouldBeActive = dist <= CITY_SPECS.blockActiveRadius;
-
-            if (shouldBeActive) {
-              if (!blk.built) buildBlockGroup(blk);
-              if (blk.group) blk.group.visible = true;
-              activeBlocks++;
-            } else if (blk.built && blk.group) {
-              blk.group.visible = false;
+            if (blk.built && blk.group && blk.group.visible) {
+              targets.push(blk.group);
+            }
+          }
+          const hits = raycaster.intersectObjects(targets, true);
+          for (const hit of hits) {
+            const ud = hit.object.userData || {};
+            if (ud.interactiveType === "panel") {
+              state.aimedPanel = ud.panelKey;
+              break;
+            }
+            if (ud.interactiveType === "shop_door") {
+              const dist = hit.object.getWorldPosition(new THREE.Vector3()).distanceTo(state.playerPos);
+              if (dist <= CITY_SPECS.doorEnterMaxDistance) {
+                state.aimedDoor = { type: "enter_shop", shopId: ud.shopId, dist };
+                state.activePrompt = state.aimedDoor;
+              }
+              break;
             }
           }
 
-          // Load exterior alley panel textures only when close
-          for (const m of interactivePanelMeshes) {
-            if (!m.parent || !m.parent.visible) continue;
-            const wp = new THREE.Vector3();
-            m.getWorldPosition(wp);
-            const d = wp.distanceTo(state.playerPos);
-            if (d <= CITY_SPECS.panelLoadMaxDistance) {
-              ensurePanelTextureLoaded(m);
-            }
-            if (m.userData.isTextureLoaded) loadedPanels++;
+          // Proximity + direct aim check against shop doors
+          if (!state.activePrompt) {
+            const camDir = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion).normalize();
+            worldData.shopsById.forEach((shop) => {
+              const toDoor = shop.doorWorldPos.clone().sub(camera.position);
+              const dist = toDoor.length();
+              if (dist <= CITY_SPECS.doorEnterMaxDistance) {
+                toDoor.normalize();
+                const dot = camDir.dot(toDoor);
+                if (dot >= CITY_SPECS.doorAimMinDot) {
+                  state.aimedDoor = { type: "enter_shop", shopId: shop.shopId, dist };
+                  state.activePrompt = state.aimedDoor;
+                }
+              }
+            });
           }
 
-          // Check VERY close proximity + direct aim at shop door for 'E'
-          state.activePrompt = null;
-          const forward = new THREE.Vector3(0, 0, -1).applyEuler(camera.rotation).normalize();
-
-          for (const door of doorMarkers) {
-            const dist = door.pos.distanceTo(state.playerPos);
-            if (dist <= CITY_SPECS.doorEnterMaxDistance) {
-              const toDoor = door.pos.clone().sub(state.playerPos).normalize();
-              const aimDot = forward.dot(toDoor);
-              if (aimDot >= CITY_SPECS.doorAimMinDot) {
-                state.activePrompt = {
-                  type: "enter_shop",
-                  shopId: door.shopId,
-                  label: `اضغط [E] للدخول إلى ${door.label}`
-                };
+          if (state.activePrompt && state.activePrompt.type === "enter_shop") {
+            promptText.textContent = `اضغط E أو انقر الباب للدخول إلى محل #${state.activePrompt.shopId}`;
+            promptEl.classList.remove("hidden");
+            crosshair.classList.add("active-target");
+          } else if (state.aimedPanel) {
+            promptText.textContent = "انقر لفتح لوحة العرض ($2)";
+            promptEl.classList.remove("hidden");
+            crosshair.classList.add("active-target");
+          } else {
+            promptEl.classList.add("hidden");
+            crosshair.classList.remove("active-target");
+          }
+        } else {
+          // Interior mode: check exit door & 200 interior panels
+          const shop = worldData.shopsById.get(state.currentShopId);
+          if (shop && shop.interiorGroup) {
+            const hits = raycaster.intersectObjects(shop.interiorGroup.children, true);
+            for (const hit of hits) {
+              const ud = hit.object.userData || {};
+              if (ud.interactiveType === "panel") {
+                state.aimedPanel = ud.panelKey;
+                break;
+              }
+              if (ud.interactiveType === "exit_door") {
+                const dist = hit.object.position.distanceTo(state.playerPos);
+                if (dist <= CITY_SPECS.doorEnterMaxDistance + 0.8) {
+                  state.aimedDoor = { type: "exit_shop", shopId: state.currentShopId, dist };
+                  state.activePrompt = state.aimedDoor;
+                }
                 break;
               }
             }
           }
-        } else {
-          // Inside a shop: load interior panel textures on demand when close
-          const shop = worldData.shopsById.get(state.currentShopId);
-          if (shop) {
-            shop.panelMeshes.forEach((m) => {
-              const wp = new THREE.Vector3();
-              m.getWorldPosition(wp);
-              if (wp.distanceTo(state.playerPos) <= 13) {
-                ensurePanelTextureLoaded(m);
-              }
-              if (m.userData.isTextureLoaded) loadedPanels++;
-            });
-          }
 
-          // Check exit door proximity + direct aim
-          state.activePrompt = null;
-          const exitDoorPos = new THREE.Vector3(0, 1.3, 10.75);
-          const distToExit = exitDoorPos.distanceTo(state.playerPos);
-          const forward = new THREE.Vector3(0, 0, -1).applyEuler(camera.rotation).normalize();
-          if (distToExit <= CITY_SPECS.doorEnterMaxDistance + 0.5) {
-            const toExit = exitDoorPos.clone().sub(state.playerPos).normalize();
-            if (forward.dot(toExit) >= CITY_SPECS.doorAimMinDot) {
-              state.activePrompt = {
-                type: "exit_shop",
-                shopId: state.currentShopId,
-                label: "اضغط [E] للخروج إلى المدينة"
-              };
-            }
-          }
-        }
-
-        // Update simulated peers movement
-        for (const p of simulatedPeers) {
-          if (!p.group) continue;
-          if (p.realm === "exterior") {
-            p.group.visible = state.mode === "exterior" && state.otherPlayersOpacity > 0.001;
-            p.group.position.set(
-              p.baseX + Math.sin(elapsedSec * 0.7 + p.phase) * 4.5,
-              0,
-              p.baseZ + Math.cos(elapsedSec * 0.65 + p.phase) * 4.5
-            );
-            p.group.rotation.y = Math.atan2(
-              Math.cos(elapsedSec * 0.7 + p.phase),
-              -Math.sin(elapsedSec * 0.65 + p.phase)
-            );
+          if (state.activePrompt && state.activePrompt.type === "exit_shop") {
+            promptText.textContent = "اضغط E أو انقر الباب للخروج إلى المدينة";
+            promptEl.classList.remove("hidden");
+            crosshair.classList.add("active-target");
+          } else if (state.aimedPanel) {
+            promptText.textContent = "انقر لحجز أو تخصيص اللوحة ($2)";
+            promptEl.classList.remove("hidden");
+            crosshair.classList.add("active-target");
           } else {
-            p.group.visible = state.mode === "interior" && state.otherPlayersOpacity > 0.001;
-            p.group.position.set(
-              p.baseX + Math.sin(elapsedSec * 0.8 + p.phase) * 2.2,
-              0,
-              p.baseZ + Math.cos(elapsedSec * 0.8 + p.phase) * 2.2
-            );
+            promptEl.classList.add("hidden");
+            crosshair.classList.remove("active-target");
           }
-        }
-
-        // Raycast center aim for panel inspection/reservation ($2)
-        raycaster.setFromCamera(centerNDC, camera);
-        const candidates = [];
-        if (state.mode === "exterior") {
-          for (const m of interactivePanelMeshes) {
-            if (m.parent && m.parent.visible) candidates.push(m);
-          }
-        } else {
-          const shop = worldData.shopsById.get(state.currentShopId);
-          if (shop) {
-            shop.panelMeshes.forEach((m) => candidates.push(m));
-          }
-        }
-
-        const hits = raycaster.intersectObjects(candidates, false);
-        state.aimedPanel = null;
-        if (hits.length > 0 && hits[0].distance <= 9.5) {
-          const hitMesh = hits[0].object;
-          ensurePanelTextureLoaded(hitMesh);
-          state.aimedPanel = hitMesh.userData.panelKey;
-        }
-
-        // Update HUD telemetry & prompt
-        document.getElementById("stat-blocks").textContent = String(activeBlocks);
-        document.getElementById("stat-panels").textContent = String(loadedPanels);
-
-        const promptEl = document.getElementById("interaction-prompt");
-        const crosshairEl = document.getElementById("crosshair");
-        if (state.activePrompt) {
-          promptEl.classList.remove("hidden");
-          document.getElementById("prompt-text").textContent = state.activePrompt.label;
-          crosshairEl.classList.add("active-target");
-        } else if (state.aimedPanel) {
-          promptEl.classList.remove("hidden");
-          document.getElementById("prompt-key").textContent = "نقر";
-          const meta = worldData.allPanelsMeta.get(state.aimedPanel);
-          document.getElementById("prompt-text").textContent = `انقر على اللوحة (${meta ? meta.label : state.aimedPanel}) — $2`;
-          crosshairEl.classList.add("active-target");
-        } else {
-          promptEl.classList.add("hidden");
-          document.getElementById("prompt-key").textContent = "E";
-          crosshairEl.classList.remove("active-target");
         }
       }
 
-      // =========================================================================
-      // 10. CONTROLS (WASD + ARROWS + MOUSE DRAG LOOK + E INTERACTION)
-      // =========================================================================
       function triggerEInteraction() {
         if (!state.activePrompt) {
           showToast("اقترب جداً من الباب ووجّه نظرك إليه مباشرة ثم اضغط E");
@@ -1521,103 +1670,46 @@
         }
       }
 
-      window.addEventListener("keydown", (e) => {
-        state.keys[e.code] = true;
-        if (e.code === "KeyE") {
-          const modalOpen =
-            !document.getElementById("panel-modal").classList.contains("hidden") ||
-            !document.getElementById("help-modal").classList.contains("hidden");
-          if (!modalOpen) {
-            triggerEInteraction();
-          }
-        }
-      });
-
-      window.addEventListener("keyup", (e) => {
-        state.keys[e.code] = false;
-      });
-
-      const canvasWrap = document.getElementById("canvas-wrap");
-
-      canvasWrap.addEventListener("pointerdown", (e) => {
-        if (e.button !== 0) return;
-        state.isDraggingLook = true;
-        state.lastPointerX = e.clientX;
-        state.lastPointerY = e.clientY;
-        state.dragDistance = 0;
-        canvasWrap.classList.add("looking");
-      });
-
-      window.addEventListener("pointermove", (e) => {
-        if (!state.isDraggingLook) return;
-        const dx = e.clientX - state.lastPointerX;
-        const dy = e.clientY - state.lastPointerY;
-        state.lastPointerX = e.clientX;
-        state.lastPointerY = e.clientY;
-        state.dragDistance = (state.dragDistance || 0) + Math.hypot(dx, dy);
-
-        const sensitivity = 0.0042;
-        state.yaw -= dx * sensitivity;
-        state.pitch = Math.max(
-          -Math.PI * 0.44,
-          Math.min(Math.PI * 0.44, state.pitch - dy * sensitivity)
-        );
-      });
-
-      window.addEventListener("pointerup", (e) => {
-        if (!state.isDraggingLook) return;
-        state.isDraggingLook = false;
-        canvasWrap.classList.remove("looking");
-
-        // Treat quick tap/click as panel inspection if aiming at a panel
-        if ((state.dragDistance || 0) < 6 && state.aimedPanel) {
-          openPanelModal(state.aimedPanel);
-        }
-      });
-
-      // Touch controls
-      document.querySelectorAll("[data-move]").forEach((btn) => {
-        const code = btn.getAttribute("data-move");
-        btn.addEventListener("touchstart", (ev) => {
-          ev.preventDefault();
-          state.keys[code] = true;
-        });
-        btn.addEventListener("touchend", (ev) => {
-          ev.preventDefault();
-          state.keys[code] = false;
-        });
-      });
-
-      document.getElementById("touch-e-btn").addEventListener("click", triggerEInteraction);
-
-      // =========================================================================
-      // 11. $2 PANEL RESERVATION & CUSTOMIZATION MODAL
-      // =========================================================================
+      // Panel Modal Logic
       const panelModal = document.getElementById("panel-modal");
       const panelForm = document.getElementById("panel-form");
-      const panelInputTitle = document.getElementById("panel-input-title");
-      const panelInputImage = document.getElementById("panel-input-image");
-      const panelInputLink = document.getElementById("panel-input-link");
+      const inputTitle = document.getElementById("panel-input-title");
+      const inputImage = document.getElementById("panel-input-image");
+      const inputLink = document.getElementById("panel-input-link");
+      const linkPreview = document.getElementById("panel-link-preview");
+      const linkText = document.getElementById("panel-link-text");
+      const linkAnchor = document.getElementById("panel-link-anchor");
       let selectedPreset = "sky";
+
+      function syncLinkPreview(url) {
+        const trimmed = (url || "").trim();
+        if (trimmed && /^https?:\/\//i.test(trimmed)) {
+          linkPreview.classList.remove("hidden");
+          linkText.textContent = trimmed;
+          linkAnchor.href = trimmed;
+        } else {
+          linkPreview.classList.add("hidden");
+        }
+      }
 
       function openPanelModal(panelKey) {
         const meta = worldData.allPanelsMeta.get(panelKey);
         if (!meta) return;
         state.selectedPanel = panelKey;
-        const existing = state.customPanels.get(panelKey) || {};
 
+        const existing = state.customPanels.get(panelKey);
         document.getElementById("panel-modal-title").textContent = meta.label;
         document.getElementById("panel-modal-meta").textContent =
-          meta.scope === "interior"
-            ? `داخل المحل #${meta.shopId} — سعر الحجز: $${CITY_SPECS.panelPriceUSD}`
-            : `خارجي على جدار زقاق (${meta.blockId}) — سعر الحجز: $${CITY_SPECS.panelPriceUSD}`;
+          existing
+            ? `محجوزة حالياً ($${CITY_SPECS.panelPriceUSD}) — يمكنك التحديث أو الإخلاء`
+            : `متاحة للحجز مقابل $${CITY_SPECS.panelPriceUSD} — صورة أو نص أو رابط`;
 
-        panelInputTitle.value = existing.title || "";
-        panelInputImage.value = existing.imageUrl || "";
-        panelInputLink.value = existing.linkUrl || "";
-        selectedPreset = existing.preset || "sky";
+        inputTitle.value = existing ? existing.title || "" : "";
+        inputImage.value = existing ? existing.imageUrl || "" : "";
+        inputLink.value = existing ? existing.linkUrl || "" : "";
+        selectedPreset = existing && existing.preset ? existing.preset : "sky";
+        syncLinkPreview(inputLink.value);
 
-        updateLinkPreview(existing.linkUrl || "");
         panelModal.classList.remove("hidden");
         panelModal.classList.add("flex");
       }
@@ -1628,60 +1720,181 @@
         state.selectedPanel = null;
       }
 
-      function updateLinkPreview(rawUrl) {
-        const wrap = document.getElementById("panel-link-preview");
-        const txt = document.getElementById("panel-link-text");
-        const anchor = document.getElementById("panel-link-anchor");
-        const clean = (rawUrl || "").trim();
-        if (clean && /^https?:\/\//i.test(clean)) {
-          wrap.classList.remove("hidden");
-          txt.textContent = clean;
-          anchor.href = clean;
-        } else {
-          wrap.classList.add("hidden");
-        }
-      }
-
-      panelInputLink.addEventListener("input", () => updateLinkPreview(panelInputLink.value));
+      inputLink.addEventListener("input", function () {
+        syncLinkPreview(inputLink.value);
+      });
 
       document.querySelectorAll(".preset-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
+        btn.addEventListener("click", function () {
           selectedPreset = btn.getAttribute("data-preset") || "sky";
-          document.querySelectorAll(".preset-btn").forEach((b) => b.classList.remove("ring-2", "ring-sky-500"));
-          btn.classList.add("ring-2", "ring-sky-500");
+          document.querySelectorAll(".preset-btn").forEach((b) => b.classList.remove("ring-2", "ring-sky-600"));
+          btn.classList.add("ring-2", "ring-sky-600");
         });
       });
 
-      panelForm.addEventListener("submit", (e) => {
+      panelForm.addEventListener("submit", function (e) {
         e.preventDefault();
         if (!state.selectedPanel) return;
-        const key = state.selectedPanel;
-        state.customPanels.set(key, {
-          title: panelInputTitle.value.trim() || "لوحة محجوزة ($2)",
+
+        const titleVal = inputTitle.value.trim() || "لوحة مميزة ($2)";
+        const imgVal = inputImage.value.trim();
+        const linkVal = inputLink.value.trim();
+
+        state.customPanels.set(state.selectedPanel, {
+          title: titleVal,
           preset: selectedPreset,
-          imageUrl: panelInputImage.value.trim(),
-          linkUrl: panelInputLink.value.trim(),
+          imageUrl: imgVal,
+          linkUrl: linkVal,
           price: CITY_SPECS.panelPriceUSD
         });
-        refreshSinglePanelIfLoaded(key);
+
+        // Refresh texture immediately if currently loaded
+        if (state.loadedPanelTextures.has(state.selectedPanel)) {
+          acquirePanelMaterial(state.selectedPanel);
+        }
+        if (state.mode === "exterior") updateExteriorBlocksAndPanels();
+        else updateInteriorPanelsOnDemand(worldData.shopsById.get(state.currentShopId));
+
         closePanelModal();
-        showToast("تم حجز وتفعيل اللوحة مقابل $2 بنجاح");
+        showToast(`تم حجز وتفعيل اللوحة مقابل $${CITY_SPECS.panelPriceUSD}`);
       });
 
-      document.getElementById("panel-release-btn").addEventListener("click", () => {
+      document.getElementById("panel-release-btn").addEventListener("click", function () {
         if (!state.selectedPanel) return;
-        const key = state.selectedPanel;
-        state.customPanels.delete(key);
-        refreshSinglePanelIfLoaded(key);
+        state.customPanels.delete(state.selectedPanel);
+        if (state.loadedPanelTextures.has(state.selectedPanel)) {
+          acquirePanelMaterial(state.selectedPanel);
+        }
+        if (state.mode === "exterior") updateExteriorBlocksAndPanels();
+        else updateInteriorPanelsOnDemand(worldData.shopsById.get(state.currentShopId));
+
         closePanelModal();
-        showToast("تم إخلاء اللوحة وإعادتها للوضع الافتراضي");
+        showToast("تم إخلاء اللوحة وإعادتها للحالة الافتراضية");
       });
 
       document.getElementById("close-panel-btn").addEventListener("click", closePanelModal);
 
       // =========================================================================
-      // 12. HUD CONTROLS, QUICK TELEPORT & TOAST MESSAGING
+      // 9. INPUT HANDLERS (WASD, MOUSE DRAG LOOK, E KEY, TOUCH & HUD)
       // =========================================================================
+      const canvasWrap = document.getElementById("canvas-wrap");
+
+      window.addEventListener("keydown", function (e) {
+        if (["KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.code)) {
+          state.keys[e.code] = true;
+        }
+        if (e.code === "KeyE") {
+          if (!panelModal.classList.contains("flex") && !document.getElementById("help-modal").classList.contains("flex")) {
+            triggerEInteraction();
+          }
+        }
+        if (e.code === "Escape") {
+          closePanelModal();
+          closeHelpModal();
+        }
+      });
+
+      window.addEventListener("keyup", function (e) {
+        state.keys[e.code] = false;
+      });
+
+      canvasWrap.addEventListener("pointerdown", function (e) {
+        if (e.button !== 0) return;
+        state.isDraggingLook = true;
+        state.lastPointerX = e.clientX;
+        state.lastPointerY = e.clientY;
+        state.pointerDownPos = { x: e.clientX, y: e.clientY };
+        canvasWrap.classList.add("looking");
+      });
+
+      window.addEventListener("pointermove", function (e) {
+        if (!state.isDraggingLook) return;
+        const dx = e.clientX - state.lastPointerX;
+        const dy = e.clientY - state.lastPointerY;
+        state.lastPointerX = e.clientX;
+        state.lastPointerY = e.clientY;
+
+        const sensitivity = 0.0042;
+        state.yaw -= dx * sensitivity;
+        state.pitch -= dy * sensitivity;
+        const maxPitch = Math.PI * 0.44;
+        state.pitch = Math.max(-maxPitch, Math.min(maxPitch, state.pitch));
+      });
+
+      window.addEventListener("pointerup", function (e) {
+        if (!state.isDraggingLook) return;
+        state.isDraggingLook = false;
+        canvasWrap.classList.remove("looking");
+
+        const movedDist = Math.hypot(e.clientX - state.pointerDownPos.x, e.clientY - state.pointerDownPos.y);
+        if (movedDist < 6) {
+          if (state.aimedDoor) {
+            triggerEInteraction();
+            return;
+          }
+          if (state.aimedPanel) {
+            openPanelModal(state.aimedPanel);
+          }
+        }
+      });
+
+      // Touch buttons
+      document.querySelectorAll("#touch-pad button[data-move]").forEach((btn) => {
+        const code = btn.getAttribute("data-move");
+        btn.addEventListener("pointerdown", () => { state.keys[code] = true; });
+        btn.addEventListener("pointerup", () => { state.keys[code] = false; });
+        btn.addEventListener("pointerleave", () => { state.keys[code] = false; });
+      });
+      document.getElementById("touch-e-btn").addEventListener("click", triggerEInteraction);
+
+      // Visibility select (stored cleanly; zero character meshes on map)
+      document.getElementById("visibility-select").addEventListener("change", function (e) {
+        state.otherPlayersOpacity = parseFloat(e.target.value);
+        const pctTransparent = Math.round((1 - state.otherPlayersOpacity) * 100);
+        showToast(`تم ضبط رؤية اللاعبين الآخرين: شفافية ${pctTransparent}%`);
+      });
+
+      // Jump to Shop #1 door
+      document.getElementById("btn-jump-shop").addEventListener("click", function () {
+        if (state.mode === "interior") exitShopToExterior();
+        const shop1 = worldData.shopsById.get(1);
+        if (shop1 && shop1.doorWorldPos) {
+          const d = shop1.doorWorldPos.clone();
+          const safe = resolveCircleCollisionXZ(d.x, d.z + 1.5, state.playerRadius);
+          state.playerPos.set(safe.x, 1.75, safe.z);
+          state.yaw = 0;
+          state.pitch = 0;
+          updateExteriorBlocksAndPanels();
+          showToast("تم الانتقال أمام باب محل #1 — اقترب ووجّه نظرك للباب ثم اضغط E");
+        }
+      });
+
+      // Jump to Alley Exterior Panels
+      document.getElementById("btn-jump-alley").addEventListener("click", function () {
+        if (state.mode === "interior") exitShopToExterior();
+        const safe = resolveCircleCollisionXZ(-55, -28, state.playerRadius);
+        state.playerPos.set(safe.x, 1.75, safe.z);
+        state.yaw = 0;
+        state.pitch = 0;
+        updateExteriorBlocksAndPanels();
+        showToast("تم الانتقال إلى ممر الزقاق واللوحات الخارجية الـ 6");
+      });
+
+      // Help Modal
+      const helpModal = document.getElementById("help-modal");
+      function openHelpModal() {
+        helpModal.classList.remove("hidden");
+        helpModal.classList.add("flex");
+      }
+      function closeHelpModal() {
+        helpModal.classList.add("hidden");
+        helpModal.classList.remove("flex");
+      }
+      document.getElementById("btn-help-toggle").addEventListener("click", openHelpModal);
+      document.getElementById("close-help-btn").addEventListener("click", closeHelpModal);
+      document.getElementById("ok-help-btn").addEventListener("click", closeHelpModal);
+
+      // Toast helper
       let toastTimer = null;
       function showToast(msg) {
         const banner = document.getElementById("toast-banner");
@@ -1694,180 +1907,101 @@
         }, 2800);
       }
 
-      function updateLocationHUD() {
+      function updateRealmHUD() {
         const dot = document.getElementById("realm-dot");
         const label = document.getElementById("realm-label");
         if (state.mode === "exterior") {
           dot.className = "inline-block w-3 h-3 rounded-full bg-emerald-500";
           label.textContent = "الخارج — المدينة (23 بلوكاً)";
         } else {
-          dot.className = "inline-block w-3 h-3 rounded-full bg-sky-600";
-          label.textContent = `الداخل — محل #${state.currentShopId} (400 لوحة)`;
+          dot.className = "inline-block w-3 h-3 rounded-full bg-sky-500";
+          label.textContent = `الداخل — محل #${state.currentShopId} (200 لوحة)`;
         }
       }
 
-      document.getElementById("visibility-select").addEventListener("change", (e) => {
-        const val = parseFloat(e.target.value);
-        applyOtherPlayersVisibility(Number.isFinite(val) ? val : 1.0);
-        showToast(`تم تحديث رؤية اللاعبين الآخرين: ${e.target.options[e.target.selectedIndex].text}`);
-      });
-
-      document.getElementById("btn-jump-shop").addEventListener("click", () => {
-        if (state.mode === "interior") exitShopToExterior();
-        const shop1 = worldData.shopsById.get(1);
-        if (shop1 && shop1.doorWorldPos) {
-          state.playerPos.set(shop1.doorWorldPos.x, 1.75, shop1.doorWorldPos.z + 1.6);
-          state.yaw = 0;
-          state.pitch = 0;
-          showToast("تم الانتقال أمام باب محل #1 — اقترب ووجّه نظرك ثم اضغط E");
-        }
-      });
-
-      document.getElementById("btn-jump-alley").addEventListener("click", () => {
-        if (state.mode === "interior") exitShopToExterior();
-        const b1 = worldData.blocks.find((b) => b.id === "B01");
-        if (b1 && b1.buildings.length > 0) {
-          const bldg = b1.buildings[0];
-          state.playerPos.set(bldg.x, 1.75, bldg.z + bldg.size * 0.5 + 3.2);
-          state.yaw = 0;
-          state.pitch = 0;
-          showToast("تم الانتقال إلى واجهة وزقاق بلوك B01 (6 لوحات خارجية لكل مبنى)");
-        }
-      });
-
-      const helpModal = document.getElementById("help-modal");
-      document.getElementById("btn-help-toggle").addEventListener("click", () => {
-        helpModal.classList.remove("hidden");
-        helpModal.classList.add("flex");
-      });
-      document.getElementById("close-help-btn").addEventListener("click", () => {
-        helpModal.classList.add("hidden");
-        helpModal.classList.remove("flex");
-      });
-      document.getElementById("ok-help-btn").addEventListener("click", () => {
-        helpModal.classList.add("hidden");
-        helpModal.classList.remove("flex");
-      });
-
-      window.addEventListener("resize", () => {
+      // Resize handler
+      window.addEventListener("resize", function () {
         camera.aspect = window.innerWidth / window.innerHeight;
         camera.updateProjectionMatrix();
         renderer.setSize(window.innerWidth, window.innerHeight);
       });
 
       // =========================================================================
-      // 13. COLLISION (keeps the player out of building walls; strict isolation relies on
-      //     this — without it the player could walk straight through a facade and end up
-      //     floating inside a solid building mass instead of using the E-door transition)
+      // 10. MAIN SIMULATION LOOP (WASD + COLLISION SLIDING + ON-DEMAND LOADING)
       // =========================================================================
-      function hitsBuilding(px, pz) {
-        const r = CITY_SPECS.playerRadius;
-        for (const blk of worldData.blocks) {
-          if (blk.kind === "garden") continue;
-          const halfW = blk.width / 2 + 4, halfD = blk.depth / 2 + 4;
-          if (Math.abs(px - blk.gx) > halfW || Math.abs(pz - blk.gz) > halfD) continue;
-          for (const b of blk.buildings) {
-            const half = b.size / 2;
-            if (px + r < b.x - half || px - r > b.x + half) continue;
-            if (pz + r < b.z - half || pz - r > b.z + half) continue;
-            return true;
-          }
-        }
-        return false;
-      }
+      const safeSpawn = resolveCircleCollisionXZ(state.playerPos.x, state.playerPos.z, state.playerRadius);
+      state.playerPos.set(safeSpawn.x, 1.75, safeSpawn.z);
+      updateExteriorBlocksAndPanels();
+      updateRealmHUD();
 
-      // =========================================================================
-      // 14. MAIN ANIMATION LOOP
-      // =========================================================================
-      const clock = new THREE.Clock();
+      let lastTime = performance.now();
+      let streamAccum = 0;
 
-      // 12 min day + 12 min night = 24 min full cycle, alternating automatically and smoothly
-      const DAY_NIGHT_CYCLE_SECONDS = 24 * 60;
-      const SKY_DAY = new THREE.Color(0xdce7f2);
-      const SKY_NIGHT = new THREE.Color(0x0b1220);
-      function updateDayNightCycle(elapsed) {
-        const t = (elapsed % DAY_NIGHT_CYCLE_SECONDS) / DAY_NIGHT_CYCLE_SECONDS;
-        const dayFactor = (Math.cos(t * Math.PI * 2) + 1) / 2; // 1 = ظهر، 0 = منتصف الليل
-        state.dayFactor = dayFactor;
-        hemiLight.intensity = 0.22 + dayFactor * 0.72;
-        dirLight.intensity = 0.05 + dayFactor * 0.7;
-        fillLight.intensity = 0.08 + dayFactor * 0.3;
-        const sky = SKY_DAY.clone().lerp(SKY_NIGHT, 1 - dayFactor);
-        scene.background = sky;
-        if (scene.fog) scene.fog.color.copy(sky);
-        lampHeadMat.emissiveIntensity = 0.35 + (1 - dayFactor) * 1.4;
-      }
-
-      function animate() {
+      function animate(now) {
         requestAnimationFrame(animate);
-        const dt = Math.min(clock.getDelta(), 0.05);
-        const elapsed = clock.elapsedTime;
+        const dt = Math.min((now - lastTime) / 1000, 0.05);
+        lastTime = now;
 
-        if (state.mode === "exterior") updateDayNightCycle(elapsed);
+        const moveSpeed = state.mode === "exterior" ? 10.5 : 6.5;
+        let fwd = 0;
+        let rgt = 0;
+        if (state.keys["KeyW"] || state.keys["ArrowUp"]) fwd += 1;
+        if (state.keys["KeyS"] || state.keys["ArrowDown"]) fwd -= 1;
+        if (state.keys["KeyD"] || state.keys["ArrowRight"]) rgt += 1;
+        if (state.keys["KeyA"] || state.keys["ArrowLeft"]) rgt -= 1;
 
-        // Movement via WASD + Arrow keys
-        const moveSpeed = 9.5;
-        let forwardInput = 0;
-        let rightInput = 0;
-        if (state.keys["KeyW"] || state.keys["ArrowUp"]) forwardInput += 1;
-        if (state.keys["KeyS"] || state.keys["ArrowDown"]) forwardInput -= 1;
-        if (state.keys["KeyD"] || state.keys["ArrowRight"]) rightInput += 1;
-        if (state.keys["KeyA"] || state.keys["ArrowLeft"]) rightInput -= 1;
-
-        if (forwardInput !== 0 || rightInput !== 0) {
+        if (fwd !== 0 || rgt !== 0) {
           const sinY = Math.sin(state.yaw);
           const cosY = Math.cos(state.yaw);
-          // Forward vector on XZ plane
-          const fwdX = -sinY;
-          const fwdZ = -cosY;
-          // Right vector on XZ plane
-          const rgtX = cosY;
-          const rgtZ = -sinY;
+          const fx = -sinY;
+          const fz = -cosY;
+          const rx = cosY;
+          const rz = -sinY;
 
-          let vx = fwdX * forwardInput + rgtX * rightInput;
-          let vz = fwdZ * forwardInput + rgtZ * rightInput;
-          const len = Math.hypot(vx, vz);
-          if (len > 0) {
-            vx = (vx / len) * moveSpeed * dt;
-            vz = (vz / len) * moveSpeed * dt;
-            if (state.mode === "exterior") {
-              // Axis-separated collision so the player slides along a wall instead of stopping dead
-              const nx = state.playerPos.x + vx;
-              if (!hitsBuilding(nx, state.playerPos.z)) state.playerPos.x = nx;
-              const nz = state.playerPos.z + vz;
-              if (!hitsBuilding(state.playerPos.x, nz)) state.playerPos.z = nz;
-            } else {
-              state.playerPos.x += vx;
-              state.playerPos.z += vz;
-            }
-          }
+          let vx = fx * fwd + rx * rgt;
+          let vz = fz * fwd + rz * rgt;
+          const len = Math.hypot(vx, vz) || 1;
+          vx /= len;
+          vz /= len;
+
+          const nextX = state.playerPos.x + vx * moveSpeed * dt;
+          const nextZ = state.playerPos.z + vz * moveSpeed * dt;
+          const resolved = resolveCircleCollisionXZ(nextX, nextZ, state.playerRadius);
+          state.playerPos.x = resolved.x;
+          state.playerPos.z = resolved.z;
         }
 
-        // Clamp bounds inside current realm
         if (state.mode === "exterior") {
           state.playerPos.x = Math.max(-270, Math.min(270, state.playerPos.x));
           state.playerPos.z = Math.max(-270, Math.min(270, state.playerPos.z));
-        } else {
-          state.playerPos.x = Math.max(-9.8, Math.min(9.8, state.playerPos.x));
-          state.playerPos.z = Math.max(-9.8, Math.min(9.8, state.playerPos.z));
+          const post = resolveCircleCollisionXZ(state.playerPos.x, state.playerPos.z, state.playerRadius);
+          state.playerPos.x = post.x;
+          state.playerPos.z = post.z;
         }
 
         camera.position.copy(state.playerPos);
         camera.rotation.y = state.yaw;
         camera.rotation.x = state.pitch;
 
-        document.getElementById("coords-label").textContent =
-          `الموقع: (${state.playerPos.x.toFixed(1)}, ${state.playerPos.z.toFixed(1)})`;
+        streamAccum += dt;
+        if (streamAccum >= 0.14) {
+          streamAccum = 0;
+          if (state.mode === "exterior") {
+            updateExteriorBlocksAndPanels();
+          } else {
+            updateInteriorPanelsOnDemand(worldData.shopsById.get(state.currentShopId));
+          }
+          document.getElementById("stat-blocks").textContent = String(state.activeBlocksCount);
+          document.getElementById("stat-panels").textContent = String(state.loadedPanelsCount);
+          document.getElementById("coords-label").textContent =
+            `الموقع: (${state.playerPos.x.toFixed(1)}, ${state.playerPos.z.toFixed(1)})`;
+        }
 
-        updateViewBasedLoadingAndInteractions(elapsed);
+        evaluateAimAndPrompts();
         renderer.render(scene, camera);
       }
 
-      window.onload = function () {
-        updateLocationHUD();
-        renderer.setSize(window.innerWidth, window.innerHeight);
-        animate();
-      };
+      requestAnimationFrame(animate);
     })();
   </script>
 </body>
