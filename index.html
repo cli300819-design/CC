@@ -886,18 +886,47 @@
         exteriorRoot.add(pole, arm, head);
       }
 
-      // Colored Asphalt Streets, Colored Sidewalks, and Connected Sidewalk-Free Alleys
+      // Colored Asphalt Streets, Colored Sidewalks, Connected Sidewalk-Free Alleys & Grass
       function buildCityGroundAndStreets() {
-        // Base ground under the whole city map
-        const alleyGroundMat = new THREE.MeshStandardMaterial({
-          color: 0xe6dcc8, // Sidewalk-free alley surface tone
+        // Rich natural grass green ground (Clean Stylized natural turf color)
+        const grassMat = new THREE.MeshStandardMaterial({
+          color: 0x458223, // Natural grass green
           roughness: 0.88,
-          metalness: 0.03
+          metalness: 0.02
         });
-        const ground = new THREE.Mesh(new THREE.PlaneGeometry(760, 760), alleyGroundMat);
-        ground.rotation.x = -Math.PI / 2;
-        ground.position.y = 0;
-        exteriorRoot.add(ground);
+        const grassGround = new THREE.Mesh(new THREE.PlaneGeometry(760, 760), grassMat);
+        grassGround.rotation.x = -Math.PI / 2;
+        grassGround.position.y = 0.005;
+        exteriorRoot.add(grassGround);
+
+        // Subtle natural grass green verge strips along outer street borders & between street/sidewalk zones
+        const vergeMat = new THREE.MeshStandardMaterial({
+          color: 0x3b731d,
+          roughness: 0.85,
+          metalness: 0.02
+        });
+        for (const st of CITY_LAYOUT.streets) {
+          if (st.orientation === "h") {
+            const vergeNorth = new THREE.Mesh(new THREE.BoxGeometry(st.w, 0.015, 0.45), vergeMat);
+            vergeNorth.position.set(st.x, 0.012, st.z - st.d * 0.5 - 0.22);
+            const vergeSouth = new THREE.Mesh(new THREE.BoxGeometry(st.w, 0.015, 0.45), vergeMat);
+            vergeSouth.position.set(st.x, 0.012, st.z + st.d * 0.5 + 0.22);
+            exteriorRoot.add(vergeNorth, vergeSouth);
+          } else {
+            const vergeWest = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.015, st.d), vergeMat);
+            vergeWest.position.set(st.x - st.w * 0.5 - 0.22, 0.012, st.z);
+            const vergeEast = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.015, st.d), vergeMat);
+            vergeEast.position.set(st.x + st.w * 0.5 + 0.22, 0.012, st.z);
+            exteriorRoot.add(vergeWest, vergeEast);
+          }
+        }
+
+        // Sidewalk-free alley paving material (sits above grass, below sidewalks & asphalt)
+        const alleyMat = new THREE.MeshStandardMaterial({
+          color: 0x64748b,
+          roughness: 0.84,
+          metalness: 0.04
+        });
 
         // Colored asphalt road material
         const streetMat = new THREE.MeshStandardMaterial({
@@ -920,30 +949,16 @@
           metalness: 0.05
         });
 
-        // Alley paving material (no sidewalks inside alleys)
-        const alleyMat = new THREE.MeshStandardMaterial({
-          color: 0x64748b,
-          roughness: 0.84,
-          metalness: 0.04
-        });
-
-        // Render computed sidewalk slabs flush against cluster exteriors
-        for (const sw of CITY_LAYOUT.sidewalks) {
-          const mesh = new THREE.Mesh(new THREE.BoxGeometry(sw.w, 0.08, sw.d), sidewalkMat);
-          mesh.position.set(sw.x, 0.04, sw.z);
-          exteriorRoot.add(mesh);
-        }
-
         // Render computed internal alleys (sidewalk-free, connected straight into streets)
         for (const al of CITY_LAYOUT.alleys) {
-          const mesh = new THREE.Mesh(new THREE.BoxGeometry(al.w, 0.05, al.d), alleyMat);
+          const mesh = new THREE.Mesh(new THREE.BoxGeometry(al.w, 0.03, al.d), alleyMat);
           mesh.position.set(al.x, 0.025, al.z);
           exteriorRoot.add(mesh);
         }
 
         // Render computed asphalt streets and dashed center markings
         for (const st of CITY_LAYOUT.streets) {
-          const road = new THREE.Mesh(new THREE.BoxGeometry(st.w, 0.06, st.d), streetMat);
+          const road = new THREE.Mesh(new THREE.BoxGeometry(st.w, 0.04, st.d), streetMat);
           road.position.set(st.x, 0.03, st.z);
           exteriorRoot.add(road);
 
@@ -951,19 +966,26 @@
             const startX = st.x - st.w * 0.5 + 8;
             const endX = st.x + st.w * 0.5 - 8;
             for (let x = startX; x <= endX; x += 14) {
-              const stripe = new THREE.Mesh(new THREE.BoxGeometry(6.5, 0.08, 0.24), laneMat);
-              stripe.position.set(x, 0.04, st.z);
+              const stripe = new THREE.Mesh(new THREE.BoxGeometry(6.5, 0.06, 0.24), laneMat);
+              stripe.position.set(x, 0.045, st.z);
               exteriorRoot.add(stripe);
             }
           } else {
             const startZ = st.z - st.d * 0.5 + 8;
             const endZ = st.z + st.d * 0.5 - 8;
             for (let z = startZ; z <= endZ; z += 14) {
-              const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.08, 6.5), laneMat);
-              stripe.position.set(st.x, 0.04, z);
+              const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.06, 6.5), laneMat);
+              stripe.position.set(st.x, 0.045, z);
               exteriorRoot.add(stripe);
             }
           }
+        }
+
+        // Render computed sidewalk slabs flush against cluster exteriors
+        for (const sw of CITY_LAYOUT.sidewalks) {
+          const mesh = new THREE.Mesh(new THREE.BoxGeometry(sw.w, 0.06, sw.d), sidewalkMat);
+          mesh.position.set(sw.x, 0.04, sw.z);
+          exteriorRoot.add(mesh);
         }
 
         // Render corner street lamps from computed sidewalk positions
