@@ -270,7 +270,7 @@
         doorEnterMaxDistance: 2.35, // Very close proximity required
         doorAimMinDot: 0.80, // Direct aim cone towards door
         panelLoadMaxDistance: 26,
-        blockActiveRadius: 340,
+        blockActiveRadius: 155,
         playerRadius: 0.48, // Solid collision radius against building walls and shops
         dayDurationSec: 120,   // 2 minutes day
         nightDurationSec: 120, // 2 minutes night
@@ -752,7 +752,7 @@
         powerPreference: "high-performance"
       });
       // Crisp pixel ratio for sharp visuals without blur
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2.5));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
       renderer.setSize(window.innerWidth, window.innerHeight);
       renderer.outputEncoding = THREE.sRGBEncoding;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -1026,10 +1026,18 @@
         const safeR = radius || CITY_SPECS.playerRadius;
 
         if (state.mode === "exterior") {
-          // Multi-pass resolution guarantees clean corner sliding with zero wall penetration
-          for (let pass = 0; pass < 3; pass++) {
-            for (let i = 0; i < worldData.solidBoxes.length; i++) {
-              const out = pushOutFromBoxXZ(rx, rz, safeR, worldData.solidBoxes[i]);
+          // Fast nearby-box filter (skips faraway city boxes) + 2 passes for clean sliding
+          const margin = safeR + 14;
+          const nearby = [];
+          for (let i = 0; i < worldData.solidBoxes.length; i++) {
+            const b = worldData.solidBoxes[i];
+            if (rx + margin >= b.minX && rx - margin <= b.maxX && rz + margin >= b.minZ && rz - margin <= b.maxZ) {
+              nearby.push(b);
+            }
+          }
+          for (let pass = 0; pass < 2; pass++) {
+            for (let i = 0; i < nearby.length; i++) {
+              const out = pushOutFromBoxXZ(rx, rz, safeR, nearby[i]);
               rx = out.x;
               rz = out.z;
             }
@@ -1212,25 +1220,50 @@
         exteriorRoot.add(grp);
       }
 
+      const sharedWallMats = new Map();
+      const sharedRoofMats = new Map();
+      const sharedPanelGeo = new THREE.PlaneGeometry(1.15, 0.75);
+      const sharedWinGeoNS = new THREE.BoxGeometry(1.1, 0.95, 0.08);
+      const sharedWinGeoEW = new THREE.BoxGeometry(0.08, 0.95, 1.1);
+      const sharedDoorGeo = new THREE.BoxGeometry(1.15, 2.15, 0.14);
+      const sharedUnitBoxGeo = new THREE.BoxGeometry(1, 1, 1);
+
+      function getSharedWallMat(color) {
+        let m = sharedWallMats.get(color);
+        if (!m) {
+          m = new THREE.MeshStandardMaterial({ color, roughness: 0.68, metalness: 0.04 });
+          sharedWallMats.set(color, m);
+        }
+        return m;
+      }
+      function getSharedRoofMat(color) {
+        let m = sharedRoofMats.get(color);
+        if (!m) {
+          m = new THREE.MeshStandardMaterial({ color, roughness: 0.58, metalness: 0.08 });
+          sharedRoofMats.set(color, m);
+        }
+        return m;
+      }
+
       function buildBuildingBlockMesh(blk) {
         const grp = new THREE.Group();
         grp.name = `Block_${blk.id}`;
-        const panelGeo = new THREE.PlaneGeometry(1.15, 0.75);
+        const panelGeo = sharedPanelGeo;
 
         for (const b of blk.buildings) {
-          const bldgMat = new THREE.MeshStandardMaterial({ color: b.wallColor, roughness: 0.66, metalness: 0.04 });
-          const body = new THREE.Mesh(new THREE.BoxGeometry(b.size, b.height, b.size), bldgMat);
+          const body = new THREE.Mesh(sharedUnitBoxGeo, getSharedWallMat(b.wallColor));
+          body.scale.set(b.size, b.height, b.size);
           body.position.set(b.x, b.height * 0.5, b.z);
           body.userData = { buildingId: b.id, blockId: blk.id };
           grp.add(body);
 
-          const roofMat = new THREE.MeshStandardMaterial({ color: b.trimColor, roughness: 0.55, metalness: 0.1 });
-          const roof = new THREE.Mesh(new THREE.BoxGeometry(b.size + 0.08, 0.24, b.size + 0.08), roofMat);
+          const roof = new THREE.Mesh(sharedUnitBoxGeo, getSharedRoofMat(b.trimColor));
+          roof.scale.set(b.size + 0.08, 0.24, b.size + 0.08);
           roof.position.set(b.x, b.height + 0.12, b.z);
           grp.add(roof);
 
           const half = b.size * 0.5;
-          const winGeo = new THREE.BoxGeometry(1.1, 0.95, 0.08);
+          const winGeo = sharedWinGeoNS;
           if (b.facing === "south" || b.facing === "north") {
             const zSign = b.facing === "south" ? 1 : -1;
             const w1 = new THREE.Mesh(winGeo, windowMat);
@@ -1240,15 +1273,15 @@
             grp.add(w1, w2);
           } else {
             const xSign = b.facing === "east" ? 1 : -1;
-            const w1 = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.95, 1.1), windowMat);
+            const w1 = new THREE.Mesh(sharedWinGeoEW, windowMat);
             w1.position.set(b.x + xSign * (half + 0.03), 2.8, b.z - 1.5);
-            const w2 = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.95, 1.1), windowMat);
+            const w2 = new THREE.Mesh(sharedWinGeoEW, windowMat);
             w2.position.set(b.x + xSign * (half + 0.03), 2.8, b.z + 1.5);
             grp.add(w1, w2);
           }
 
           const doorMesh = new THREE.Mesh(
-            new THREE.BoxGeometry(1.15, 2.15, 0.14),
+            sharedDoorGeo,
             b.isShop ? doorMat : nonShopDoorMat
           );
           if (b.facing === "south") {
@@ -1307,13 +1340,15 @@
         let activeCount = 0;
         let loadedPanels = 0;
 
+        let builtThisTick = 0;
         for (const blk of worldData.blocks) {
           const dist = Math.hypot(state.playerPos.x - blk.gx, state.playerPos.z - blk.gz);
           const shouldBeActive = dist <= CITY_SPECS.blockActiveRadius;
 
           if (shouldBeActive) {
             activeCount++;
-            if (!blk.built) {
+            if (!blk.built && builtThisTick < 1) {
+              builtThisTick++;
               if (blk.kind === "garden") buildGardenBlockMesh(blk);
               else buildBuildingBlockMesh(blk);
             }
@@ -1551,7 +1586,10 @@
         if (state.mode === "exterior") {
           const targets = [];
           for (const blk of worldData.blocks) {
-            if (blk.built && blk.group && blk.group.visible) targets.push(blk.group);
+            if (blk.built && blk.group && blk.group.visible) {
+              const d = Math.hypot(state.playerPos.x - blk.gx, state.playerPos.z - blk.gz);
+              if (d <= Math.max(blk.width, blk.depth) + 22) targets.push(blk.group);
+            }
           }
           const hits = raycaster.intersectObjects(targets, true);
           for (const hit of hits) {
@@ -1850,7 +1888,7 @@
       window.addEventListener("resize", function () {
         camera.aspect = window.innerWidth / window.innerHeight;
         camera.updateProjectionMatrix();
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2.5));
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
         renderer.setSize(window.innerWidth, window.innerHeight);
       });
 
@@ -1908,10 +1946,7 @@
           }
         }
 
-        // Extra guarantee pass every frame
-        const post = resolveCircleCollisionXZ(state.playerPos.x, state.playerPos.z, CITY_SPECS.playerRadius);
-        state.playerPos.x = post.x;
-        state.playerPos.z = post.z;
+
 
         camera.position.copy(state.playerPos);
         camera.rotation.y = state.yaw;
@@ -1931,7 +1966,7 @@
             `الموقع: (${state.playerPos.x.toFixed(1)}, ${state.playerPos.z.toFixed(1)})`;
         }
 
-        evaluateAimAndPrompts();
+        if ((Math.floor(now / 16) & 1) === 0) evaluateAimAndPrompts();
         renderer.render(scene, camera);
       }
 
