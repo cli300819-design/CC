@@ -116,7 +116,7 @@
         <span title="الوقت في المدينة (دقيقتان نهار / دقيقتان ليل)">الوقت: <strong id="stat-time" class="text-amber-600">نهار ☀️</strong></span>
         <span title="البلوكات النشطة حول اللاعب">البلوكات النشطة: <strong id="stat-blocks" class="text-sky-700">0</strong>/23</span>
         <span title="اللوحات المحملة حالياً حسب الرؤية/القرب">اللوحات المحملة: <strong id="stat-panels" class="text-emerald-700">0</strong></span>
-        <span id="stat-apts" class="hidden md:inline text-slate-500">المباني: 656 | المحلات: 323 | عماير السور: <strong class="text-slate-800">0</strong></span>
+        <span class="hidden md:inline text-slate-500">المباني: 656 | المحلات: 323</span>
       </div>
     </div>
 
@@ -723,6 +723,116 @@
       buildWorldMetadata();
 
       // =========================================================================
+      // 3C. FILL EMPTY CHUNKS INSIDE BOUNDARY WALL WITH APARTMENT BUILDINGS
+      // =========================================================================
+      function boxesOverlapXZ(a, b, pad = 0) {
+        return !(
+          a.maxX + pad <= b.minX ||
+          a.minX - pad >= b.maxX ||
+          a.maxZ + pad <= b.minZ ||
+          a.minZ - pad >= b.maxZ
+        );
+      }
+
+      function populateInteriorEmptyChunksWithTowers() {
+        const cs = CITY_SPECS.cellSize;
+        const minX = CITY_BOUNDS.minX + 2.0;
+        const maxX = CITY_BOUNDS.maxX - 2.0;
+        const minZ = CITY_BOUNDS.minZ + 2.0;
+        const maxZ = CITY_BOUNDS.maxZ - 2.0;
+
+        const existingFootprints = [];
+        for (const bp of BLOCK_BLUEPRINTS) {
+          existingFootprints.push({
+            minX: bp.gx - bp.width * 0.5 - 1.2,
+            maxX: bp.gx + bp.width * 0.5 + 1.2,
+            minZ: bp.gz - bp.depth * 0.5 - 1.2,
+            maxZ: bp.gz + bp.depth * 0.5 + 1.2
+          });
+        }
+        for (const st of CITY_LAYOUT.streets) {
+          existingFootprints.push({
+            minX: st.x - st.w * 0.5 - 0.6,
+            maxX: st.x + st.w * 0.5 + 0.6,
+            minZ: st.z - st.d * 0.5 - 0.6,
+            maxZ: st.z + st.d * 0.5 + 0.6
+          });
+        }
+        for (const al of CITY_LAYOUT.alleys) {
+          existingFootprints.push({
+            minX: al.x - al.w * 0.5 - 0.4,
+            maxX: al.x + al.w * 0.5 + 0.4,
+            minZ: al.z - al.d * 0.5 - 0.4,
+            maxZ: al.z + al.d * 0.5 + 0.4
+          });
+        }
+        for (const sw of CITY_LAYOUT.sidewalks) {
+          existingFootprints.push({
+            minX: sw.x - sw.w * 0.5,
+            maxX: sw.x + sw.w * 0.5,
+            minZ: sw.z - sw.d * 0.5,
+            maxZ: sw.z + sw.d * 0.5
+          });
+        }
+
+        const towerPalette = ["#f1f5f9", "#e0f2fe", "#fef9c3", "#e2e8f0", "#dbeafe", "#fae8ff"];
+        const trimPalette = ["#0f172a", "#0284c7", "#0f766e", "#b45309", "#334155"];
+        const rng = mulberry32(20261218);
+        const fillBlocks = [];
+        let idx = 0;
+
+        for (let z = minZ + cs * 0.5; z <= maxZ - cs * 0.5; z += cs) {
+          for (let x = minX + cs * 0.5; x <= maxX - cs * 0.5; x += cs) {
+            const cand = { minX: x - cs * 0.5, maxX: x + cs * 0.5, minZ: z - cs * 0.5, maxZ: z + cs * 0.5 };
+            let blocked = false;
+            for (let i = 0; i < existingFootprints.length; i++) {
+              if (boxesOverlapXZ(cand, existingFootprints[i], 0.15)) {
+                blocked = true;
+                break;
+              }
+            }
+            if (blocked) continue;
+
+            idx++;
+            const id = `FILL_T${idx}`;
+            const height = 11.5 + Math.floor(rng() * 5) * 2.8; // عماير سكنية متعددة الأدوار
+            const wallColor = towerPalette[Math.floor(rng() * towerPalette.length)];
+            const trimColor = trimPalette[Math.floor(rng() * trimPalette.length)];
+
+            worldData.solidBoxes.push({
+              minX: cand.minX,
+              maxX: cand.maxX,
+              minZ: cand.minZ,
+              maxZ: cand.maxZ,
+              blockId: id,
+              isGarden: false
+            });
+
+            fillBlocks.push({
+              id,
+              kind: "apartment_fill",
+              gx: x,
+              gz: z,
+              width: cs,
+              depth: cs,
+              height,
+              wallColor,
+              trimColor,
+              group: null,
+              built: false
+            });
+          }
+        }
+
+        for (const fb of fillBlocks) {
+          worldData.blocks.push(fb);
+        }
+        return fillBlocks.length;
+      }
+
+      const filledTowersCount = populateInteriorEmptyChunksWithTowers();
+
+      // =========================================================================
       // 3B. RED-BRICK CITY BOUNDARY WALL
       // =========================================================================
       const WALL_MARGIN = 10;
@@ -774,7 +884,7 @@
       interiorRoot.visible = false;
       scene.add(interiorRoot);
 
-      const camera = new THREE.PerspectiveCamera(68, window.innerWidth / window.innerHeight, 0.15, 650);
+      const camera = new THREE.PerspectiveCamera(68, window.innerWidth / window.innerHeight, 0.15, 420);
       camera.rotation.order = "YXZ";
 
       // Dynamic Day / Night lighting rigs
@@ -892,17 +1002,17 @@
         }
       }
 
-      // Colored Asphalt Streets, Colored Sidewalks, Connected Sidewalk-Free Alleys & Grass
+      // Colored Asphalt Streets, Colored Sidewalks, Connected Sidewalk-Free Alleys & Grass (strictly inside boundary wall)
       function buildCityGroundAndStreets() {
-        const wallW = (CITY_BOUNDS.maxX - CITY_BOUNDS.minX) + WALL_THICKNESS * 2;
-        const wallD = (CITY_BOUNDS.maxZ - CITY_BOUNDS.minZ) + WALL_THICKNESS * 2;
-        const wallCX = (CITY_BOUNDS.minX + CITY_BOUNDS.maxX) * 0.5;
-        const wallCZ = (CITY_BOUNDS.minZ + CITY_BOUNDS.maxZ) * 0.5;
+        const innerW = CITY_BOUNDS.maxX - CITY_BOUNDS.minX;
+        const innerD = CITY_BOUNDS.maxZ - CITY_BOUNDS.minZ;
+        const innerCX = (CITY_BOUNDS.minX + CITY_BOUNDS.maxX) * 0.5;
+        const innerCZ = (CITY_BOUNDS.minZ + CITY_BOUNDS.maxZ) * 0.5;
 
         const grassMat = new THREE.MeshStandardMaterial({ color: 0x458223, roughness: 0.88, metalness: 0.02 });
-        const grassGround = new THREE.Mesh(new THREE.PlaneGeometry(wallW, wallD), grassMat);
+        const grassGround = new THREE.Mesh(new THREE.PlaneGeometry(innerW, innerD), grassMat);
         grassGround.rotation.x = -Math.PI / 2;
-        grassGround.position.set(wallCX, 0.005, wallCZ);
+        grassGround.position.set(innerCX, 0.005, innerCZ);
         exteriorRoot.add(grassGround);
 
         const vergeMat = new THREE.MeshStandardMaterial({ color: 0x3b731d, roughness: 0.85, metalness: 0.02 });
@@ -994,127 +1104,6 @@
 
       buildCityGroundAndStreets();
       buildCityBoundaryWall();
-
-      // =========================================================================
-      // 4C. FILL EMPTY CHUNKS INSIDE THE WALL WITH APARTMENT BUILDINGS (عماير)
-      // =========================================================================
-      const apartmentSolidBoxes = [];
-      function isInsideCityBoundsBox(minX, maxX, minZ, maxZ) {
-        return (
-          minX >= CITY_BOUNDS.minX + 0.6 &&
-          maxX <= CITY_BOUNDS.maxX - 0.6 &&
-          minZ >= CITY_BOUNDS.minZ + 0.6 &&
-          maxZ <= CITY_BOUNDS.maxZ - 0.6
-        );
-      }
-
-      function overlapsAnyExistingBox(minX, maxX, minZ, maxZ, pad) {
-        for (let i = 0; i < worldData.solidBoxes.length; i++) {
-          const b = worldData.solidBoxes[i];
-          if (b.blockId && String(b.blockId).startsWith("WALL_")) continue;
-          if (
-            maxX + pad > b.minX &&
-            minX - pad < b.maxX &&
-            maxZ + pad > b.minZ &&
-            minZ - pad < b.maxZ
-          ) {
-            return true;
-          }
-        }
-        return false;
-      }
-
-      function overlapsStreetOrAlley(minX, maxX, minZ, maxZ, pad) {
-        for (let i = 0; i < CITY_LAYOUT.streets.length; i++) {
-          const st = CITY_LAYOUT.streets[i];
-          const sMinX = st.x - st.w * 0.5 - pad;
-          const sMaxX = st.x + st.w * 0.5 + pad;
-          const sMinZ = st.z - st.d * 0.5 - pad;
-          const sMaxZ = st.z + st.d * 0.5 + pad;
-          if (maxX > sMinX && minX < sMaxX && maxZ > sMinZ && minZ < sMaxZ) return true;
-        }
-        for (let i = 0; i < CITY_LAYOUT.alleys.length; i++) {
-          const al = CITY_LAYOUT.alleys[i];
-          const aMinX = al.x - al.w * 0.5 - pad;
-          const aMaxX = al.x + al.w * 0.5 + pad;
-          const aMinZ = al.z - al.d * 0.5 - pad;
-          const aMaxZ = al.z + al.d * 0.5 + pad;
-          if (maxX > aMinX && minX < aMaxX && maxZ > aMinZ && minZ < aMaxZ) return true;
-        }
-        return false;
-      }
-
-      function buildInteriorApartmentChunks() {
-        const chunkSize = 14.0;
-        const aptPalette = ["#f1f5f9", "#e2e8f0", "#dbeafe", "#fef3c7", "#e0e7ff", "#f3e8ff"];
-        const aptRoofPalette = ["#334155", "#0f766e", "#1d4ed8", "#9a3412", "#475569"];
-        const rng = mulberry32(20261218);
-
-        const aptGrp = new THREE.Group();
-        aptGrp.name = "InteriorApartmentChunks";
-
-        const startX = CITY_BOUNDS.minX + 4.0;
-        const endX = CITY_BOUNDS.maxX - 4.0;
-        const startZ = CITY_BOUNDS.minZ + 4.0;
-        const endZ = CITY_BOUNDS.maxZ - 4.0;
-
-        let builtApartments = 0;
-
-        for (let x = startX; x + chunkSize <= endX; x += chunkSize) {
-          for (let z = startZ; z + chunkSize <= endZ; z += chunkSize) {
-            const pad = 1.6;
-            const minX = x + pad;
-            const maxX = x + chunkSize - pad;
-            const minZ = z + pad;
-            const maxZ = z + chunkSize - pad;
-
-            if (!isInsideCityBoundsBox(minX, maxX, minZ, maxZ)) continue;
-            if (overlapsAnyExistingBox(minX, maxX, minZ, maxZ, 1.2)) continue;
-            if (overlapsStreetOrAlley(minX, maxX, minZ, maxZ, 1.2)) continue;
-
-            // Keep spawn area clear
-            const cx = (minX + maxX) * 0.5;
-            const cz = (minZ + maxZ) * 0.5;
-            if (Math.hypot(cx - CITY_LAYOUT.spawnX, cz - CITY_LAYOUT.spawnZ) < 16) continue;
-
-            const w = maxX - minX;
-            const d = maxZ - minZ;
-            const floors = 4 + Math.floor(rng() * 5); // 4..8 floors
-            const h = floors * 2.8;
-
-            const wallMat = getSharedWallMat(aptPalette[Math.floor(rng() * aptPalette.length)]);
-            const roofMat = getSharedRoofMat(aptRoofPalette[Math.floor(rng() * aptRoofPalette.length)]);
-
-            const tower = new THREE.Mesh(sharedUnitBoxGeo, wallMat);
-            tower.scale.set(w, h, d);
-            tower.position.set(cx, h * 0.5, cz);
-            aptGrp.add(tower);
-
-            const cap = new THREE.Mesh(sharedUnitBoxGeo, roofMat);
-            cap.scale.set(w + 0.35, 0.45, d + 0.35);
-            cap.position.set(cx, h + 0.22, cz);
-            aptGrp.add(cap);
-
-            // Subtle floor bands for clean apartment look
-            for (let f = 1; f < floors; f++) {
-              const band = new THREE.Mesh(sharedUnitBoxGeo, roofMat);
-              band.scale.set(w + 0.14, 0.16, d + 0.14);
-              band.position.set(cx, f * 2.8, cz);
-              aptGrp.add(band);
-            }
-
-            const box = { minX, maxX, minZ, maxZ, blockId: "APT_CHUNK", isGarden: false };
-            worldData.solidBoxes.push(box);
-            apartmentSolidBoxes.push(box);
-            builtApartments++;
-          }
-        }
-
-        exteriorRoot.add(aptGrp);
-        return builtApartments;
-      }
-
-      const totalApartmentChunksBuilt = buildInteriorApartmentChunks();
 
       // =========================================================================
       // 4B. STRICT MULTI-PASS SOLID COLLISION RESOLUTION (NO WALL CLIPPING)
@@ -1371,6 +1360,38 @@
         return m;
       }
 
+
+      function buildApartmentTowerMesh(blk) {
+        const grp = new THREE.Group();
+        grp.name = `ApartmentFill_${blk.id}`;
+
+        const body = new THREE.Mesh(sharedUnitBoxGeo, getSharedWallMat(blk.wallColor));
+        body.scale.set(blk.width - 0.3, blk.height, blk.depth - 0.3);
+        body.position.set(blk.gx, blk.height * 0.5, blk.gz);
+        grp.add(body);
+
+        const roof = new THREE.Mesh(sharedUnitBoxGeo, getSharedRoofMat(blk.trimColor));
+        roof.scale.set(blk.width + 0.1, 0.35, blk.depth + 0.1);
+        roof.position.set(blk.gx, blk.height + 0.175, blk.gz);
+        grp.add(roof);
+
+        const floors = Math.max(3, Math.floor(blk.height / 3.0));
+        for (let f = 1; f < floors; f++) {
+          const y = f * 3.0;
+          for (const offset of [-1.6, 1.6]) {
+            const wFront = new THREE.Mesh(sharedWinGeoNS, windowMat);
+            wFront.position.set(blk.gx + offset, y, blk.gz + (blk.depth - 0.3) * 0.5 + 0.03);
+            const wBack = new THREE.Mesh(sharedWinGeoNS, windowMat);
+            wBack.position.set(blk.gx + offset, y, blk.gz - (blk.depth - 0.3) * 0.5 - 0.03);
+            grp.add(wFront, wBack);
+          }
+        }
+
+        blk.group = grp;
+        blk.built = true;
+        exteriorRoot.add(grp);
+      }
+
       function buildBuildingBlockMesh(blk) {
         const grp = new THREE.Group();
         grp.name = `Block_${blk.id}`;
@@ -1468,6 +1489,14 @@
 
         let builtThisTick = 0;
         for (const blk of worldData.blocks) {
+          const insideWall = (
+            blk.gx >= CITY_BOUNDS.minX && blk.gx <= CITY_BOUNDS.maxX &&
+            blk.gz >= CITY_BOUNDS.minZ && blk.gz <= CITY_BOUNDS.maxZ
+          );
+          if (!insideWall) {
+            if (blk.group) blk.group.visible = false;
+            continue;
+          }
           const dist = Math.hypot(state.playerPos.x - blk.gx, state.playerPos.z - blk.gz);
           const shouldBeActive = dist <= CITY_SPECS.blockActiveRadius;
 
@@ -1476,6 +1505,7 @@
             if (!blk.built && builtThisTick < 1) {
               builtThisTick++;
               if (blk.kind === "garden") buildGardenBlockMesh(blk);
+              else if (blk.kind === "apartment_fill") buildApartmentTowerMesh(blk);
               else buildBuildingBlockMesh(blk);
             }
             if (blk.group) blk.group.visible = true;
@@ -2004,7 +2034,7 @@
         const label = document.getElementById("realm-label");
         if (state.mode === "exterior") {
           dot.className = "inline-block w-3 h-3 rounded-full bg-emerald-500";
-          label.textContent = "الخارج — المدينة (23 بلوكاً)";
+          label.textContent = `الخارج — داخل السور (${worldData.blocks.length} بلوك/عمارة)`;
         } else {
           dot.className = "inline-block w-3 h-3 rounded-full bg-sky-500";
           label.textContent = `الداخل — محل #${state.currentShopId} (200 لوحة)`;
@@ -2023,8 +2053,6 @@
       // =========================================================================
       const safeSpawn = resolveCircleCollisionXZ(state.playerPos.x, state.playerPos.z, CITY_SPECS.playerRadius);
       state.playerPos.set(safeSpawn.x, 1.75, safeSpawn.z);
-      const aptEl = document.querySelector("#stat-apts strong");
-      if (aptEl) aptEl.textContent = String(totalApartmentChunksBuilt);
       updateExteriorBlocksAndPanels();
       updateRealmHUD();
 
