@@ -774,7 +774,7 @@
       interiorRoot.visible = false;
       scene.add(interiorRoot);
 
-      const camera = new THREE.PerspectiveCamera(68, window.innerWidth / window.innerHeight, 0.15, 420);
+      const camera = new THREE.PerspectiveCamera(68, window.innerWidth / window.innerHeight, 0.15, 760);
       camera.rotation.order = "YXZ";
 
       // Dynamic Day / Night lighting rigs
@@ -989,6 +989,83 @@
 
       buildCityGroundAndStreets();
       buildCityBoundaryWall();
+
+      // Fill empty outer chunks around the city perimeter with apartment towers (عماير)
+      function buildOuterChunkTowers() {
+        const towerMatA = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.65, metalness: 0.06 });
+        const towerMatB = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.62, metalness: 0.08 });
+        const towerMatC = new THREE.MeshStandardMaterial({ color: 0xdbeafe, roughness: 0.66, metalness: 0.05 });
+        const crownMat  = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.5, metalness: 0.2 });
+        const winLitMat = new THREE.MeshStandardMaterial({ color: 0x7dd3fc, roughness: 0.25, metalness: 0.2 });
+        const mats = [towerMatA, towerMatB, towerMatC];
+
+        const unitBox = new THREE.BoxGeometry(1, 1, 1);
+        const rng = mulberry32(20261218);
+
+        const minX = CITY_BOUNDS.minX;
+        const maxX = CITY_BOUNDS.maxX;
+        const minZ = CITY_BOUNDS.minZ;
+        const maxZ = CITY_BOUNDS.maxZ;
+
+        const chunkSize = 26;
+        const padFromWall = 10;
+        const maxSpan = 210;
+
+        const candidateCoords = [];
+        for (let x = minX - maxSpan; x <= maxX + maxSpan; x += chunkSize) {
+          for (let z = minZ - maxSpan; z <= maxZ + maxSpan; z += chunkSize) {
+            const insideCity =
+              x > minX - padFromWall && x < maxX + padFromWall &&
+              z > minZ - padFromWall && z < maxZ + padFromWall;
+            if (!insideCity) {
+              candidateCoords.push({ x, z });
+            }
+          }
+        }
+
+        const towerGroup = new THREE.Group();
+        towerGroup.name = "OuterChunkTowers";
+
+        let added = 0;
+        for (const pt of candidateCoords) {
+          const w = 13 + rng() * 5;
+          const d = 13 + rng() * 5;
+          const h = 24 + Math.floor(rng() * 6) * 6; // 24m to 54m tall apartment towers
+          const mat = mats[added % mats.length];
+
+          const body = new THREE.Mesh(unitBox, mat);
+          body.scale.set(w, h, d);
+          body.position.set(pt.x, h * 0.5, pt.z);
+          towerGroup.add(body);
+
+          const crown = new THREE.Mesh(unitBox, crownMat);
+          crown.scale.set(w + 0.5, 1.1, d + 0.5);
+          crown.position.set(pt.x, h + 0.55, pt.z);
+          towerGroup.add(crown);
+
+          // Simple vertical window strips on front/back faces (low draw-call cost)
+          const strip = new THREE.Mesh(unitBox, winLitMat);
+          strip.scale.set(w * 0.68, h * 0.78, d + 0.14);
+          strip.position.set(pt.x, h * 0.52, pt.z);
+          towerGroup.add(strip);
+
+          // Register solid collision box for nearby towers
+          worldData.solidBoxes.push({
+            minX: pt.x - w * 0.5,
+            maxX: pt.x + w * 0.5,
+            minZ: pt.z - d * 0.5,
+            maxZ: pt.z + d * 0.5,
+            blockId: `TOWER_${added}`,
+            isGarden: false
+          });
+
+          added++;
+        }
+
+        exteriorRoot.add(towerGroup);
+      }
+
+      buildOuterChunkTowers();
 
       // =========================================================================
       // 4B. STRICT MULTI-PASS SOLID COLLISION RESOLUTION (NO WALL CLIPPING)
