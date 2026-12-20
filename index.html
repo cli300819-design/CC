@@ -51,6 +51,8 @@
 <body>
   <div id="canvas-wrap"><canvas id="scene-canvas"></canvas></div>
   <div id="crosshair" class="crosshair" aria-hidden="true"></div>
+  <div id="secret-dot" aria-hidden="true" class="fixed top-2.5 left-2.5 z-50 w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.9)] hidden pointer-events-none"></div>
+
 
   <!-- Top HUD Bar -->
   <header class="fixed top-3 right-3 left-3 z-30 flex flex-wrap items-start justify-between gap-2 pointer-events-none">
@@ -209,12 +211,9 @@
     (function () {
       "use strict";
 
-      // Secret Moderator Gate Config
+      // Secret Moderator Gate Config (Shop #1 interior + M key -> yellow dot + passcode 5.55)
       const SECRET_GATE = {
-        minX: 5.0,
-        maxX: 5.9,
-        minZ: 5.0,
-        maxZ: 5.9,
+        shopId: 1,
         passcode: "5.55",
         storageKey: "city_mod_objects_v1"
       };
@@ -678,13 +677,73 @@
       // =========================================================================
       // SECRET GATE LOGIC: Inside X[5.0..5.9], Z[5.0..5.9] -> Press M -> Enter "5.55"
       // =========================================================================
-      function isInsideSecretZone() {
-        return (
-          state.playerPos.x >= SECRET_GATE.minX &&
-          state.playerPos.x <= SECRET_GATE.maxX &&
-          state.playerPos.z >= SECRET_GATE.minZ &&
-          state.playerPos.z <= SECRET_GATE.maxZ
-        );
+      const secretDot = document.getElementById("secret-dot");
+      const realmLabelEl = document.getElementById("realm-label");
+      const realmDotEl = document.getElementById("realm-dot");
+      let secretDotArmed = false;
+
+      function isInsideShop1() {
+        return state.mode === "interior" && state.currentShopId === SECRET_GATE.shopId;
+      }
+
+      function buildShopInterior(shopId) {
+        while (interiorRoot.children.length > 0) interiorRoot.remove(interiorRoot.children[0]);
+        const floor = new THREE.Mesh(new THREE.BoxGeometry(15, 0.2, 15), new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.7 }));
+        floor.position.set(0, -0.1, 0);
+        const ceil = new THREE.Mesh(new THREE.BoxGeometry(15, 0.25, 15), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.8 }));
+        ceil.position.set(0, 4.4, 0);
+        const wallMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.75 });
+        const wN = new THREE.Mesh(new THREE.BoxGeometry(15, 4.5, 0.3), wallMat); wN.position.set(0, 2.2, -7.5);
+        const wS = new THREE.Mesh(new THREE.BoxGeometry(15, 4.5, 0.3), wallMat); wS.position.set(0, 2.2, 7.5);
+        const wE = new THREE.Mesh(new THREE.BoxGeometry(0.3, 4.5, 15), wallMat); wE.position.set(7.5, 2.2, 0);
+        const wW = new THREE.Mesh(new THREE.BoxGeometry(0.3, 4.5, 15), wallMat); wW.position.set(-7.5, 2.2, 0);
+        const exitDoor = new THREE.Mesh(new THREE.BoxGeometry(1.4, 2.3, 0.25), new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.35 }));
+        exitDoor.position.set(0, 1.15, 7.25);
+        exitDoor.userData = { interactiveType: "exit_door" };
+        const sign = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 1.1), acquirePanelMaterial(`SHOP_${shopId}_WALL_1`));
+        sign.position.set(0, 2.5, -7.28);
+        sign.userData = { interactiveType: "panel", panelKey: `SHOP_${shopId}_WALL_1` };
+        interiorRoot.add(floor, ceil, wN, wS, wE, wW, exitDoor, sign);
+      }
+
+      function enterShop(shopId) {
+        const shop = worldData.shopsById.get(shopId);
+        if (!shop) return;
+        state.mode = "interior";
+        state.currentShopId = shopId;
+        secretDotArmed = false;
+        secretDot.classList.add("hidden");
+        exteriorRoot.visible = false;
+        customRoot.visible = false;
+        interiorRoot.visible = true;
+        scene.background = new THREE.Color(0x1e293b);
+        hemiLight.intensity = 1.15;
+        buildShopInterior(shopId);
+        state.playerPos.set(0, 1.75, 5.4);
+        state.yaw = 0;
+        state.pitch = 0;
+        realmLabelEl.textContent = `الداخل — محل #${shopId}`;
+        realmDotEl.className = "inline-block w-3 h-3 rounded-full bg-sky-500";
+        showToast(`تم الدخول إلى المحل #${shopId}`);
+      }
+
+      function exitShop() {
+        const shop = worldData.shopsById.get(state.currentShopId);
+        state.mode = "exterior";
+        secretDotArmed = false;
+        secretDot.classList.add("hidden");
+        interiorRoot.visible = false;
+        exteriorRoot.visible = true;
+        customRoot.visible = true;
+        hemiLight.intensity = 1.0;
+        if (shop) {
+          state.playerPos.set(shop.doorWorldPos.x, 1.75, shop.doorWorldPos.z + 1.4);
+        }
+        state.currentShopId = null;
+        realmLabelEl.textContent = "الخارج — المدينة (23 بلوكاً)";
+        realmDotEl.className = "inline-block w-3 h-3 rounded-full bg-emerald-500";
+        updateExteriorBlocksAndPanels();
+        showToast("تم الخروج إلى المدينة");
       }
 
       const secretAuthModal = document.getElementById("secret-auth-modal");
@@ -752,7 +811,17 @@
       window.addEventListener("keydown", (e) => {
         if (document.activeElement === secretAuthInput) return;
         if (["KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.code)) state.keys[e.code] = true;
-        if (e.code === "KeyM" && !state.moderatorMode && isInsideSecretZone()) {
+        if (e.code === "KeyE") {
+          if (state.mode === "interior") { exitShop(); return; }
+          if (state.aimedDoor) { enterShop(state.aimedDoor); return; }
+          // Quick proximity check to any shop door
+          for (const [sid, s] of worldData.shopsById.entries()) {
+            if (s.doorWorldPos.distanceTo(state.playerPos) <= 3.6) { enterShop(sid); return; }
+          }
+        }
+        if (e.code === "KeyM" && !state.moderatorMode && isInsideShop1()) {
+          secretDotArmed = true;
+          secretDot.classList.remove("hidden");
           openSecretAuthModal();
           return;
         }
@@ -797,6 +866,8 @@
           rebuildCustomObjects();
           return;
         }
+        if (state.mode === "interior" && state.aimedExitDoor) { exitShop(); return; }
+        if (state.aimedDoor) { enterShop(state.aimedDoor); return; }
         if (state.aimedPanel) openPanelModal(state.aimedPanel);
       });
 
@@ -828,7 +899,7 @@
       document.getElementById("btn-help-toggle").addEventListener("click", () => { helpModal.classList.remove("hidden"); helpModal.classList.add("flex"); });
       document.getElementById("close-help-btn").addEventListener("click", closeHelpModal);
       document.getElementById("ok-help-btn").addEventListener("click", closeHelpModal);
-      document.getElementById("btn-jump-shop").addEventListener("click", () => { const s1 = worldData.shopsById.get(1); if (s1) state.playerPos.set(s1.doorWorldPos.x, 1.75, s1.doorWorldPos.z + 1.5); });
+      document.getElementById("btn-jump-shop").addEventListener("click", () => { enterShop(1); });
       document.getElementById("btn-jump-alley").addEventListener("click", () => state.playerPos.set(-55, 1.75, -28));
 
       let toastTimer = null;
@@ -836,14 +907,25 @@
 
       function evaluateAimAndPrompts() {
         state.aimedPanel = null;
+        state.aimedDoor = null;
+        state.aimedExitDoor = false;
         const crosshair = document.getElementById("crosshair"), promptEl = document.getElementById("interaction-prompt"), promptText = document.getElementById("prompt-text");
         if (state.moderatorMode) { promptEl.classList.add("hidden"); return; }
         raycaster.setFromCamera(centerNDC, camera); raycaster.far = 7.5;
-        const targets = worldData.blocks.filter((b) => b.built && b.group && b.group.visible).map((b) => b.group);
-        targets.push(customRoot);
+        const targets = state.mode === "interior"
+          ? [interiorRoot]
+          : [...worldData.blocks.filter((b) => b.built && b.group && b.group.visible).map((b) => b.group), customRoot];
         const hits = raycaster.intersectObjects(targets, true);
-        for (const h of hits) { if (h.object.userData && h.object.userData.interactiveType === "panel") { state.aimedPanel = h.object.userData.panelKey; break; } }
-        if (state.aimedPanel) { promptText.textContent = "انقر لفتح لوحة العرض ($2)"; promptEl.classList.remove("hidden"); crosshair.classList.add("active-target"); }
+        for (const h of hits) {
+          const ud = h.object.userData;
+          if (!ud) continue;
+          if (ud.interactiveType === "exit_door") { state.aimedExitDoor = true; break; }
+          if (ud.interactiveType === "shop_door") { state.aimedDoor = ud.shopId; break; }
+          if (ud.interactiveType === "panel") { state.aimedPanel = ud.panelKey; break; }
+        }
+        if (state.aimedExitDoor) { promptText.textContent = "اضغط E أو انقر للخروج من المحل"; promptEl.classList.remove("hidden"); crosshair.classList.add("active-target"); }
+        else if (state.aimedDoor) { promptText.textContent = `اضغط E للدخول إلى المحل #${state.aimedDoor}`; promptEl.classList.remove("hidden"); crosshair.classList.add("active-target"); }
+        else if (state.aimedPanel) { promptText.textContent = "انقر لفتح لوحة العرض ($2)"; promptEl.classList.remove("hidden"); crosshair.classList.add("active-target"); }
         else { promptEl.classList.add("hidden"); crosshair.classList.remove("active-target"); }
       }
 
