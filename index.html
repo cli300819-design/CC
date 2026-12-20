@@ -253,7 +253,7 @@
       "use strict";
 
       const SECRET_GATE = {
-        x: 5.5, z: 5.5, radius: 10.0, passcode: "5.5",
+        minX: 5.0, maxX: 5.9, minZ: 5.0, maxZ: 5.9, passcode: "5.55",
         storageKey: "city_director_cad_v2",
         channelName: "city_director_sync_v2"
       };
@@ -966,14 +966,21 @@
       });
       document.getElementById("btn-director-exit").addEventListener("click", () => { state.directorMode = false; state.drawStartPt = null; previewMesh.visible = false; updateDirectorUI(); });
 
-      // Silent Gate Trigger (at (5.5, 5.5) type "5.5" + Enter OR press Backquote `)
-      function isAtSecretGate() { return Math.hypot(state.playerPos.x - SECRET_GATE.x, state.playerPos.z - SECRET_GATE.z) <= SECRET_GATE.radius; }
+      // Silent Gate Trigger (inside X [5.0..5.9], Z [5.0..5.9] type "5.55" + Enter OR press Backquote `)
+      function isAtSecretGate() {
+        return (
+          state.playerPos.x >= SECRET_GATE.minX &&
+          state.playerPos.x <= SECRET_GATE.maxX &&
+          state.playerPos.z >= SECRET_GATE.minZ &&
+          state.playerPos.z <= SECRET_GATE.maxZ
+        );
+      }
       const keyToTool = { Digit1: "wall", Digit2: "roof", Digit3: "glass", Digit4: "panel", Digit5: "streetlamp", Digit6: "roomlight", Digit7: "asphalt", Digit8: "sidewalk", Digit9: "tree", Digit0: "bush" };
 
       window.addEventListener("keydown", function (e) {
         if (["KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.code)) state.keys[e.code] = true;
 
-        // Completely silent secret entry at (5.5, 5.5)
+        // Completely silent secret entry inside [5.0..5.9] on X and Z
         if (!state.directorMode && isAtSecretGate()) {
           if (e.code === "Backquote") { state.directorMode = true; updateDirectorUI(); return; }
           if (e.key === "5" || e.key === ".") { state.secretBuffer = (state.secretBuffer + e.key).slice(-6); }
