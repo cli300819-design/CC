@@ -9,98 +9,51 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
   <style>
-    * {
-      box-sizing: border-box;
-      user-select: none;
-      -webkit-user-select: none;
-    }
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
     html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
+      margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
       font-family: 'Cairo', 'Inter', sans-serif;
-      background-color: #dce7f2;
-      color: #0f172a;
+      background-color: #dce7f2; color: #0f172a;
     }
-    #canvas-wrap {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      cursor: grab;
-    }
-    #canvas-wrap.looking {
-      cursor: grabbing;
-    }
-    #scene-canvas {
-      display: block;
-      width: 100%;
-      height: 100%;
-    }
-    /* Soft glassmorphism HUD tuned for Clean Stylized */
+    #canvas-wrap { position: fixed; inset: 0; width: 100%; height: 100%; overflow: hidden; cursor: grab; }
+    #canvas-wrap.looking { cursor: grabbing; }
+    #scene-canvas { display: block; width: 100%; height: 100%; }
     .hud-card {
       background: rgba(255, 255, 255, 0.88);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
       border: 1px solid rgba(15, 23, 42, 0.12);
       box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
       border-radius: 16px;
     }
     .hud-dark {
-      background: rgba(15, 23, 42, 0.86);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
       border: 1px solid rgba(255, 255, 255, 0.14);
       color: #f8fafc;
       box-shadow: 0 10px 28px rgba(15, 23, 42, 0.22);
       border-radius: 16px;
     }
     .crosshair {
-      position: fixed;
-      top: 50%;
-      left: 50%;
-      width: 10px;
-      height: 10px;
-      transform: translate(-50%, -50%);
-      border-radius: 999px;
-      border: 2px solid rgba(15, 23, 42, 0.75);
-      background: rgba(255, 255, 255, 0.88);
-      pointer-events: none;
-      z-index: 20;
+      position: fixed; top: 50%; left: 50%; width: 10px; height: 10px;
+      transform: translate(-50%, -50%); border-radius: 999px;
+      border: 2px solid rgba(15, 23, 42, 0.75); background: rgba(255, 255, 255, 0.88);
+      pointer-events: none; z-index: 20;
       transition: transform 0.12s ease, background-color 0.12s ease, border-color 0.12s ease;
     }
     .crosshair.active-target {
-      width: 18px;
-      height: 18px;
-      background: #0284c7;
-      border-color: #ffffff;
+      width: 18px; height: 18px; background: #0284c7; border-color: #ffffff;
       box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.3);
     }
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: rgba(100, 116, 139, 0.4);
-      border-radius: 999px;
-    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.4); border-radius: 999px; }
   </style>
 </head>
 <body>
-  <!-- 3D Viewport -->
-  <div id="canvas-wrap">
-    <canvas id="scene-canvas"></canvas>
-  </div>
-
-  <!-- Center Aim Reticle -->
+  <div id="canvas-wrap"><canvas id="scene-canvas"></canvas></div>
   <div id="crosshair" class="crosshair" aria-hidden="true"></div>
 
-  <!-- Top HUD Bar -->
+  <!-- Top HUD Bar (Clean for Visitors) -->
   <header class="fixed top-3 right-3 left-3 z-30 flex flex-wrap items-start justify-between gap-2 pointer-events-none">
-    <!-- Location & Telemetry -->
     <div class="hud-card px-4 py-2.5 pointer-events-auto flex flex-wrap items-center gap-3 max-w-full">
       <div class="flex items-center gap-2">
         <span id="realm-dot" class="inline-block w-3 h-3 rounded-full bg-emerald-500"></span>
@@ -109,43 +62,105 @@
           <div id="coords-label" class="text-[11px] text-slate-500 font-semibold">الموقع: جارٍ التهيئة...</div>
         </div>
       </div>
-
       <div class="h-6 w-px bg-slate-200 hidden sm:block"></div>
-
       <div class="flex items-center gap-3 text-xs font-bold text-slate-700">
-        <span title="الوقت في المدينة (دقيقتان نهار / دقيقتان ليل)">الوقت: <strong id="stat-time" class="text-amber-600">نهار ☀️</strong></span>
-        <span title="البلوكات النشطة حول اللاعب">البلوكات النشطة: <strong id="stat-blocks" class="text-sky-700">0</strong>/23</span>
-        <span title="اللوحات المحملة حالياً حسب الرؤية/القرب">اللوحات المحملة: <strong id="stat-panels" class="text-emerald-700">0</strong></span>
+        <span>الوقت: <strong id="stat-time" class="text-amber-600">نهار ☀️</strong></span>
+        <span>البلوكات النشطة: <strong id="stat-blocks" class="text-sky-700">0</strong>/23</span>
+        <span>اللوحات المحملة: <strong id="stat-panels" class="text-emerald-700">0</strong></span>
         <span class="hidden md:inline text-slate-500">المباني: 656 | المحلات: 323</span>
       </div>
     </div>
 
-    <!-- Multiplayer Visibility Selector & Quick Actions -->
     <div class="hud-card px-3 py-2 pointer-events-auto flex flex-wrap items-center gap-2">
-      <label for="visibility-select" class="text-xs font-bold text-slate-700 whitespace-nowrap">
-        رؤية اللاعبين الآخرين:
-      </label>
-      <select id="visibility-select" class="text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-900 rounded-lg px-2.5 py-1.5 border border-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-500 cursor-pointer">
-        <option value="1.00">100% مرئي (0% شفاف)</option>
-        <option value="0.75">75% شفاف (25% وضوح)</option>
-        <option value="0.50">50% شفاف (50% وضوح)</option>
-        <option value="0.25">25% شفاف (75% وضوح)</option>
-        <option value="0.00">100% شفاف / مخفي (0% وضوح)</option>
+      <label for="visibility-select" class="text-xs font-bold text-slate-700 whitespace-nowrap">رؤية اللاعبين الآخرين:</label>
+      <select id="visibility-select" class="text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-900 rounded-lg px-2.5 py-1.5 border border-slate-300 cursor-pointer">
+        <option value="1.00">100% مرئي</option>
+        <option value="0.75">75% شفاف</option>
+        <option value="0.50">50% شفاف</option>
+        <option value="0.25">25% شفاف</option>
+        <option value="0.00">100% شفاف / مخفي</option>
       </select>
-
-      <button id="btn-jump-shop" type="button" class="text-xs font-bold bg-sky-600 hover:bg-sky-700 active:scale-[0.98] text-white px-3 py-1.5 rounded-lg transition cursor-pointer">
-        انتقال لمحل (#1)
-      </button>
-      <button id="btn-jump-alley" type="button" class="text-xs font-bold bg-slate-800 hover:bg-slate-900 active:scale-[0.98] text-white px-3 py-1.5 rounded-lg transition cursor-pointer">
-        انتقال لزقاق اللوحات
-      </button>
-      <button id="btn-help-toggle" type="button" class="text-xs font-bold bg-amber-100 hover:bg-amber-200 text-amber-900 px-2.5 py-1.5 rounded-lg border border-amber-300 transition cursor-pointer">
-        دليل التحكم
-      </button>
+      <button id="btn-jump-shop" type="button" class="text-xs font-bold bg-sky-600 hover:bg-sky-700 text-white px-3 py-1.5 rounded-lg cursor-pointer">انتقال لمحل (#1)</button>
+      <button id="btn-jump-alley" type="button" class="text-xs font-bold bg-slate-800 hover:bg-slate-900 text-white px-3 py-1.5 rounded-lg cursor-pointer">زقاق اللوحات</button>
+      <button id="btn-help-toggle" type="button" class="text-xs font-bold bg-amber-100 hover:bg-amber-200 text-amber-900 px-2.5 py-1.5 rounded-lg border border-amber-300 cursor-pointer">دليل التحكم</button>
     </div>
   </header>
 
-  <!-- Door / Panel Interaction Prompt (Center-Bottom) -->
+  <!-- Hidden Director CAD / Engineering Toolbar (Appears ONLY after secret auth) -->
+  <aside id="director-panel" class="fixed top-24 right-3 z-40 w-80 max-h-[75vh] overflow-y-auto hud-dark p-3.5 hidden space-y-3 text-xs">
+    <div class="flex items-center justify-between border-b border-white/15 pb-2">
+      <div>
+        <div class="font-extrabold text-sm text-amber-300">الوضع الهندسي (مدير المحتوى)</div>
+        <div class="text-[10px] text-slate-300">تحكم بالمباني الأصلية + رسم حر دون بلوكات</div>
+      </div>
+      <button id="btn-director-exit" type="button" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold cursor-pointer">إغلاق</button>
+    </div>
+
+    <div>
+      <div class="font-bold text-slate-200 mb-1">الأدوات (أو عبر الأرقام 1-0):</div>
+      <div class="grid grid-cols-2 gap-1.5">
+        <button type="button" data-tool="select" class="dir-tool-btn py-1.5 px-2 rounded-lg bg-indigo-600 text-white font-bold cursor-pointer text-right">↖ تحديد / نقل مبنى</button>
+        <button type="button" data-tool="wall" class="dir-tool-btn py-1.5 px-2 rounded-lg bg-slate-700 hover:bg-slate-600 font-bold cursor-pointer text-right">1. رسم جدار (سحب)</button>
+        <button type="button" data-tool="roof" class="dir-tool-btn py-1.5 px-2 rounded-lg bg-slate-700 hover:bg-slate-600 font-bold cursor-pointer text-right">2. سقف (Roof)</button>
+        <button type="button" data-tool="glass" class="dir-tool-btn py-1.5 px-2 rounded-lg bg-slate-700 hover:bg-slate-600 font-bold cursor-pointer text-right">3. زجاج شفاف</button>
+        <button type="button" data-tool="panel" class="dir-tool-btn py-1.5 px-2 rounded-lg bg-slate-700 hover:bg-slate-600 font-bold cursor-pointer text-right">4. لوحة إعلانية</button>
+        <button type="button" data-tool="streetlamp" class="dir-tool-btn py-1.5 px-2 rounded-lg bg-slate-700 hover:bg-slate-600 font-bold cursor-pointer text-right">5. مصباح شارع</button>
+        <button type="button" data-tool="roomlight" class="dir-tool-btn py-1.5 px-2 rounded-lg bg-slate-700 hover:bg-slate-600 font-bold cursor-pointer text-right">6. مصباح داخلي</button>
+        <button type="button" data-tool="asphalt" class="dir-tool-btn py-1.5 px-2 rounded-lg bg-slate-700 hover:bg-slate-600 font-bold cursor-pointer text-right">7. إسفلت</button>
+        <button type="button" data-tool="sidewalk" class="dir-tool-btn py-1.5 px-2 rounded-lg bg-slate-700 hover:bg-slate-600 font-bold cursor-pointer text-right">8. رصيف</button>
+        <button type="button" data-tool="tree" class="dir-tool-btn py-1.5 px-2 rounded-lg bg-slate-700 hover:bg-slate-600 font-bold cursor-pointer text-right">9. شجرة</button>
+        <button type="button" data-tool="bush" class="dir-tool-btn py-1.5 px-2 rounded-lg bg-slate-700 hover:bg-slate-600 font-bold cursor-pointer text-right">0. شجيرة</button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-3 gap-1.5">
+      <div>
+        <label class="block text-[10px] text-slate-300 mb-0.5">اللون</label>
+        <input id="dir-color" type="color" value="#f8fafc" class="w-full h-8 rounded bg-transparent cursor-pointer" />
+      </div>
+      <div>
+        <label class="block text-[10px] text-slate-300 mb-0.5">الارتفاع Y (البدء)</label>
+        <input id="dir-base-y" type="number" step="0.5" min="0" max="20" value="0" class="w-full h-8 rounded-lg bg-slate-800 border border-white/15 px-2 text-white" />
+      </div>
+      <div>
+        <label class="block text-[10px] text-slate-300 mb-0.5">طول/ارتفاع</label>
+        <input id="dir-height" type="number" step="0.5" min="0.5" max="15" value="3.5" class="w-full h-8 rounded-lg bg-slate-800 border border-white/15 px-2 text-white" />
+      </div>
+    </div>
+
+    <div id="dir-draw-status" class="rounded-lg bg-sky-900/50 border border-sky-400/30 px-2.5 py-1.5 text-[11px] text-sky-200 hidden"></div>
+
+    <!-- Selected Object Inspector (Works for Original Buildings + Custom Objects) -->
+    <div id="dir-selected-box" class="rounded-xl bg-slate-800/90 border border-white/15 p-2.5 space-y-2 hidden">
+      <div class="flex items-center justify-between">
+        <span id="dir-selected-name" class="font-bold text-amber-300 truncate">عنصر محدد</span>
+        <button id="dir-btn-delete" type="button" class="text-rose-400 hover:text-rose-300 font-bold cursor-pointer">حذف (Del)</button>
+      </div>
+      <div class="grid grid-cols-4 gap-1">
+        <button type="button" data-move-obj="x-" class="dir-move-btn bg-slate-700 hover:bg-slate-600 rounded py-1 font-bold cursor-pointer">X-</button>
+        <button type="button" data-move-obj="x+" class="dir-move-btn bg-slate-700 hover:bg-slate-600 rounded py-1 font-bold cursor-pointer">X+</button>
+        <button type="button" data-move-obj="z-" class="dir-move-btn bg-slate-700 hover:bg-slate-600 rounded py-1 font-bold cursor-pointer">Z-</button>
+        <button type="button" data-move-obj="z+" class="dir-move-btn bg-slate-700 hover:bg-slate-600 rounded py-1 font-bold cursor-pointer">Z+</button>
+      </div>
+      <div class="grid grid-cols-3 gap-1">
+        <button type="button" data-move-obj="y-" class="dir-move-btn bg-slate-700 hover:bg-slate-600 rounded py-1 font-bold cursor-pointer">أسفل Y-</button>
+        <button type="button" data-move-obj="y+" class="dir-move-btn bg-slate-700 hover:bg-slate-600 rounded py-1 font-bold cursor-pointer">أعلى Y+</button>
+        <button type="button" data-move-obj="rot" class="dir-move-btn bg-slate-700 hover:bg-slate-600 rounded py-1 font-bold cursor-pointer">تدوير (R)</button>
+      </div>
+      <button id="dir-btn-recolor" type="button" class="w-full py-1 rounded bg-sky-700 hover:bg-sky-600 font-bold text-white cursor-pointer">تطبيق اللون المختار على العنصر</button>
+    </div>
+
+    <div class="grid grid-cols-2 gap-1.5 pt-2 border-t border-white/15">
+      <button id="dir-btn-save" type="button" class="py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 font-extrabold text-white cursor-pointer">حفظ للزوار</button>
+      <button id="dir-btn-export" type="button" class="py-2 rounded-xl bg-sky-700 hover:bg-sky-600 font-bold text-white cursor-pointer">تصدير JSON</button>
+      <label class="col-span-2 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-500 font-bold text-white text-center cursor-pointer">
+        استيراد JSON
+        <input id="dir-import-file" type="file" accept=".json,application/json" class="hidden" />
+      </label>
+    </div>
+  </aside>
+
+  <!-- Door / Panel Interaction Prompt (Zero hints for Admin Gate) -->
   <div id="interaction-prompt" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-30 pointer-events-none hidden">
     <div class="hud-dark px-4 py-2.5 flex items-center gap-2.5 text-sm font-bold">
       <kbd id="prompt-key" class="px-2 py-0.5 text-xs font-extrabold bg-sky-500 text-white rounded-md shadow">E</kbd>
@@ -153,12 +168,10 @@
     </div>
   </div>
 
-  <!-- Toast / Status Banner (replaces alert/confirm) -->
   <div id="toast-banner" class="fixed top-20 left-1/2 -translate-x-1/2 z-40 pointer-events-none hidden">
     <div id="toast-inner" class="hud-dark px-4 py-2 text-xs sm:text-sm font-bold text-center"></div>
   </div>
 
-  <!-- Bottom Compact Controls Hint -->
   <footer class="fixed bottom-3 right-3 left-3 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
     <div id="controls-bar" class="hud-card px-3.5 py-2 pointer-events-auto flex flex-wrap items-center gap-3 text-xs font-semibold text-slate-700">
       <span><kbd class="px-1.5 py-0.5 bg-slate-200 rounded text-slate-900 font-bold">W A S D</kbd> حركة</span>
@@ -166,32 +179,26 @@
       <span><kbd class="px-1.5 py-0.5 bg-slate-200 rounded text-slate-900 font-bold">E أو نقر الباب</kbd> دخول/خروج محل</span>
       <span><kbd class="px-1.5 py-0.5 bg-slate-200 rounded text-slate-900 font-bold">نقر على لوحة</kbd> حجز أو عرض ($2)</span>
     </div>
-
-    <!-- Mobile Touch Pad -->
     <div id="touch-pad" class="hud-card p-2 pointer-events-auto flex sm:hidden items-center gap-1.5">
-      <button data-move="KeyW" type="button" class="w-9 h-9 rounded-lg bg-slate-200 active:bg-sky-500 active:text-white font-extrabold text-xs">W</button>
-      <button data-move="KeyS" type="button" class="w-9 h-9 rounded-lg bg-slate-200 active:bg-sky-500 active:text-white font-extrabold text-xs">S</button>
-      <button data-move="KeyA" type="button" class="w-9 h-9 rounded-lg bg-slate-200 active:bg-sky-500 active:text-white font-extrabold text-xs">A</button>
-      <button data-move="KeyD" type="button" class="w-9 h-9 rounded-lg bg-slate-200 active:bg-sky-500 active:text-white font-extrabold text-xs">D</button>
-      <button id="touch-e-btn" type="button" class="px-2.5 h-9 rounded-lg bg-sky-600 active:bg-sky-700 text-white font-extrabold text-xs">E</button>
+      <button data-move="KeyW" type="button" class="w-9 h-9 rounded-lg bg-slate-200 font-extrabold text-xs">W</button>
+      <button data-move="KeyS" type="button" class="w-9 h-9 rounded-lg bg-slate-200 font-extrabold text-xs">S</button>
+      <button data-move="KeyA" type="button" class="w-9 h-9 rounded-lg bg-slate-200 font-extrabold text-xs">A</button>
+      <button data-move="KeyD" type="button" class="w-9 h-9 rounded-lg bg-slate-200 font-extrabold text-xs">D</button>
+      <button id="touch-e-btn" type="button" class="px-2.5 h-9 rounded-lg bg-sky-600 text-white font-extrabold text-xs">E</button>
     </div>
   </footer>
 
-  <!-- Help / Rules Drawer Modal -->
+  <!-- Help Modal -->
   <div id="help-modal" class="fixed inset-0 z-50 bg-slate-950/45 backdrop-blur-xs hidden items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-xl w-full p-5 shadow-2xl border border-slate-200 max-h-[88vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-3">
-        <h2 class="text-base font-extrabold text-slate-900">مواصفات المدينة وقواعد التفاعل — Clean Stylized</h2>
+        <h2 class="text-base font-extrabold text-slate-900">مواصفات المدينة وقواعد التفاعل</h2>
         <button id="close-help-btn" type="button" class="text-slate-500 hover:text-slate-900 font-bold text-lg px-2 cursor-pointer">✕</button>
       </div>
       <div class="space-y-2.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
-        <p><strong>1. شبكة الـ 23 بلوكاً:</strong> 19 بلوك مباني بإجمالي <strong>656 مبنى</strong> و<strong>323 محلاً</strong> (4 بلوكات 7×8، 4 بلوكات 5×7، 6 بلوكات 4×8، 5 بلوكات 4×5)، بالإضافة إلى <strong>4 بلوكات ساحات خضراء (حدائق وميادين)</strong> (كبيرة، متوسطة، وصغيرتان) مع أزقة متصلة بشوارع تحيط بكل 4 بلوكات ومنظومة 6 بلوكات محاطة بشوارع وذات أزقة داخلية.</p>
-        <p><strong>2. الشوارع والأرصفة والأزقة:</strong> شوارع ملونة بالأسفلت مع خطوط المسارات وأرصفة ملونة على حواف الشوارع والحدائق، وأزقة متصلة بالشوارع بدون أرصفة.</p>
-        <p><strong>3. الواجهات واللوحات الخارجية:</strong> المباني متلاصقة بلا فجوات وتظهر واجهتها المطلة على الشارع أو الزقاق مع نوافذ، ويوجد على جدار كل مبنى مطل على الزقاق <strong>6 لوحات خارجية</strong>.</p>
-        <p><strong>4. داخل المحلات (200 لوحة لكل محل):</strong> 100 لوحة على الجدران الثلاثة الداخلية (بدون جدار الواجهة) + 100 لوحة على السقف = <strong>200 لوحة</strong> قابلة للحجز والتخصيص بـ <strong>$2</strong>.</p>
-        <p><strong>5. التحميل حسب الرؤية والعزل التام:</strong> يتم تحميل ما هو قريب/مرئي فقط؛ ومن في الخارج لا يرى أو يحمّل الداخل، ومن في الداخل لا يرى أو يحمّل الخارج.</p>
-        <p><strong>6. الدخول والخروج بزر E:</strong> لا يمكن الدخول إلى أي محل إلا بالاقتراب الشديد من الباب وتوجيه النظر مباشرة نحو الباب ثم الضغط على <strong>E</strong> (أو النقر على الباب).</p>
-        <p><strong>7. تعاقب الليل والنهار:</strong> دورة تدريجية كاملة كل 4 دقائق (<strong>دقيقتان نهاراً ودقيقتان ليلاً</strong>) مع تشغيل تلقائي لإضاءة أعمدة الإنارة ليلاً.</p>
+        <p><strong>1. شبكة الـ 23 بلوكاً:</strong> 19 بلوك مباني (656 مبنى و323 محلاً) + 4 ساحات خضراء مع الحفاظ الكامل على السور الخارجي.</p>
+        <p><strong>2. الدخول والخروج بزر E:</strong> اقترب من باب أي محل ووجّه نظرك إليه ثم اضغط <strong>E</strong> أو انقر الباب.</p>
+        <p><strong>3. اللوحات ($2):</strong> 6 لوحات خارجية لكل مبنى مطل على الزقاق و200 لوحة داخل كل محل.</p>
       </div>
       <div class="mt-4 flex justify-end">
         <button id="ok-help-btn" type="button" class="bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold px-4 py-2 rounded-xl cursor-pointer">فهمت، لنبدأ</button>
@@ -199,7 +206,7 @@
     </div>
   </div>
 
-  <!-- Panel $2 Reservation / Inspector Modal -->
+  <!-- Panel $2 Modal -->
   <div id="panel-modal" class="fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-xs hidden items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-3">
@@ -209,549 +216,257 @@
         </div>
         <button id="close-panel-btn" type="button" class="text-slate-500 hover:text-slate-900 font-bold text-lg px-2 cursor-pointer">✕</button>
       </div>
-
       <form id="panel-form" class="space-y-3">
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">العنوان / النص المعروض</label>
-          <input id="panel-input-title" type="text" maxlength="60" placeholder="مثال: متجر التصميم الإبداعي" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          <input id="panel-input-title" type="text" maxlength="60" placeholder="مثال: متجر التصميم الإبداعي" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm" />
         </div>
-
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">نمط أو صورة جاهزة (Clean Stylized)</label>
+          <label class="block text-xs font-bold text-slate-700 mb-1">نمط أو رابط صورة</label>
           <div class="grid grid-cols-4 gap-1.5 mb-2">
-            <button type="button" data-preset="sky" class="preset-btn py-1.5 px-2 rounded-lg text-[11px] font-bold border border-sky-200 bg-sky-50 text-sky-900 hover:bg-sky-100 cursor-pointer">سماء ناعمة</button>
-            <button type="button" data-preset="mint" class="preset-btn py-1.5 px-2 rounded-lg text-[11px] font-bold border border-emerald-200 bg-emerald-50 text-emerald-900 hover:bg-emerald-100 cursor-pointer">نعناع هادئ</button>
-            <button type="button" data-preset="amber" class="preset-btn py-1.5 px-2 rounded-lg text-[11px] font-bold border border-amber-200 bg-amber-50 text-amber-900 hover:bg-amber-100 cursor-pointer">عنبر دافئ</button>
-            <button type="button" data-preset="rose" class="preset-btn py-1.5 px-2 rounded-lg text-[11px] font-bold border border-rose-200 bg-rose-50 text-rose-900 hover:bg-rose-100 cursor-pointer">وردي راقٍ</button>
+            <button type="button" data-preset="sky" class="preset-btn py-1.5 px-2 rounded-lg text-[11px] font-bold border border-sky-200 bg-sky-50 text-sky-900 cursor-pointer">سماء ناعمة</button>
+            <button type="button" data-preset="mint" class="preset-btn py-1.5 px-2 rounded-lg text-[11px] font-bold border border-emerald-200 bg-emerald-50 text-emerald-900 cursor-pointer">نعناع هادئ</button>
+            <button type="button" data-preset="amber" class="preset-btn py-1.5 px-2 rounded-lg text-[11px] font-bold border border-amber-200 bg-amber-50 text-amber-900 cursor-pointer">عنبر دافئ</button>
+            <button type="button" data-preset="rose" class="preset-btn py-1.5 px-2 rounded-lg text-[11px] font-bold border border-rose-200 bg-rose-50 text-rose-900 cursor-pointer">وردي راقٍ</button>
           </div>
-          <input id="panel-input-image" type="text" placeholder="رابط صورة اختياري (https://...) أو اتركه للنمط النظيف" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-sky-500" dir="ltr" />
+          <input id="panel-input-image" type="text" placeholder="https://..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs" dir="ltr" />
         </div>
-
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">الرابط (اختياري)</label>
-          <input id="panel-input-link" type="text" placeholder="https://example.com" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-sky-500" dir="ltr" />
+          <input id="panel-input-link" type="text" placeholder="https://example.com" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs" dir="ltr" />
         </div>
-
         <div id="panel-link-preview" class="hidden rounded-xl bg-slate-50 border border-slate-200 p-2.5 flex items-center justify-between gap-2">
           <span class="text-xs text-slate-600 truncate" dir="ltr" id="panel-link-text"></span>
-          <a id="panel-link-anchor" href="#" target="_blank" rel="noopener noreferrer" class="shrink-0 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1 rounded-lg">فتح الرابط ↗</a>
+          <a id="panel-link-anchor" href="#" target="_blank" rel="noopener noreferrer" class="shrink-0 bg-emerald-600 text-white text-xs font-bold px-3 py-1 rounded-lg">فتح الرابط ↗</a>
         </div>
-
         <div class="pt-2 flex items-center justify-between gap-2 border-t border-slate-100">
-          <button id="panel-release-btn" type="button" class="text-xs font-bold text-rose-600 hover:bg-rose-50 px-3 py-2 rounded-xl transition cursor-pointer">إخلاء اللوحة</button>
-          <button type="submit" class="bg-sky-600 hover:bg-sky-700 active:scale-[0.99] text-white text-xs sm:text-sm font-extrabold px-4 py-2.5 rounded-xl shadow-sm transition cursor-pointer">
-            حجز وتفعيل اللوحة — $2
-          </button>
+          <button id="panel-release-btn" type="button" class="text-xs font-bold text-rose-600 hover:bg-rose-50 px-3 py-2 rounded-xl cursor-pointer">إخلاء اللوحة</button>
+          <button type="submit" class="bg-sky-600 hover:bg-sky-700 text-white text-xs sm:text-sm font-extrabold px-4 py-2.5 rounded-xl cursor-pointer">حجز وتفعيل اللوحة — $2</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- Three.js CDN -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script>
     (function () {
       "use strict";
 
-      // =========================================================================
-      // 1. ARCHITECTURAL & ECONOMIC SPECIFICATIONS (CONSTANTS)
-      // =========================================================================
-      const CITY_SPECS = {
-        totalBlocks: 23,
-        buildingBlocksCount: 19,
-        gardenBlocksCount: 4,
-        totalBuildings: 656,
-        totalShops: 323,
-        interiorWallPanelsPerShop: 100, // 100 panels across the 3 interior walls (excluding front door wall)
-        interiorCeilingPanelsPerShop: 100, // 100 panels on shop ceiling
-        interiorPanelsPerShop: 200, // 200 total panels per shop
-        alleyExteriorPanelsPerBuilding: 6, // 6 panels on exterior wall facing alleys
-        panelPriceUSD: 2,
-        doorEnterMaxDistance: 2.35, // Very close proximity required
-        doorAimMinDot: 0.80, // Direct aim cone towards door
-        panelLoadMaxDistance: 26,
-        blockActiveRadius: 155,
-        playerRadius: 0.48, // Solid collision radius against building walls and shops
-        dayDurationSec: 120,   // 2 minutes day
-        nightDurationSec: 120, // 2 minutes night
-        // Deterministic Layout Constants (zero guessed gaps)
-        cellSize: 6.2,
-        alleyWidth: 4.2,
-        sidewalkWidth: 2.6,
-        streetWidth: 10.0
+      const SECRET_GATE = {
+        x: 5.5, z: 5.5, radius: 10.0, passcode: "5.5",
+        storageKey: "city_director_cad_v2",
+        channelName: "city_director_sync_v2"
       };
 
-      // =========================================================================
-      // 1B. DETERMINISTIC CITY LAYOUT GENERATOR (MATHEMATICAL EDGE-TO-EDGE FIT)
-      // =========================================================================
+      const CITY_SPECS = {
+        totalBlocks: 23, buildingBlocksCount: 19, gardenBlocksCount: 4,
+        totalBuildings: 656, totalShops: 323,
+        interiorWallPanelsPerShop: 100, interiorCeilingPanelsPerShop: 100,
+        interiorPanelsPerShop: 200, alleyExteriorPanelsPerBuilding: 6,
+        panelPriceUSD: 2, doorEnterMaxDistance: 2.35, panelLoadMaxDistance: 26,
+        blockActiveRadius: 155, playerRadius: 0.48,
+        dayDurationSec: 120, nightDurationSec: 120,
+        cellSize: 6.2, alleyWidth: 4.2, sidewalkWidth: 2.6, streetWidth: 10.0
+      };
+
       function computeCityLayout() {
-        const CS = CITY_SPECS.cellSize;
-        const ALLEY = CITY_SPECS.alleyWidth;
-        const SW = CITY_SPECS.sidewalkWidth;
-        const ST = CITY_SPECS.streetWidth;
-
+        const CS = CITY_SPECS.cellSize, ALLEY = CITY_SPECS.alleyWidth, SW = CITY_SPECS.sidewalkWidth, ST = CITY_SPECS.streetWidth;
         const blockDefs = {
-          // Cluster A (4 blocks)
-          B01: { id: "B01", kind: "building", archetype: "7x8", cols: 7, rows: 8, shops: 28, cluster: "street-4-A" },
-          B02: { id: "B02", kind: "building", archetype: "5x7", cols: 5, rows: 7, shops: 17, cluster: "street-4-A" },
-          B03: { id: "B03", kind: "building", archetype: "4x8", cols: 4, rows: 8, shops: 16, cluster: "street-4-A" },
-          B04: { id: "B04", kind: "building", archetype: "4x5", cols: 4, rows: 5, shops: 9,  cluster: "street-4-A" },
-          // Cluster B (4 blocks)
-          B05: { id: "B05", kind: "building", archetype: "7x8", cols: 7, rows: 8, shops: 28, cluster: "street-4-B" },
-          B06: { id: "B06", kind: "building", archetype: "5x7", cols: 5, rows: 7, shops: 17, cluster: "street-4-B" },
-          B07: { id: "B07", kind: "building", archetype: "4x8", cols: 4, rows: 8, shops: 16, cluster: "street-4-B" },
-          B08: { id: "B08", kind: "building", archetype: "4x5", cols: 4, rows: 5, shops: 9,  cluster: "street-4-B" },
-          // Cluster C (6 blocks in 3x2)
-          B09: { id: "B09", kind: "building", archetype: "7x8", cols: 7, rows: 8, shops: 28, cluster: "cluster-6" },
-          B10: { id: "B10", kind: "building", archetype: "5x7", cols: 5, rows: 7, shops: 17, cluster: "cluster-6" },
-          B11: { id: "B11", kind: "building", archetype: "4x8", cols: 4, rows: 8, shops: 16, cluster: "cluster-6" },
-          B12: { id: "B12", kind: "building", archetype: "4x8", cols: 4, rows: 8, shops: 16, cluster: "cluster-6" },
-          B13: { id: "B13", kind: "building", archetype: "4x5", cols: 4, rows: 5, shops: 9,  cluster: "cluster-6" },
-          B14: { id: "B14", kind: "building", archetype: "4x5", cols: 4, rows: 5, shops: 10, cluster: "cluster-6" },
-          // Cluster D (4 blocks + B19 east strip)
-          B15: { id: "B15", kind: "building", archetype: "7x8", cols: 7, rows: 8, shops: 28, cluster: "street-4-D" },
-          B16: { id: "B16", kind: "building", archetype: "5x7", cols: 5, rows: 7, shops: 18, cluster: "street-4-D" },
-          B17: { id: "B17", kind: "building", archetype: "4x8", cols: 4, rows: 8, shops: 16, cluster: "street-4-D" },
-          B18: { id: "B18", kind: "building", archetype: "4x8", cols: 4, rows: 8, shops: 16, cluster: "street-4-D" },
-          B19: { id: "B19", kind: "building", archetype: "4x5", cols: 4, rows: 5, shops: 9,  cluster: "east-strip" }
+          B01: { id: "B01", kind: "building", cols: 7, rows: 8, shops: 28 }, B02: { id: "B02", kind: "building", cols: 5, rows: 7, shops: 17 },
+          B03: { id: "B03", kind: "building", cols: 4, rows: 8, shops: 16 }, B04: { id: "B04", kind: "building", cols: 4, rows: 5, shops: 9 },
+          B05: { id: "B05", kind: "building", cols: 7, rows: 8, shops: 28 }, B06: { id: "B06", kind: "building", cols: 5, rows: 7, shops: 17 },
+          B07: { id: "B07", kind: "building", cols: 4, rows: 8, shops: 16 }, B08: { id: "B08", kind: "building", cols: 4, rows: 5, shops: 9 },
+          B09: { id: "B09", kind: "building", cols: 7, rows: 8, shops: 28 }, B10: { id: "B10", kind: "building", cols: 5, rows: 7, shops: 17 },
+          B11: { id: "B11", kind: "building", cols: 4, rows: 8, shops: 16 }, B12: { id: "B12", kind: "building", cols: 4, rows: 8, shops: 16 },
+          B13: { id: "B13", kind: "building", cols: 4, rows: 5, shops: 9 },  B14: { id: "B14", kind: "building", cols: 4, rows: 5, shops: 10 },
+          B15: { id: "B15", kind: "building", cols: 7, rows: 8, shops: 28 }, B16: { id: "B16", kind: "building", cols: 5, rows: 7, shops: 18 },
+          B17: { id: "B17", kind: "building", cols: 4, rows: 8, shops: 16 }, B18: { id: "B18", kind: "building", cols: 4, rows: 8, shops: 16 },
+          B19: { id: "B19", kind: "building", cols: 4, rows: 5, shops: 9 }
         };
+        Object.values(blockDefs).forEach((b) => { b.width = b.cols * CS; b.depth = b.rows * CS; });
 
-        Object.values(blockDefs).forEach((b) => {
-          b.width = b.cols * CS;
-          b.depth = b.rows * CS;
-        });
-
-        const blueprints = [];
-        const alleys = [];
-        const sidewalks = [];
-        const streets = [];
-        const lamps = [];
-
+        const blueprints = [], alleys = [], sidewalks = [], streets = [], lamps = [];
         function packClusterGrid(name, gridRows, originX, originZ) {
           const colCount = gridRows[0].length;
           const colWidths = Array(colCount).fill(0);
           const rowDepths = gridRows.map((row) => {
             let maxD = 0;
-            row.forEach((id, c) => {
-              if (!id) return;
-              const b = blockDefs[id];
-              if (b.width > colWidths[c]) colWidths[c] = b.width;
-              if (b.depth > maxD) maxD = b.depth;
-            });
+            row.forEach((id, c) => { if (!id) return; const b = blockDefs[id]; if (b.width > colWidths[c]) colWidths[c] = b.width; if (b.depth > maxD) maxD = b.depth; });
             return maxD;
           });
-
           const totalW = colWidths.reduce((s, w) => s + w, 0) + (colCount - 1) * ALLEY;
           const totalD = rowDepths.reduce((s, d) => s + d, 0) + (gridRows.length - 1) * ALLEY;
-
           let curZ = originZ;
           for (let r = 0; r < gridRows.length; r++) {
             let curX = originX;
             for (let c = 0; c < colCount; c++) {
               const id = gridRows[r][c];
-              if (id) {
-                const b = blockDefs[id];
-                const gx = curX + colWidths[c] * 0.5;
-                const gz = curZ + rowDepths[r] * 0.5;
-                blueprints.push({ ...b, gx, gz });
-              }
+              if (id) { const b = blockDefs[id]; blueprints.push({ ...b, gx: curX + colWidths[c] * 0.5, gz: curZ + rowDepths[r] * 0.5 }); }
               curX += colWidths[c] + (c < colCount - 1 ? ALLEY : 0);
             }
             curZ += rowDepths[r] + (r < gridRows.length - 1 ? ALLEY : 0);
           }
-
           let ax = originX;
-          for (let c = 0; c < colCount - 1; c++) {
-            ax += colWidths[c];
-            alleys.push({
-              x: ax + ALLEY * 0.5,
-              z: originZ + totalD * 0.5,
-              w: ALLEY,
-              d: totalD + SW * 2
-            });
-            ax += ALLEY;
-          }
-
+          for (let c = 0; c < colCount - 1; c++) { ax += colWidths[c]; alleys.push({ x: ax + ALLEY * 0.5, z: originZ + totalD * 0.5, w: ALLEY, d: totalD + SW * 2 }); ax += ALLEY; }
           let az = originZ;
-          for (let r = 0; r < gridRows.length - 1; r++) {
-            az += rowDepths[r];
-            alleys.push({
-              x: originX + totalW * 0.5,
-              z: az + ALLEY * 0.5,
-              w: totalW + SW * 2,
-              d: ALLEY
-            });
-            az += ALLEY;
-          }
-
-          sidewalks.push({ x: originX + totalW * 0.5, z: originZ - SW * 0.5, w: totalW + SW * 2, d: SW });
-          sidewalks.push({ x: originX + totalW * 0.5, z: originZ + totalD + SW * 0.5, w: totalW + SW * 2, d: SW });
-          sidewalks.push({ x: originX - SW * 0.5, z: originZ + totalD * 0.5, w: SW, d: totalD });
-          sidewalks.push({ x: originX + totalW + SW * 0.5, z: originZ + totalD * 0.5, w: SW, d: totalD });
-
+          for (let r = 0; r < gridRows.length - 1; r++) { az += rowDepths[r]; alleys.push({ x: originX + totalW * 0.5, z: az + ALLEY * 0.5, w: totalW + SW * 2, d: ALLEY }); az += ALLEY; }
+          sidewalks.push({ x: originX + totalW * 0.5, z: originZ - SW * 0.5, w: totalW + SW * 2, d: SW }, { x: originX + totalW * 0.5, z: originZ + totalD + SW * 0.5, w: totalW + SW * 2, d: SW }, { x: originX - SW * 0.5, z: originZ + totalD * 0.5, w: SW, d: totalD }, { x: originX + totalW + SW * 0.5, z: originZ + totalD * 0.5, w: SW, d: totalD });
           const pad = SW * 0.5;
-          lamps.push(
-            [originX - pad, originZ - pad],
-            [originX + totalW + pad, originZ - pad],
-            [originX - pad, originZ + totalD + pad],
-            [originX + totalW + pad, originZ + totalD + pad]
-          );
-
-          return {
-            name,
-            minX: originX,
-            maxX: originX + totalW,
-            minZ: originZ,
-            maxZ: originZ + totalD,
-            outerMinX: originX - SW,
-            outerMaxX: originX + totalW + SW,
-            outerMinZ: originZ - SW,
-            outerMaxZ: originZ + totalD + SW,
-            width: totalW,
-            depth: totalD
-          };
+          lamps.push([originX - pad, originZ - pad], [originX + totalW + pad, originZ - pad], [originX - pad, originZ + totalD + pad], [originX + totalW + pad, originZ + totalD + pad]);
+          return { minX: originX, maxX: originX + totalW, minZ: originZ, maxZ: originZ + totalD, outerMinX: originX - SW, outerMaxX: originX + totalW + SW, outerMinZ: originZ - SW, outerMaxZ: originZ + totalD + SW };
         }
 
-        const clusterA = packClusterGrid("ClusterA", [["B01", "B02"], ["B03", "B04"]], -100, -100);
-        const clusterBOriginX = clusterA.outerMaxX + ST + SW;
-        const clusterB = packClusterGrid("ClusterB", [["B05", "B06"], ["B07", "B08"]], clusterBOriginX, -100);
-        const southClusterZ = Math.max(clusterA.outerMaxZ, clusterB.outerMaxZ) + ST + SW;
-        const clusterC = packClusterGrid("ClusterC", [["B09", "B10", "B11"], ["B12", "B13", "B14"]], -100, southClusterZ);
-        const clusterDOriginX = Math.max(clusterC.outerMaxX, clusterB.outerMinX - SW - ST) + ST + SW;
-        const clusterD = packClusterGrid("ClusterD", [["B15", "B16"], ["B17", "B18"]], clusterDOriginX, southClusterZ);
-
-        const b19X = clusterD.maxX + ALLEY + blockDefs.B19.width * 0.5;
-        const b19Z = clusterD.minZ + blockDefs.B19.depth * 0.5;
+        const cA = packClusterGrid("A", [["B01", "B02"], ["B03", "B04"]], -100, -100);
+        const cB = packClusterGrid("B", [["B05", "B06"], ["B07", "B08"]], cA.outerMaxX + ST + SW, -100);
+        const southZ = Math.max(cA.outerMaxZ, cB.outerMaxZ) + ST + SW;
+        const cC = packClusterGrid("C", [["B09", "B10", "B11"], ["B12", "B13", "B14"]], -100, southZ);
+        const cD = packClusterGrid("D", [["B15", "B16"], ["B17", "B18"]], Math.max(cC.outerMaxX, cB.outerMinX - SW - ST) + ST + SW, southZ);
+        const b19X = cD.maxX + ALLEY + blockDefs.B19.width * 0.5, b19Z = cD.minZ + blockDefs.B19.depth * 0.5;
         blueprints.push({ ...blockDefs.B19, gx: b19X, gz: b19Z });
-        alleys.push({ x: clusterD.maxX + ALLEY * 0.5, z: clusterD.minZ + blockDefs.B19.depth * 0.5, w: ALLEY, d: blockDefs.B19.depth + SW * 2 });
-        sidewalks.push({ x: b19X + SW * 0.5, z: clusterD.minZ - SW * 0.5, w: blockDefs.B19.width + SW, d: SW });
-        sidewalks.push({ x: b19X + SW * 0.5, z: clusterD.minZ + blockDefs.B19.depth + SW * 0.5, w: blockDefs.B19.width + SW, d: SW });
-        sidewalks.push({ x: clusterD.maxX + ALLEY + blockDefs.B19.width + SW * 0.5, z: b19Z, w: SW, d: blockDefs.B19.depth });
+        alleys.push({ x: cD.maxX + ALLEY * 0.5, z: b19Z, w: ALLEY, d: blockDefs.B19.depth + SW * 2 });
+        sidewalks.push({ x: b19X + SW * 0.5, z: cD.minZ - SW * 0.5, w: blockDefs.B19.width + SW, d: SW }, { x: b19X + SW * 0.5, z: cD.minZ + blockDefs.B19.depth + SW * 0.5, w: blockDefs.B19.width + SW, d: SW }, { x: cD.maxX + ALLEY + blockDefs.B19.width + SW * 0.5, z: b19Z, w: SW, d: blockDefs.B19.depth });
 
-        const cityMinX = Math.min(clusterA.outerMinX, clusterC.outerMinX);
-        const cityMaxX = Math.max(clusterB.outerMaxX, clusterD.outerMaxX, clusterD.maxX + ALLEY + blockDefs.B19.width + SW);
-        const cityMinZ = Math.min(clusterA.outerMinZ, clusterB.outerMinZ);
-        const cityMaxZ = Math.max(clusterC.outerMaxZ, clusterD.outerMaxZ);
+        const cityMinX = Math.min(cA.outerMinX, cC.outerMinX), cityMaxX = Math.max(cB.outerMaxX, cD.outerMaxX, cD.maxX + ALLEY + blockDefs.B19.width + SW);
+        const cityMinZ = Math.min(cA.outerMinZ, cB.outerMinZ), cityMaxZ = Math.max(cC.outerMaxZ, cD.outerMaxZ);
+        const hNorth = cityMinZ - ST * 0.5, hMid = Math.max(cA.outerMaxZ, cB.outerMaxZ) + ST * 0.5, hSouth = cityMaxZ + ST * 0.5;
+        const hSpan = (cityMaxX - cityMinX) + ST * 2, hCX = (cityMinX + cityMaxX) * 0.5;
+        [hNorth, hMid, hSouth].forEach((z) => streets.push({ orientation: "h", x: hCX, z, w: hSpan, d: ST }));
+        const vWest = cityMinX - ST * 0.5, vEast = cityMaxX + ST * 0.5, vSpan = (cityMaxZ - cityMinZ) + ST * 2, vCZ = (cityMinZ + cityMaxZ) * 0.5;
+        streets.push({ orientation: "v", x: vWest, z: vCZ, w: ST, d: vSpan }, { orientation: "v", x: cA.outerMaxX + ST * 0.5, z: (cityMinZ + hMid) * 0.5, w: ST, d: (hMid - cityMinZ) + ST }, { orientation: "v", x: cC.outerMaxX + ST * 0.5, z: (hMid + cityMaxZ) * 0.5, w: ST, d: (cityMaxZ - hMid) + ST }, { orientation: "v", x: vEast, z: vCZ, w: ST, d: vSpan });
 
-        const hStreetNorthZ = cityMinZ - ST * 0.5;
-        const hStreetMidZ = Math.max(clusterA.outerMaxZ, clusterB.outerMaxZ) + ST * 0.5;
-        const hStreetSouthZ = cityMaxZ + ST * 0.5;
-        const hStreetSpan = (cityMaxX - cityMinX) + ST * 2;
-        const hStreetCenterX = (cityMinX + cityMaxX) * 0.5;
+        blueprints.push(
+          { id: "G01", kind: "garden", gardenSize: "large", gx: hCX, gz: hNorth - ST * 0.5 - SW - 22, width: 76, depth: 44 },
+          { id: "G02", kind: "garden", gardenSize: "medium", gx: vEast + ST * 0.5 + SW + 23, gz: (cB.minZ + cB.maxZ) * 0.5, width: 46, depth: 56 },
+          { id: "G03", kind: "garden", gardenSize: "small", gx: vWest - ST * 0.5 - SW - 19, gz: (cA.minZ + cA.maxZ) * 0.5, width: 38, depth: 44 },
+          { id: "G04", kind: "garden", gardenSize: "small", gx: hCX, gz: hSouth + ST * 0.5 + SW + 18, width: 44, depth: 36 }
+        );
 
-        [hStreetNorthZ, hStreetMidZ, hStreetSouthZ].forEach((z) => {
-          streets.push({ orientation: "h", x: hStreetCenterX, z, w: hStreetSpan, d: ST });
-        });
-
-        const vStreetWestX = cityMinX - ST * 0.5;
-        const vStreetMidTopX = clusterA.outerMaxX + ST * 0.5;
-        const vStreetMidBotX = clusterC.outerMaxX + ST * 0.5;
-        const vStreetEastX = cityMaxX + ST * 0.5;
-        const vStreetSpan = (cityMaxZ - cityMinZ) + ST * 2;
-        const vStreetCenterZ = (cityMinZ + cityMaxZ) * 0.5;
-
-        streets.push({ orientation: "v", x: vStreetWestX, z: vStreetCenterZ, w: ST, d: vStreetSpan });
-        streets.push({ orientation: "v", x: vStreetMidTopX, z: (cityMinZ + hStreetMidZ) * 0.5, w: ST, d: (hStreetMidZ - cityMinZ) + ST });
-        streets.push({ orientation: "v", x: vStreetMidBotX, z: (hStreetMidZ + cityMaxZ) * 0.5, w: ST, d: (cityMaxZ - hStreetMidZ) + ST });
-        streets.push({ orientation: "v", x: vStreetEastX, z: vStreetCenterZ, w: ST, d: vStreetSpan });
-
-        const g01W = 76, g01D = 44;
-        blueprints.push({ id: "G01", kind: "garden", gardenSize: "large", label: "ساحة المدينة الكبرى", gx: hStreetCenterX, gz: hStreetNorthZ - ST * 0.5 - SW - g01D * 0.5, width: g01W, depth: g01D });
-        const g02W = 46, g02D = 56;
-        blueprints.push({ id: "G02", kind: "garden", gardenSize: "medium", label: "الساحة المتوسطة", gx: vStreetEastX + ST * 0.5 + SW + g02W * 0.5, gz: (clusterB.minZ + clusterB.maxZ) * 0.5, width: g02W, depth: g02D });
-        const g03W = 38, g03D = 44;
-        blueprints.push({ id: "G03", kind: "garden", gardenSize: "small", label: "ساحة النسيم الصغرى", gx: vStreetWestX - ST * 0.5 - SW - g03W * 0.5, gz: (clusterA.minZ + clusterA.maxZ) * 0.5, width: g03W, depth: g03D });
-        const g04W = 44, g04D = 36;
-        blueprints.push({ id: "G04", kind: "garden", gardenSize: "small", label: "ساحة الواحة الصغرى", gx: hStreetCenterX, gz: hStreetSouthZ + ST * 0.5 + SW + g04D * 0.5, width: g04W, depth: g04D });
-
+        let fMinX = Infinity, fMaxX = -Infinity, fMinZ = Infinity, fMaxZ = -Infinity;
+        blueprints.forEach((bp) => { const p = bp.kind === "garden" ? 1.2 : 0; fMinX = Math.min(fMinX, bp.gx - bp.width * 0.5 - p); fMaxX = Math.max(fMaxX, bp.gx + bp.width * 0.5 + p); fMinZ = Math.min(fMinZ, bp.gz - bp.depth * 0.5 - p); fMaxZ = Math.max(fMaxZ, bp.gz + bp.depth * 0.5 + p); });
+        streets.forEach((st) => { fMinX = Math.min(fMinX, st.x - st.w * 0.5); fMaxX = Math.max(fMaxX, st.x + st.w * 0.5); fMinZ = Math.min(fMinZ, st.z - st.d * 0.5); fMaxZ = Math.max(fMaxZ, st.z + st.d * 0.5); });
         const b04 = blueprints.find((b) => b.id === "B04");
-        const spawnX = b04 ? b04.gx : 0;
-        const spawnZ = hStreetMidZ;
-
-        let footMinX = Infinity, footMaxX = -Infinity, footMinZ = Infinity, footMaxZ = -Infinity;
-        blueprints.forEach((bp) => {
-          const pad = bp.kind === "garden" ? 1.2 : 0;
-          footMinX = Math.min(footMinX, bp.gx - bp.width * 0.5 - pad);
-          footMaxX = Math.max(footMaxX, bp.gx + bp.width * 0.5 + pad);
-          footMinZ = Math.min(footMinZ, bp.gz - bp.depth * 0.5 - pad);
-          footMaxZ = Math.max(footMaxZ, bp.gz + bp.depth * 0.5 + pad);
-        });
-        streets.forEach((st) => {
-          footMinX = Math.min(footMinX, st.x - st.w * 0.5);
-          footMaxX = Math.max(footMaxX, st.x + st.w * 0.5);
-          footMinZ = Math.min(footMinZ, st.z - st.d * 0.5);
-          footMaxZ = Math.max(footMaxZ, st.z + st.d * 0.5);
-        });
-
-        return {
-          blueprints, alleys, sidewalks, streets, lamps, spawnX, spawnZ,
-          cityMinX: footMinX, cityMaxX: footMaxX, cityMinZ: footMinZ, cityMaxZ: footMaxZ
-        };
+        return { blueprints, alleys, sidewalks, streets, lamps, spawnX: b04 ? b04.gx : 0, spawnZ: hMid, cityMinX: fMinX, cityMaxX: fMaxX, cityMinZ: fMinZ, cityMaxZ: fMaxZ };
       }
 
       const CITY_LAYOUT = computeCityLayout();
       const BLOCK_BLUEPRINTS = CITY_LAYOUT.blueprints;
-      const WALL_MARGIN = 10;
-      const WALL_THICKNESS = 1.4;
-      const WALL_HEIGHT = 5.2;
-      const CITY_BOUNDS = {
-        minX: CITY_LAYOUT.cityMinX - WALL_MARGIN,
-        maxX: CITY_LAYOUT.cityMaxX + WALL_MARGIN,
-        minZ: CITY_LAYOUT.cityMinZ - WALL_MARGIN,
-        maxZ: CITY_LAYOUT.cityMaxZ + WALL_MARGIN
-      };
-
-
-      // =========================================================================
-      // 2. APPLICATION STATE & ON-DEMAND PANEL STORE
-      // =========================================================================
+      const WALL_MARGIN = 10, WALL_THICKNESS = 1.4, WALL_HEIGHT = 5.2;
+      const CITY_BOUNDS = { minX: CITY_LAYOUT.cityMinX - WALL_MARGIN, maxX: CITY_LAYOUT.cityMaxX + WALL_MARGIN, minZ: CITY_LAYOUT.cityMinZ - WALL_MARGIN, maxZ: CITY_LAYOUT.cityMaxZ + WALL_MARGIN };
       const PRESET_STYLES = {
-        sky:   { bg: "#e0f2fe", accent: "#0284c7", text: "#0c4a6e" },
-        mint:  { bg: "#d1fae5", accent: "#059669", text: "#064e3b" },
-        amber: { bg: "#fef3c7", accent: "#d97706", text: "#78350f" },
-        rose:  { bg: "#ffe4e6", accent: "#e11d48", text: "#881337" }
+        sky: { bg: "#e0f2fe", accent: "#0284c7", text: "#0c4a6e" }, mint: { bg: "#d1fae5", accent: "#059669", text: "#064e3b" },
+        amber: { bg: "#fef3c7", accent: "#d97706", text: "#78350f" }, rose: { bg: "#ffe4e6", accent: "#e11d48", text: "#881337" }
       };
 
       const state = {
-        mode: "exterior", // "exterior" | "interior"
-        currentShopId: null,
+        mode: "exterior", currentShopId: null,
         playerPos: new THREE.Vector3(CITY_LAYOUT.spawnX, 1.75, CITY_LAYOUT.spawnZ),
-        yaw: 0,
-        pitch: 0,
-        otherPlayersOpacity: 1.0,
-        keys: Object.create(null),
-        isDraggingLook: false,
-        lastPointerX: 0,
-        lastPointerY: 0,
-        pointerDownPos: { x: 0, y: 0 },
-        activePrompt: null,
-        aimedPanel: null,
-        aimedDoor: null,
-        selectedPanel: null,
-        customPanels: new Map(),
-        loadedPanelTextures: new Map(),
-        loadedPanelsCount: 0,
-        activeBlocksCount: 0,
-        cycleElapsed: 0 // starts at bright midday (0..240s)
+        yaw: 0, pitch: 0, otherPlayersOpacity: 1.0, keys: Object.create(null),
+        isDraggingLook: false, lastPointerX: 0, lastPointerY: 0, pointerDownPos: { x: 0, y: 0 },
+        activePrompt: null, aimedPanel: null, aimedDoor: null, selectedPanel: null,
+        customPanels: new Map(), loadedPanelTextures: new Map(),
+        loadedPanelsCount: 0, activeBlocksCount: 0, cycleElapsed: 0,
+        // Director / CAD state
+        secretBuffer: "",
+        directorMode: false,
+        directorTool: "select",
+        drawStartPt: null,
+        selectedObj: null, // { kind: "building"|"custom", id: string }
+        customObjects: [],
+        buildingOverrides: {} // { [buildingId]: { dx, dy, dz, rotY, color, deleted } }
       };
 
       function mulberry32(seed) {
         let a = seed >>> 0;
-        return function () {
-          a |= 0;
-          a = (a + 0x6d2b79f5) | 0;
-          let t = Math.imul(a ^ (a >>> 15), 1 | a);
-          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-        };
+        return function () { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
       }
 
-      // =========================================================================
-      // 3. BUILD DETERMINISTIC WORLD DATA & SOLID COLLISION BOXES
-      // =========================================================================
-      const worldData = {
-        blocks: [],
-        shopsById: new Map(),
-        allPanelsMeta: new Map(),
-        solidBoxes: [] // { minX, maxX, minZ, maxZ, blockId, isGarden }
-      };
+      const worldData = { blocks: [], shopsById: new Map(), allPanelsMeta: new Map(), solidBoxes: [], buildingGroupsById: new Map() };
+
+      function computeDoorWorldPos(bldg) {
+        const half = bldg.size * 0.5, off = half + 0.1;
+        if (bldg.facing === "south") return new THREE.Vector3(bldg.x, 1.3, bldg.z + off);
+        if (bldg.facing === "north") return new THREE.Vector3(bldg.x, 1.3, bldg.z - off);
+        if (bldg.facing === "east")  return new THREE.Vector3(bldg.x + off, 1.3, bldg.z);
+        return new THREE.Vector3(bldg.x - off, 1.3, bldg.z);
+      }
+
+      function buildShopPanelsMeta(shopId) {
+        const list = [];
+        for (let i = 1; i <= CITY_SPECS.interiorWallPanelsPerShop; i++) {
+          const key = `SHOP_${shopId}_WALL_${i}`;
+          const meta = { key, scope: "interior", shopId, zone: "wall", index: i, label: `لوحة جدار #${i} — محل #${shopId}` };
+          list.push(meta); worldData.allPanelsMeta.set(key, meta);
+        }
+        for (let i = 1; i <= CITY_SPECS.interiorCeilingPanelsPerShop; i++) {
+          const key = `SHOP_${shopId}_CEIL_${i}`;
+          const meta = { key, scope: "interior", shopId, zone: "ceiling", index: i, label: `لوحة سقف #${i} — محل #${shopId}` };
+          list.push(meta); worldData.allPanelsMeta.set(key, meta);
+        }
+        return list;
+      }
 
       function buildWorldMetadata() {
-        let shopCounter = 0;
-        let buildingCounter = 0;
+        let shopCounter = 0, buildingCounter = 0;
         const rng = mulberry32(20261216);
-
-        const cleanPalette = [
-          "#f8fafc", "#e0f2fe", "#fef3c7", "#dcfce7",
-          "#fce7f3", "#e0e7ff", "#ffedd5", "#ccfbf1"
-        ];
+        const cleanPalette = ["#f8fafc", "#e0f2fe", "#fef3c7", "#dcfce7", "#fce7f3", "#e0e7ff", "#ffedd5", "#ccfbf1"];
         const trimPalette = ["#0284c7", "#0d9488", "#4f46e5", "#d97706", "#334155", "#e11d48"];
-
-        worldData.blocks = [];
-        worldData.shopsById.clear();
-        worldData.allPanelsMeta.clear();
-        worldData.solidBoxes = [];
 
         for (const bp of BLOCK_BLUEPRINTS) {
           if (bp.kind === "garden") {
-            // Large green-area blocks stay open: a public plaza/square (ساحة), not apartment towers.
-            const hw = bp.width * 0.5;
-            const hd = bp.depth * 0.5;
-            worldData.solidBoxes.push({
-              minX: bp.gx - hw,
-              maxX: bp.gx + hw,
-              minZ: bp.gz - hd,
-              maxZ: bp.gz + hd,
-              blockId: bp.id,
-              isGarden: true
-            });
+            const hw = bp.width * 0.5, hd = bp.depth * 0.5;
+            worldData.solidBoxes.push({ minX: bp.gx - hw, maxX: bp.gx + hw, minZ: bp.gz - hd, maxZ: bp.gz + hd, isGarden: true });
             worldData.blocks.push({ ...bp, buildings: [], group: null, built: false });
             continue;
           }
-
-          const cellSize = CITY_SPECS.cellSize;
-          const totalW = bp.cols * cellSize;
-          const totalD = bp.rows * cellSize;
-          const startX = bp.gx - totalW / 2 + cellSize / 2;
-          const startZ = bp.gz - totalD / 2 + cellSize / 2;
-
-          // Solid collision box for the entire block footprint
-          worldData.solidBoxes.push({
-            minX: bp.gx - totalW * 0.5,
-            maxX: bp.gx + totalW * 0.5,
-            minZ: bp.gz - totalD * 0.5,
-            maxZ: bp.gz + totalD * 0.5,
-            blockId: bp.id,
-            isGarden: false
-          });
-
-          const totalCells = bp.cols * bp.rows;
-          const indices = Array.from({ length: totalCells }, (_, i) => i);
-          for (let i = indices.length - 1; i > 0; i--) {
-            const j = Math.floor(rng() * (i + 1));
-            [indices[i], indices[j]] = [indices[j], indices[i]];
-          }
+          const CS = CITY_SPECS.cellSize, totalW = bp.cols * CS, totalD = bp.rows * CS;
+          const startX = bp.gx - totalW / 2 + CS / 2, startZ = bp.gz - totalD / 2 + CS / 2;
+          const indices = Array.from({ length: bp.cols * bp.rows }, (_, i) => i);
+          for (let i = indices.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [indices[i], indices[j]] = [indices[j], indices[i]]; }
           const shopCellSet = new Set(indices.slice(0, bp.shops));
 
           const buildings = [];
           for (let r = 0; r < bp.rows; r++) {
             for (let c = 0; c < bp.cols; c++) {
               buildingCounter++;
-              const idx = r * bp.cols + c;
-              const isShop = shopCellSet.has(idx);
-              let shopId = null;
-              if (isShop) {
-                shopCounter++;
-                shopId = shopCounter;
-              }
-
+              const isShop = shopCellSet.has(r * bp.cols + c);
+              const shopId = isShop ? ++shopCounter : null;
               let facing = "south";
-              const distTop = r;
-              const distBottom = bp.rows - 1 - r;
-              const distLeft = c;
-              const distRight = bp.cols - 1 - c;
-              const minEdge = Math.min(distTop, distBottom, distLeft, distRight);
-              if (minEdge === distBottom) facing = "south";
-              else if (minEdge === distTop) facing = "north";
-              else if (minEdge === distRight) facing = "east";
-              else facing = "west";
-
-              const bx = startX + c * cellSize;
-              const bz = startZ + r * cellSize;
-              const height = isShop ? 6.6 : 6.4 + Math.floor(rng() * 4) * 1.4;
-              const wallColor = cleanPalette[Math.floor(rng() * cleanPalette.length)];
-              const trimColor = trimPalette[Math.floor(rng() * trimPalette.length)];
-
-              // Add per-building solid collision box for double-layer wall protection
-              const half = cellSize * 0.5;
-              worldData.solidBoxes.push({
-                minX: bx - half,
-                maxX: bx + half,
-                minZ: bz - half,
-                maxZ: bz + half,
-                blockId: bp.id,
-                isGarden: false
-              });
-
+              const minEdge = Math.min(r, bp.rows - 1 - r, c, bp.cols - 1 - c);
+              if (minEdge === bp.rows - 1 - r) facing = "south"; else if (minEdge === r) facing = "north"; else if (minEdge === bp.cols - 1 - c) facing = "east"; else facing = "west";
+              const bx = startX + c * CS, bz = startZ + r * CS, half = CS * 0.5;
               const alleyPanels = [];
               for (let p = 0; p < CITY_SPECS.alleyExteriorPanelsPerBuilding; p++) {
                 const panelId = `ALLEY_${bp.id}_B${buildingCounter}_P${p + 1}`;
-                const meta = {
-                  key: panelId,
-                  scope: "exterior",
-                  blockId: bp.id,
-                  buildingIndex: buildingCounter,
-                  slotIndex: p + 1,
-                  label: `لوحة زقاق #${p + 1} — مبنى ${buildingCounter} (${bp.id})`
-                };
-                alleyPanels.push(meta);
-                worldData.allPanelsMeta.set(panelId, meta);
+                const meta = { key: panelId, scope: "exterior", blockId: bp.id, label: `لوحة زقاق #${p + 1} — مبنى ${buildingCounter}` };
+                alleyPanels.push(meta); worldData.allPanelsMeta.set(panelId, meta);
               }
-
               const bldg = {
-                id: `B_${buildingCounter}`,
-                blockId: bp.id,
-                x: bx,
-                z: bz,
-                size: cellSize,
-                height,
-                facing,
-                isShop,
-                shopId,
-                wallColor,
-                trimColor,
-                hasWindows: true,
+                id: `B_${buildingCounter}`, blockId: bp.id, x: bx, z: bz, size: CS,
+                height: isShop ? 6.6 : 6.4 + Math.floor(rng() * 4) * 1.4,
+                facing, isShop, shopId,
+                wallColor: cleanPalette[Math.floor(rng() * cleanPalette.length)],
+                trimColor: trimPalette[Math.floor(rng() * trimPalette.length)],
                 alleyPanels
               };
               buildings.push(bldg);
-
-              if (isShop) {
-                worldData.shopsById.set(shopId, {
-                  shopId,
-                  blockId: bp.id,
-                  buildingId: bldg.id,
-                  doorWorldPos: computeDoorWorldPos(bldg),
-                  doorFacing: facing,
-                  interiorGroup: null,
-                  panelMeshes: new Map(),
-                  panelMetaList: buildShopPanelsMeta(shopId)
-                });
-              }
+              worldData.solidBoxes.push({ minX: bx - half, maxX: bx + half, minZ: bz - half, maxZ: bz + half, buildingId: bldg.id });
+              if (isShop) worldData.shopsById.set(shopId, { shopId, blockId: bp.id, buildingId: bldg.id, doorWorldPos: computeDoorWorldPos(bldg), doorFacing: facing, interiorGroup: null, panelMeshes: new Map(), panelMetaList: buildShopPanelsMeta(shopId) });
             }
           }
-
           worldData.blocks.push({ ...bp, width: totalW, depth: totalD, buildings, group: null, built: false });
         }
       }
 
-      function computeDoorWorldPos(bldg) {
-        const half = bldg.size * 0.5;
-        const offset = half + 0.1;
-        if (bldg.facing === "south") return new THREE.Vector3(bldg.x, 1.3, bldg.z + offset);
-        if (bldg.facing === "north") return new THREE.Vector3(bldg.x, 1.3, bldg.z - offset);
-        if (bldg.facing === "east")  return new THREE.Vector3(bldg.x + offset, 1.3, bldg.z);
-        return new THREE.Vector3(bldg.x - offset, 1.3, bldg.z);
-      }
-
-      function buildShopPanelsMeta(shopId) {
-        const list = [];
-        for (let i = 1; i <= CITY_SPECS.interiorWallPanelsPerShop; i++) {
-          const wallZone = i <= 34 ? "الجدار الأيسر" : i <= 67 ? "الجدار الخلفي" : "الجدار الأيمن";
-          const key = `SHOP_${shopId}_WALL_${i}`;
-          const meta = { key, scope: "interior", shopId, zone: "wall", index: i, label: `لوحة جدار #${i} (${wallZone}) — محل #${shopId}` };
-          list.push(meta);
-          worldData.allPanelsMeta.set(key, meta);
-        }
-        for (let i = 1; i <= CITY_SPECS.interiorCeilingPanelsPerShop; i++) {
-          const key = `SHOP_${shopId}_CEIL_${i}`;
-          const meta = { key, scope: "interior", shopId, zone: "ceiling", index: i, label: `لوحة سقف #${i} — محل #${shopId}` };
-          list.push(meta);
-          worldData.allPanelsMeta.set(key, meta);
-        }
-        return list;
-      }
-
       buildWorldMetadata();
-
-
-
       worldData.solidBoxes.push(
-        { minX: CITY_BOUNDS.minX - WALL_THICKNESS, maxX: CITY_BOUNDS.maxX + WALL_THICKNESS, minZ: CITY_BOUNDS.minZ - WALL_THICKNESS, maxZ: CITY_BOUNDS.minZ, blockId: "WALL_N", isGarden: false },
-        { minX: CITY_BOUNDS.minX - WALL_THICKNESS, maxX: CITY_BOUNDS.maxX + WALL_THICKNESS, minZ: CITY_BOUNDS.maxZ, maxZ: CITY_BOUNDS.maxZ + WALL_THICKNESS, blockId: "WALL_S", isGarden: false },
-        { minX: CITY_BOUNDS.minX - WALL_THICKNESS, maxX: CITY_BOUNDS.minX, minZ: CITY_BOUNDS.minZ - WALL_THICKNESS, maxZ: CITY_BOUNDS.maxZ + WALL_THICKNESS, blockId: "WALL_W", isGarden: false },
-        { minX: CITY_BOUNDS.maxX, maxX: CITY_BOUNDS.maxX + WALL_THICKNESS, minZ: CITY_BOUNDS.minZ - WALL_THICKNESS, maxZ: CITY_BOUNDS.maxZ + WALL_THICKNESS, blockId: "WALL_E", isGarden: false }
+        { minX: CITY_BOUNDS.minX - WALL_THICKNESS, maxX: CITY_BOUNDS.maxX + WALL_THICKNESS, minZ: CITY_BOUNDS.minZ - WALL_THICKNESS, maxZ: CITY_BOUNDS.minZ },
+        { minX: CITY_BOUNDS.minX - WALL_THICKNESS, maxX: CITY_BOUNDS.maxX + WALL_THICKNESS, minZ: CITY_BOUNDS.maxZ, maxZ: CITY_BOUNDS.maxZ + WALL_THICKNESS },
+        { minX: CITY_BOUNDS.minX - WALL_THICKNESS, maxX: CITY_BOUNDS.minX, minZ: CITY_BOUNDS.minZ - WALL_THICKNESS, maxZ: CITY_BOUNDS.maxZ + WALL_THICKNESS },
+        { minX: CITY_BOUNDS.maxX, maxX: CITY_BOUNDS.maxX + WALL_THICKNESS, minZ: CITY_BOUNDS.minZ - WALL_THICKNESS, maxZ: CITY_BOUNDS.maxZ + WALL_THICKNESS }
       );
 
-      // =========================================================================
-      // 4. THREE.JS SCENE — HIGH CLARITY, ZERO BLUR & DYNAMIC DAY/NIGHT CYCLE
-      // =========================================================================
       const canvas = document.getElementById("scene-canvas");
-      const renderer = new THREE.WebGLRenderer({
-        canvas,
-        antialias: true,
-        powerPreference: "high-performance"
-      });
-      // Crisp pixel ratio for sharp visuals without blur
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
       renderer.setSize(window.innerWidth, window.innerHeight);
       renderer.outputEncoding = THREE.sRGBEncoding;
@@ -759,1273 +474,671 @@
       renderer.toneMappingExposure = 1.06;
 
       const maxAnisotropy = renderer.capabilities.getMaxAnisotropy ? renderer.capabilities.getMaxAnisotropy() : 4;
-
       const scene = new THREE.Scene();
-      // No fog so graphics stay crystal clear and sharp at every distance
-      scene.fog = null;
       scene.background = new THREE.Color(0xbce0fd);
 
-      const exteriorRoot = new THREE.Group();
-      exteriorRoot.name = "ExteriorRoot";
-      scene.add(exteriorRoot);
+      const exteriorRoot = new THREE.Group(); scene.add(exteriorRoot);
+      const interiorRoot = new THREE.Group(); interiorRoot.visible = false; scene.add(interiorRoot);
+      const customRoot = new THREE.Group(); customRoot.name = "DirectorCustomRoot"; scene.add(customRoot);
 
-      const interiorRoot = new THREE.Group();
-      interiorRoot.name = "InteriorRoot";
-      interiorRoot.visible = false;
-      scene.add(interiorRoot);
+      // CAD live preview line/box for drawing walls
+      const previewMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.48 });
+      const previewMesh = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), previewMat);
+      previewMesh.visible = false;
+      scene.add(previewMesh);
 
       const camera = new THREE.PerspectiveCamera(68, window.innerWidth / window.innerHeight, 0.15, 420);
       camera.rotation.order = "YXZ";
 
-      // Dynamic Day / Night lighting rigs
-      const hemiLight = new THREE.HemisphereLight(0xffffff, 0xcbd5e1, 1.0);
-      hemiLight.position.set(0, 90, 0);
-      scene.add(hemiLight);
+      const hemiLight = new THREE.HemisphereLight(0xffffff, 0xcbd5e1, 1.0); scene.add(hemiLight);
+      const dirLight = new THREE.DirectionalLight(0xfffbeb, 0.9); dirLight.position.set(60, 110, 50); scene.add(dirLight);
+      const fillLight = new THREE.DirectionalLight(0xe0f2fe, 0.42); fillLight.position.set(-55, 45, -45); scene.add(fillLight);
 
-      const dirLight = new THREE.DirectionalLight(0xfffbeb, 0.9);
-      dirLight.position.set(60, 110, 50);
-      scene.add(dirLight);
-
-      const fillLight = new THREE.DirectionalLight(0xe0f2fe, 0.42);
-      fillLight.position.set(-55, 45, -45);
-      scene.add(fillLight);
-
-      // Visual sun / moon indicator sphere orbiting the sky
-      const sunMesh = new THREE.Mesh(
-        new THREE.SphereGeometry(7.5, 16, 16),
-        new THREE.MeshBasicMaterial({ color: 0xfff3b0 })
-      );
+      const sunMesh = new THREE.Mesh(new THREE.SphereGeometry(7.5, 16, 16), new THREE.MeshBasicMaterial({ color: 0xfff3b0 }));
       exteriorRoot.add(sunMesh);
 
       const lampPoleMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.5, metalness: 0.4 });
-      const lampHeadMat = new THREE.MeshStandardMaterial({
-        color: 0xfff6d8,
-        roughness: 0.25,
-        emissive: 0xffdf8a,
-        emissiveIntensity: 0.4
-      });
+      const lampHeadMat = new THREE.MeshStandardMaterial({ color: 0xfff6d8, roughness: 0.25, emissive: 0xffdf8a, emissiveIntensity: 0.4 });
       function addStreetLamp(x, z) {
-        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.11, 3.4, 8), lampPoleMat);
-        pole.position.set(x, 1.7, z);
-        const arm = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.08, 0.08), lampPoleMat);
-        arm.position.set(x, 3.3, z);
-        const head = new THREE.Mesh(new THREE.SphereGeometry(0.24, 10, 8), lampHeadMat);
-        head.position.set(x, 3.3, z);
+        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.11, 3.4, 8), lampPoleMat); pole.position.set(x, 1.7, z);
+        const arm = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.08, 0.08), lampPoleMat); arm.position.set(x, 3.3, z);
+        const head = new THREE.Mesh(new THREE.SphereGeometry(0.24, 10, 8), lampHeadMat); head.position.set(x, 3.3, z);
         exteriorRoot.add(pole, arm, head);
       }
 
-      // Smooth Day (2 min) / Night (2 min) gradual color & light cycle
-      const skyDayColor = new THREE.Color(0xbce0fd);
-      const skySunsetColor = new THREE.Color(0xfbbf72);
-      const skyNightColor = new THREE.Color(0x0b1630);
-
-      const sunDayColor = new THREE.Color(0xfffbeb);
-      const sunSunsetColor = new THREE.Color(0xff9f43);
-      const sunNightColor = new THREE.Color(0x93c5fd);
-
-      const hemiSkyDay = new THREE.Color(0xffffff);
-      const hemiSkyNight = new THREE.Color(0x1e3a8a);
-      const hemiGroundDay = new THREE.Color(0xcbd5e1);
-      const hemiGroundNight = new THREE.Color(0x0f172a);
-
+      const skyDayColor = new THREE.Color(0xbce0fd), skySunsetColor = new THREE.Color(0xfbbf72), skyNightColor = new THREE.Color(0x0b1630);
+      const sunDayColor = new THREE.Color(0xfffbeb), sunSunsetColor = new THREE.Color(0xff9f43), sunNightColor = new THREE.Color(0x93c5fd);
+      const hemiSkyDay = new THREE.Color(0xffffff), hemiSkyNight = new THREE.Color(0x1e3a8a);
+      const hemiGroundDay = new THREE.Color(0xcbd5e1), hemiGroundNight = new THREE.Color(0x0f172a);
       const statTimeEl = document.getElementById("stat-time");
 
       function updateDayNightCycle(dt) {
-        const totalCycle = CITY_SPECS.dayDurationSec + CITY_SPECS.nightDurationSec; // 240s
-        state.cycleElapsed = (state.cycleElapsed + dt) % totalCycle;
-        const phase = state.cycleElapsed / totalCycle; // 0..1
-        // 0.0 = midday, 0.25 = sunset, 0.5 = midnight, 0.75 = sunrise
-        const angle = phase * Math.PI * 2;
-        const daylight = Math.cos(angle); // +1 midday, 0 horizon, -1 midnight
-        const tDay = Math.max(0, Math.min(1, (daylight + 1) * 0.5)); // 0 night -> 1 day
-        const tSunset = Math.exp(-Math.pow(daylight * 3.8, 2)); // peak near horizon
-
-        // Position sun / moon in a wide arc over the city
-        const orbitR = 230;
-        sunMesh.position.set(
-          Math.sin(angle) * orbitR,
-          Math.max(12, Math.cos(angle) * 165),
-          -140
-        );
+        const total = CITY_SPECS.dayDurationSec + CITY_SPECS.nightDurationSec;
+        state.cycleElapsed = (state.cycleElapsed + dt) % total;
+        const angle = (state.cycleElapsed / total) * Math.PI * 2;
+        const daylight = Math.cos(angle);
+        const tDay = Math.max(0, Math.min(1, (daylight + 1) * 0.5));
+        const tSunset = Math.exp(-Math.pow(daylight * 3.8, 2));
+        sunMesh.position.set(Math.sin(angle) * 230, Math.max(12, Math.cos(angle) * 165), -140);
         sunMesh.material.color.copy(sunDayColor).lerp(sunNightColor, 1 - tDay);
-
         if (state.mode === "exterior") {
-          const curSky = new THREE.Color().copy(skyNightColor).lerp(skyDayColor, tDay);
-          curSky.lerp(skySunsetColor, tSunset * 0.65);
-          scene.background.copy(curSky);
-
+          scene.background.copy(skyNightColor).lerp(skyDayColor, tDay).lerp(skySunsetColor, tSunset * 0.65);
           hemiLight.color.copy(hemiSkyNight).lerp(hemiSkyDay, tDay);
           hemiLight.groundColor.copy(hemiGroundNight).lerp(hemiGroundDay, tDay);
           hemiLight.intensity = 0.28 + tDay * 0.78;
-
           dirLight.color.copy(sunNightColor).lerp(sunDayColor, tDay).lerp(sunSunsetColor, tSunset * 0.5);
           dirLight.intensity = 0.22 + tDay * 0.72;
-          dirLight.position.set(Math.sin(angle) * 80, 25 + Math.abs(Math.cos(angle)) * 85, 50);
-
-          fillLight.intensity = 0.14 + tDay * 0.30;
-
-          // Street lamps glow brightest at night and dim smoothly during the day
           lampHeadMat.emissiveIntensity = 0.25 + (1 - tDay) * 1.65;
-        } else {
-          // Inside shops: steady crisp interior lighting independent of night outside
-          scene.background.setHex(0xe2e8f0);
-          hemiLight.color.setHex(0xffffff);
-          hemiLight.groundColor.setHex(0xcbd5e1);
-          hemiLight.intensity = 1.05;
-          dirLight.color.setHex(0xfffbeb);
-          dirLight.intensity = 0.72;
-          fillLight.intensity = 0.45;
         }
-
-        // Update Arabic time badge in HUD
         if (statTimeEl) {
-          if (daylight > 0.22) {
-            statTimeEl.textContent = "نهار ☀️";
-            statTimeEl.className = "text-amber-600";
-          } else if (daylight > -0.22) {
-            statTimeEl.textContent = Math.sin(angle) > 0 ? "غروب 🌅" : "شروق 🌄";
-            statTimeEl.className = "text-orange-600";
-          } else {
-            statTimeEl.textContent = "ليل 🌙";
-            statTimeEl.className = "text-indigo-700";
-          }
+          if (daylight > 0.22) { statTimeEl.textContent = "نهار ☀️"; statTimeEl.className = "text-amber-600"; }
+          else if (daylight > -0.22) { statTimeEl.textContent = Math.sin(angle) > 0 ? "غروب 🌅" : "شروق 🌄"; statTimeEl.className = "text-orange-600"; }
+          else { statTimeEl.textContent = "ليل 🌙"; statTimeEl.className = "text-indigo-700"; }
         }
       }
 
-      // Colored Asphalt Streets, Colored Sidewalks, Connected Sidewalk-Free Alleys & Grass
+      function isInsideBoundaryWall(x, z, pad = 0) { return x >= CITY_BOUNDS.minX - pad && x <= CITY_BOUNDS.maxX + pad && z >= CITY_BOUNDS.minZ - pad && z <= CITY_BOUNDS.maxZ + pad; }
+
+      const groundPlaneMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(CITY_BOUNDS.maxX - CITY_BOUNDS.minX, CITY_BOUNDS.maxZ - CITY_BOUNDS.minZ),
+        new THREE.MeshStandardMaterial({ color: 0x458223, roughness: 0.88 })
+      );
+      groundPlaneMesh.rotation.x = -Math.PI / 2;
+      groundPlaneMesh.position.set((CITY_BOUNDS.minX + CITY_BOUNDS.maxX) * 0.5, 0.005, (CITY_BOUNDS.minZ + CITY_BOUNDS.maxZ) * 0.5);
+      exteriorRoot.add(groundPlaneMesh);
+
       function buildCityGroundAndStreets() {
-        const grassMat = new THREE.MeshStandardMaterial({ color: 0x458223, roughness: 0.88, metalness: 0.02 });
-        const innerW = CITY_BOUNDS.maxX - CITY_BOUNDS.minX;
-        const innerD = CITY_BOUNDS.maxZ - CITY_BOUNDS.minZ;
-        const grassGround = new THREE.Mesh(new THREE.PlaneGeometry(innerW, innerD), grassMat);
-        grassGround.rotation.x = -Math.PI / 2;
-        grassGround.position.set((CITY_BOUNDS.minX + CITY_BOUNDS.maxX) * 0.5, 0.005, (CITY_BOUNDS.minZ + CITY_BOUNDS.maxZ) * 0.5);
-        exteriorRoot.add(grassGround);
-
-        const vergeMat = new THREE.MeshStandardMaterial({ color: 0x3b731d, roughness: 0.85, metalness: 0.02 });
-        for (const st of CITY_LAYOUT.streets) {
-          if (st.orientation === "h") {
-            const vergeNorth = new THREE.Mesh(new THREE.BoxGeometry(st.w, 0.015, 0.45), vergeMat);
-            vergeNorth.position.set(st.x, 0.012, st.z - st.d * 0.5 - 0.22);
-            const vergeSouth = new THREE.Mesh(new THREE.BoxGeometry(st.w, 0.015, 0.45), vergeMat);
-            vergeSouth.position.set(st.x, 0.012, st.z + st.d * 0.5 + 0.22);
-            exteriorRoot.add(vergeNorth, vergeSouth);
-          } else {
-            const vergeWest = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.015, st.d), vergeMat);
-            vergeWest.position.set(st.x - st.w * 0.5 - 0.22, 0.012, st.z);
-            const vergeEast = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.015, st.d), vergeMat);
-            vergeEast.position.set(st.x + st.w * 0.5 + 0.22, 0.012, st.z);
-            exteriorRoot.add(vergeWest, vergeEast);
-          }
+        const alleyMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.82 });
+        const streetMat = new THREE.MeshStandardMaterial({ color: 0x273244, roughness: 0.76 });
+        const sidewalkMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.7 });
+        const laneMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, roughness: 0.45 });
+        for (const al of CITY_LAYOUT.alleys) if (isInsideBoundaryWall(al.x, al.z, 2)) { const m = new THREE.Mesh(new THREE.BoxGeometry(al.w, 0.03, al.d), alleyMat); m.position.set(al.x, 0.025, al.z); exteriorRoot.add(m); }
+        for (const st of CITY_LAYOUT.streets) if (isInsideBoundaryWall(st.x, st.z, 2)) {
+          const road = new THREE.Mesh(new THREE.BoxGeometry(st.w, 0.04, st.d), streetMat); road.position.set(st.x, 0.03, st.z); exteriorRoot.add(road);
+          if (st.orientation === "h") { for (let x = st.x - st.w * 0.5 + 8; x <= st.x + st.w * 0.5 - 8; x += 14) { const s = new THREE.Mesh(new THREE.BoxGeometry(6.5, 0.06, 0.24), laneMat); s.position.set(x, 0.045, st.z); exteriorRoot.add(s); } }
+          else { for (let z = st.z - st.d * 0.5 + 8; z <= st.z + st.d * 0.5 - 8; z += 14) { const s = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.06, 6.5), laneMat); s.position.set(st.x, 0.045, z); exteriorRoot.add(s); } }
         }
-
-        const alleyMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.82, metalness: 0.04 });
-        const streetMat = new THREE.MeshStandardMaterial({ color: 0x273244, roughness: 0.76, metalness: 0.06 });
-        const sidewalkMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.7, metalness: 0.05 });
-        const laneMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, roughness: 0.45, metalness: 0.05 });
-
-        for (const al of CITY_LAYOUT.alleys) {
-          if (!isInsideBoundaryWall(al.x, al.z, 2)) continue;
-          const mesh = new THREE.Mesh(new THREE.BoxGeometry(al.w, 0.03, al.d), alleyMat);
-          mesh.position.set(al.x, 0.025, al.z);
-          exteriorRoot.add(mesh);
-        }
-
-        for (const st of CITY_LAYOUT.streets) {
-          if (!isInsideBoundaryWall(st.x, st.z, 2)) continue;
-          const road = new THREE.Mesh(new THREE.BoxGeometry(st.w, 0.04, st.d), streetMat);
-          road.position.set(st.x, 0.03, st.z);
-          exteriorRoot.add(road);
-
-          if (st.orientation === "h") {
-            const startX = st.x - st.w * 0.5 + 8;
-            const endX = st.x + st.w * 0.5 - 8;
-            for (let x = startX; x <= endX; x += 14) {
-              const stripe = new THREE.Mesh(new THREE.BoxGeometry(6.5, 0.06, 0.24), laneMat);
-              stripe.position.set(x, 0.045, st.z);
-              exteriorRoot.add(stripe);
-            }
-          } else {
-            const startZ = st.z - st.d * 0.5 + 8;
-            const endZ = st.z + st.d * 0.5 - 8;
-            for (let z = startZ; z <= endZ; z += 14) {
-              const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.06, 6.5), laneMat);
-              stripe.position.set(st.x, 0.045, z);
-              exteriorRoot.add(stripe);
-            }
-          }
-        }
-
-        for (const sw of CITY_LAYOUT.sidewalks) {
-          if (!isInsideBoundaryWall(sw.x, sw.z, 2)) continue;
-          const mesh = new THREE.Mesh(new THREE.BoxGeometry(sw.w, 0.06, sw.d), sidewalkMat);
-          mesh.position.set(sw.x, 0.04, sw.z);
-          exteriorRoot.add(mesh);
-        }
-
-        for (const [lx, lz] of CITY_LAYOUT.lamps) {
-          if (!isInsideBoundaryWall(lx, lz, 0.5)) continue;
-          addStreetLamp(lx, lz);
-        }
+        for (const sw of CITY_LAYOUT.sidewalks) if (isInsideBoundaryWall(sw.x, sw.z, 2)) { const m = new THREE.Mesh(new THREE.BoxGeometry(sw.w, 0.06, sw.d), sidewalkMat); m.position.set(sw.x, 0.04, sw.z); exteriorRoot.add(m); }
+        for (const [lx, lz] of CITY_LAYOUT.lamps) if (isInsideBoundaryWall(lx, lz, 0.5)) addStreetLamp(lx, lz);
       }
 
       function buildCityBoundaryWall() {
-        const brickMat = new THREE.MeshStandardMaterial({ color: 0x9a3b2e, roughness: 0.78, metalness: 0.03 });
-        const capMat = new THREE.MeshStandardMaterial({ color: 0x5c2318, roughness: 0.68, metalness: 0.05 });
-
-        function addWallSegment(cx, cz, w, d) {
-          const body = new THREE.Mesh(new THREE.BoxGeometry(w, WALL_HEIGHT, d), brickMat);
-          body.position.set(cx, WALL_HEIGHT * 0.5, cz);
-          exteriorRoot.add(body);
-          const cap = new THREE.Mesh(new THREE.BoxGeometry(w + 0.3, 0.3, d + 0.3), capMat);
-          cap.position.set(cx, WALL_HEIGHT + 0.15, cz);
-          exteriorRoot.add(cap);
+        const brickMat = new THREE.MeshStandardMaterial({ color: 0x9a3b2e, roughness: 0.78 });
+        const capMat = new THREE.MeshStandardMaterial({ color: 0x5c2318, roughness: 0.68 });
+        function addSeg(cx, cz, w, d) {
+          const b = new THREE.Mesh(new THREE.BoxGeometry(w, WALL_HEIGHT, d), brickMat); b.position.set(cx, WALL_HEIGHT * 0.5, cz);
+          const c = new THREE.Mesh(new THREE.BoxGeometry(w + 0.3, 0.3, d + 0.3), capMat); c.position.set(cx, WALL_HEIGHT + 0.15, cz);
+          exteriorRoot.add(b, c);
         }
-
-        const fullW = (CITY_BOUNDS.maxX - CITY_BOUNDS.minX) + WALL_THICKNESS * 2;
-        const fullD = (CITY_BOUNDS.maxZ - CITY_BOUNDS.minZ) + WALL_THICKNESS * 2;
-        const cxMid = (CITY_BOUNDS.minX + CITY_BOUNDS.maxX) * 0.5;
-        const czMid = (CITY_BOUNDS.minZ + CITY_BOUNDS.maxZ) * 0.5;
-
-        addWallSegment(cxMid, CITY_BOUNDS.minZ - WALL_THICKNESS * 0.5, fullW, WALL_THICKNESS);
-        addWallSegment(cxMid, CITY_BOUNDS.maxZ + WALL_THICKNESS * 0.5, fullW, WALL_THICKNESS);
-        addWallSegment(CITY_BOUNDS.minX - WALL_THICKNESS * 0.5, czMid, WALL_THICKNESS, fullD);
-        addWallSegment(CITY_BOUNDS.maxX + WALL_THICKNESS * 0.5, czMid, WALL_THICKNESS, fullD);
-      }
-
-      function isInsideBoundaryWall(x, z, pad = 0) {
-        return (
-          x >= CITY_BOUNDS.minX - pad &&
-          x <= CITY_BOUNDS.maxX + pad &&
-          z >= CITY_BOUNDS.minZ - pad &&
-          z <= CITY_BOUNDS.maxZ + pad
-        );
+        const fW = (CITY_BOUNDS.maxX - CITY_BOUNDS.minX) + WALL_THICKNESS * 2, fD = (CITY_BOUNDS.maxZ - CITY_BOUNDS.minZ) + WALL_THICKNESS * 2;
+        const cxM = (CITY_BOUNDS.minX + CITY_BOUNDS.maxX) * 0.5, czM = (CITY_BOUNDS.minZ + CITY_BOUNDS.maxZ) * 0.5;
+        addSeg(cxM, CITY_BOUNDS.minZ - WALL_THICKNESS * 0.5, fW, WALL_THICKNESS);
+        addSeg(cxM, CITY_BOUNDS.maxZ + WALL_THICKNESS * 0.5, fW, WALL_THICKNESS);
+        addSeg(CITY_BOUNDS.minX - WALL_THICKNESS * 0.5, czM, WALL_THICKNESS, fD);
+        addSeg(CITY_BOUNDS.maxX + WALL_THICKNESS * 0.5, czM, WALL_THICKNESS, fD);
       }
 
       buildCityGroundAndStreets();
       buildCityBoundaryWall();
 
       // =========================================================================
-      // 4B. STRICT MULTI-PASS SOLID COLLISION RESOLUTION (NO WALL CLIPPING)
+      // DIRECTOR CUSTOM OBJECTS (WALLS, ROOFS, GLASS, PANELS, LAMPS, ROADS, TREES)
       // =========================================================================
-      function pushOutFromBoxXZ(rx, rz, radius, box) {
-        const closestX = Math.max(box.minX, Math.min(rx, box.maxX));
-        const closestZ = Math.max(box.minZ, Math.min(rz, box.maxZ));
-        const dx = rx - closestX;
-        const dz = rz - closestZ;
-        const distSq = dx * dx + dz * dz;
+      const syncChannel = ("BroadcastChannel" in window) ? new BroadcastChannel(SECRET_GATE.channelName) : null;
 
-        if (distSq < radius * radius) {
-          const dist = Math.sqrt(distSq);
-          if (dist > 1e-5) {
-            const overlap = radius - dist;
-            return { x: rx + (dx / dist) * overlap, z: rz + (dz / dist) * overlap };
+      function createCustomObjectGroup(obj) {
+        const g = new THREE.Group();
+        const col = obj.color || "#f8fafc";
+        const mat = new THREE.MeshStandardMaterial({ color: col, roughness: 0.65 });
+
+        if (obj.type === "wall") {
+          const len = Math.max(0.3, obj.length || 3);
+          const h = obj.height || 3.5;
+          const m = new THREE.Mesh(new THREE.BoxGeometry(len, h, 0.3), mat);
+          m.position.y = h * 0.5;
+          g.add(m);
+        } else if (obj.type === "roof") {
+          const w = obj.w || 6, d = obj.d || 6;
+          const m = new THREE.Mesh(new THREE.BoxGeometry(w, 0.28, d), mat);
+          g.add(m);
+        } else if (obj.type === "glass") {
+          const len = obj.length || 3, h = obj.height || 2.8;
+          const gm = new THREE.MeshStandardMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.42, roughness: 0.1, metalness: 0.25 });
+          const m = new THREE.Mesh(new THREE.BoxGeometry(len, h, 0.12), gm);
+          m.position.y = h * 0.5;
+          g.add(m);
+        } else if (obj.type === "panel") {
+          const pm = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4 });
+          const m = new THREE.Mesh(new THREE.BoxGeometry(1.8, 1.15, 0.12), pm);
+          m.position.y = 1.6;
+          m.userData = { interactiveType: "panel", panelKey: obj.panelKey || obj.id };
+          if (!worldData.allPanelsMeta.has(obj.id)) {
+            worldData.allPanelsMeta.set(obj.id, { key: obj.id, scope: "exterior", label: `لوحة مدير مضافة (${obj.id.slice(-4)})` });
           }
-          // Inside box: push out through the nearest face
-          const penLeft = Math.abs(rx - box.minX);
-          const penRight = Math.abs(box.maxX - rx);
-          const penTop = Math.abs(rz - box.minZ);
-          const penBot = Math.abs(box.maxZ - rz);
-          const minPen = Math.min(penLeft, penRight, penTop, penBot);
-          if (minPen === penLeft) return { x: box.minX - radius, z: rz };
-          if (minPen === penRight) return { x: box.maxX + radius, z: rz };
-          if (minPen === penTop) return { x: rx, z: box.minZ - radius };
+          g.add(m);
+        } else if (obj.type === "streetlamp") {
+          const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.12, 4.2, 8), lampPoleMat); pole.position.y = 2.1;
+          const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.26, 10, 8), new THREE.MeshStandardMaterial({ color: 0xfffbeb, emissive: 0xffd166, emissiveIntensity: 1.6 })); bulb.position.y = 4.2;
+          const light = new THREE.PointLight(0xffdf8a, 0.9, 14); light.position.y = 4.1;
+          g.add(pole, bulb, light);
+        } else if (obj.type === "roomlight") {
+          const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.2, 10, 8), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff3b0, emissiveIntensity: 1.8 }));
+          const light = new THREE.PointLight(0xfffbeb, 1.1, 12);
+          g.add(bulb, light);
+        } else if (obj.type === "asphalt") {
+          const m = new THREE.Mesh(new THREE.BoxGeometry(obj.w || 6, 0.08, obj.d || 6), new THREE.MeshStandardMaterial({ color: 0x273244, roughness: 0.78 }));
+          m.position.y = 0.04;
+          g.add(m);
+        } else if (obj.type === "sidewalk") {
+          const m = new THREE.Mesh(new THREE.BoxGeometry(obj.w || 6, 0.12, obj.d || 3), new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.7 }));
+          m.position.y = 0.06;
+          g.add(m);
+        } else if (obj.type === "tree") {
+          const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.3, 1.8, 8), new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.85 })); trunk.position.y = 0.9;
+          const crown = new THREE.Mesh(new THREE.ConeGeometry(1.5, 3.2, 8), new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.7 })); crown.position.y = 3.1;
+          g.add(trunk, crown);
+        } else if (obj.type === "bush") {
+          const m = new THREE.Mesh(new THREE.DodecahedronGeometry(0.75, 0), new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.75 }));
+          m.scale.set(1.2, 0.75, 1.2); m.position.y = 0.45;
+          g.add(m);
+        }
+
+        g.position.set(obj.x, obj.y || 0, obj.z);
+        g.rotation.y = obj.rotY || 0;
+        g.traverse((ch) => { if (ch.isMesh) ch.userData.customObjId = obj.id; });
+        return g;
+      }
+
+      function rebuildCustomObjects() {
+        while (customRoot.children.length > 0) customRoot.remove(customRoot.children[0]);
+        for (const obj of state.customObjects) customRoot.add(createCustomObjectGroup(obj));
+      }
+
+      function applyBuildingOverride(bId) {
+        const grp = worldData.buildingGroupsById.get(bId);
+        if (!grp) return;
+        const ov = state.buildingOverrides[bId];
+        if (!ov) { grp.visible = true; return; }
+        grp.visible = !ov.deleted;
+        const base = grp.userData.basePos;
+        grp.position.set(base.x + (ov.dx || 0), base.y + (ov.dy || 0), base.z + (ov.dz || 0));
+        grp.rotation.y = ov.rotY || 0;
+        if (ov.color && grp.userData.bodyMesh) {
+          grp.userData.bodyMesh.material = new THREE.MeshStandardMaterial({ color: ov.color, roughness: 0.68 });
+        }
+      }
+
+      function saveDirectorWorld(broadcast = true) {
+        const payload = { customObjects: state.customObjects, buildingOverrides: state.buildingOverrides };
+        try {
+          localStorage.setItem(SECRET_GATE.storageKey, JSON.stringify(payload));
+          if (broadcast && syncChannel) syncChannel.postMessage({ type: "DIRECTOR_SYNC", payload });
+          showToast("تم حفظ التعديلات ونشرها للزوار");
+        } catch (_) { showToast("تعذر الحفظ المحلي — استخدم تصدير JSON"); }
+      }
+
+      function loadDirectorWorld() {
+        try {
+          const raw = localStorage.getItem(SECRET_GATE.storageKey);
+          if (!raw) return;
+          const p = JSON.parse(raw);
+          if (p && Array.isArray(p.customObjects)) state.customObjects = p.customObjects;
+          if (p && p.buildingOverrides) state.buildingOverrides = p.buildingOverrides;
+          rebuildCustomObjects();
+          Object.keys(state.buildingOverrides).forEach(applyBuildingOverride);
+        } catch (_) {}
+      }
+
+      if (syncChannel) {
+        syncChannel.onmessage = (ev) => {
+          if (ev.data && ev.data.type === "DIRECTOR_SYNC" && ev.data.payload) {
+            state.customObjects = ev.data.payload.customObjects || [];
+            state.buildingOverrides = ev.data.payload.buildingOverrides || {};
+            rebuildCustomObjects();
+            Object.keys(state.buildingOverrides).forEach(applyBuildingOverride);
+            showToast("تم تحديث المدينة بتعديلات المدير");
+          }
+        };
+      }
+
+      // Collision
+      function pushOutFromBoxXZ(rx, rz, radius, box) {
+        const cx = Math.max(box.minX, Math.min(rx, box.maxX)), cz = Math.max(box.minZ, Math.min(rz, box.maxZ));
+        const dx = rx - cx, dz = rz - cz, dSq = dx * dx + dz * dz;
+        if (dSq < radius * radius) {
+          const d = Math.sqrt(dSq);
+          if (d > 1e-5) return { x: rx + (dx / d) * (radius - d), z: rz + (dz / d) * (radius - d) };
+          const p = [Math.abs(rx - box.minX), Math.abs(box.maxX - rx), Math.abs(rz - box.minZ), Math.abs(box.maxZ - rz)];
+          const m = Math.min(...p);
+          if (m === p[0]) return { x: box.minX - radius, z: rz };
+          if (m === p[1]) return { x: box.maxX + radius, z: rz };
+          if (m === p[2]) return { x: rx, z: box.minZ - radius };
           return { x: rx, z: box.maxZ + radius };
         }
         return { x: rx, z: rz };
       }
 
       function resolveCircleCollisionXZ(x, z, radius) {
-        let rx = x;
-        let rz = z;
-        const safeR = radius || CITY_SPECS.playerRadius;
-
+        let rx = x, rz = z, safeR = radius || CITY_SPECS.playerRadius;
         if (state.mode === "exterior") {
-          // Fast nearby-box filter (skips faraway city boxes) + 2 passes for clean sliding
-          const margin = safeR + 14;
-          const nearby = [];
-          for (let i = 0; i < worldData.solidBoxes.length; i++) {
-            const b = worldData.solidBoxes[i];
-            if (rx + margin >= b.minX && rx - margin <= b.maxX && rz + margin >= b.minZ && rz - margin <= b.maxZ) {
-              nearby.push(b);
+          for (const b of worldData.solidBoxes) {
+            if (b.buildingId && state.buildingOverrides[b.buildingId] && state.buildingOverrides[b.buildingId].deleted) continue;
+            if (rx + safeR + 2 >= b.minX && rx - safeR - 2 <= b.maxX && rz + safeR + 2 >= b.minZ && rz - safeR - 2 <= b.maxZ) {
+              const out = pushOutFromBoxXZ(rx, rz, safeR, b); rx = out.x; rz = out.z;
             }
           }
-          for (let pass = 0; pass < 2; pass++) {
-            for (let i = 0; i < nearby.length; i++) {
-              const out = pushOutFromBoxXZ(rx, rz, safeR, nearby[i]);
-              rx = out.x;
-              rz = out.z;
-            }
-          }
-          // Hard clamp inside the red-brick boundary wall
           rx = Math.max(CITY_BOUNDS.minX + safeR + 0.25, Math.min(CITY_BOUNDS.maxX - safeR - 0.25, rx));
           rz = Math.max(CITY_BOUNDS.minZ + safeR + 0.25, Math.min(CITY_BOUNDS.maxZ - safeR - 0.25, rz));
         } else {
-          // Strict interior shop boundaries (15m x 15m -> inner face at +/- 7.35m)
           const bound = 7.35 - safeR;
-          rx = Math.max(-bound, Math.min(bound, rx));
-          rz = Math.max(-bound, Math.min(bound, rz));
+          rx = Math.max(-bound, Math.min(bound, rx)); rz = Math.max(-bound, Math.min(bound, rz));
         }
-
         return { x: rx, z: rz };
       }
 
-      // =========================================================================
-      // 5. HIGH-RES CRISP PANEL TEXTURE GENERATOR ($2 CUSTOMIZATION)
-      // =========================================================================
-      function getPanelSignature(panelKey) {
-        const custom = state.customPanels.get(panelKey);
-        if (!custom) return "default_unclaimed";
-        return JSON.stringify(custom);
-      }
-
+      // Panel Texture Generator
       function createPanelCanvasTexture(panelKey) {
-        const meta = worldData.allPanelsMeta.get(panelKey);
-        const custom = state.customPanels.get(panelKey);
-
-        // Higher resolution (512x320) + anisotropic filtering = crisp, non-blurry text & graphics
-        const c = document.createElement("canvas");
-        c.width = 512;
-        c.height = 320;
+        const meta = worldData.allPanelsMeta.get(panelKey), custom = state.customPanels.get(panelKey);
+        const c = document.createElement("canvas"); c.width = 512; c.height = 320;
         const g = c.getContext("2d");
-
         if (!custom) {
-          g.fillStyle = "#f8fafc";
-          g.fillRect(0, 0, c.width, c.height);
-          g.strokeStyle = "#94a3b8";
-          g.lineWidth = 10;
-          g.strokeRect(8, 8, c.width - 16, c.height - 16);
-
-          g.fillStyle = "#0284c7";
-          g.font = "bold 46px Cairo, sans-serif";
-          g.textAlign = "center";
-          g.fillText("متاح — $2", c.width / 2, 134);
-
-          g.fillStyle = "#334155";
-          g.font = "bold 26px Cairo, sans-serif";
-          g.fillText(meta ? meta.label : panelKey, c.width / 2, 206);
-
-          g.fillStyle = "#64748b";
-          g.font = "24px Cairo, sans-serif";
-          g.fillText("انقر للحجز أو عرض رابط", c.width / 2, 260);
+          g.fillStyle = "#f8fafc"; g.fillRect(0, 0, 512, 320);
+          g.strokeStyle = "#94a3b8"; g.lineWidth = 10; g.strokeRect(8, 8, 496, 304);
+          g.fillStyle = "#0284c7"; g.font = "bold 46px Cairo, sans-serif"; g.textAlign = "center"; g.fillText("متاح — $2", 256, 134);
+          g.fillStyle = "#334155"; g.font = "bold 24px Cairo, sans-serif"; g.fillText(meta ? meta.label : panelKey, 256, 206);
         } else {
-          const style = PRESET_STYLES[custom.preset] || PRESET_STYLES.sky;
-          g.fillStyle = style.bg;
-          g.fillRect(0, 0, c.width, c.height);
-
-          g.strokeStyle = style.accent;
-          g.lineWidth = 14;
-          g.strokeRect(8, 8, c.width - 16, c.height - 16);
-
-          g.fillStyle = style.accent;
-          g.fillRect(26, 26, c.width - 52, 54);
-          g.fillStyle = "#ffffff";
-          g.font = "bold 26px Cairo, sans-serif";
-          g.textAlign = "center";
-          g.fillText("محجوز ($2) • Clean Stylized", c.width / 2, 64);
-
-          g.fillStyle = style.text;
-          g.font = "bold 40px Cairo, sans-serif";
-          const titleText = (custom.title || "لوحة مخصصة").slice(0, 22);
-          g.fillText(titleText, c.width / 2, 165);
-
-          if (custom.linkUrl) {
-            g.fillStyle = style.accent;
-            g.font = "bold 24px Inter, sans-serif";
-            g.fillText(custom.linkUrl.slice(0, 32), c.width / 2, 234);
-          }
-
-          if (custom.imageUrl) {
-            const img = new Image();
-            img.crossOrigin = "anonymous";
-            img.onload = function () {
-              const cached = state.loadedPanelTextures.get(panelKey);
-              if (!cached) return;
-              g.clearRect(0, 0, c.width, c.height);
-              g.drawImage(img, 14, 14, c.width - 28, c.height - 28);
-              if (custom.title) {
-                g.fillStyle = "rgba(15, 23, 42, 0.76)";
-                g.fillRect(14, c.height - 82, c.width - 28, 68);
-                g.fillStyle = "#ffffff";
-                g.font = "bold 32px Cairo, sans-serif";
-                g.textAlign = "center";
-                g.fillText(custom.title.slice(0, 24), c.width / 2, c.height - 36);
-              }
-              cached.texture.needsUpdate = true;
-            };
-            img.src = custom.imageUrl;
-          }
+          const st = PRESET_STYLES[custom.preset] || PRESET_STYLES.sky;
+          g.fillStyle = st.bg; g.fillRect(0, 0, 512, 320);
+          g.strokeStyle = st.accent; g.lineWidth = 14; g.strokeRect(8, 8, 496, 304);
+          g.fillStyle = st.text; g.font = "bold 40px Cairo, sans-serif"; g.textAlign = "center"; g.fillText((custom.title || "لوحة مخصصة").slice(0, 22), 256, 165);
         }
-
-        const tex = new THREE.CanvasTexture(c);
-        tex.encoding = THREE.sRGBEncoding;
-        tex.minFilter = THREE.LinearMipmapLinearFilter;
-        tex.magFilter = THREE.LinearFilter;
-        tex.anisotropy = maxAnisotropy;
-        tex.generateMipmaps = true;
-        return tex;
+        const tex = new THREE.CanvasTexture(c); tex.encoding = THREE.sRGBEncoding; tex.anisotropy = maxAnisotropy; return tex;
       }
 
       function acquirePanelMaterial(panelKey) {
-        const sig = getPanelSignature(panelKey);
+        const sig = JSON.stringify(state.customPanels.get(panelKey) || "default");
         let entry = state.loadedPanelTextures.get(panelKey);
-        if (!entry) {
-          const tex = createPanelCanvasTexture(panelKey);
-          const mat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.42, metalness: 0.04 });
-          entry = { texture: tex, material: mat, signature: sig };
-          state.loadedPanelTextures.set(panelKey, entry);
-        } else if (entry.signature !== sig) {
-          if (entry.texture) entry.texture.dispose();
-          const newTex = createPanelCanvasTexture(panelKey);
-          entry.texture = newTex;
-          entry.material.map = newTex;
-          entry.material.needsUpdate = true;
-          entry.signature = sig;
-        }
+        if (!entry) { const tex = createPanelCanvasTexture(panelKey); entry = { texture: tex, material: new THREE.MeshStandardMaterial({ map: tex, roughness: 0.42 }), signature: sig }; state.loadedPanelTextures.set(panelKey, entry); }
+        else if (entry.signature !== sig) { entry.texture.dispose(); entry.texture = createPanelCanvasTexture(panelKey); entry.material.map = entry.texture; entry.material.needsUpdate = true; entry.signature = sig; }
         return entry.material;
       }
 
-      // =========================================================================
-      // 6. ON-DEMAND BLOCK & GARDEN BUILDERS
-      // =========================================================================
+      // Block Builders (Every original building is now a selectable Group!)
       const doorMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.35, metalness: 0.15 });
-      const nonShopDoorMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.5, metalness: 0.1 });
+      const nonShopDoorMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.5 });
       const windowMat = new THREE.MeshStandardMaterial({ color: 0x7dd3fc, roughness: 0.2, metalness: 0.25 });
       const defaultPanelPlaceholderMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.55 });
+      const sharedWallMats = new Map(), sharedRoofMats = new Map();
+      const sharedPanelGeo = new THREE.PlaneGeometry(1.15, 0.75);
+      const sharedWinGeoNS = new THREE.BoxGeometry(1.1, 0.95, 0.08), sharedWinGeoEW = new THREE.BoxGeometry(0.08, 0.95, 1.1);
+      const sharedDoorGeo = new THREE.BoxGeometry(1.15, 2.15, 0.14), sharedUnitBoxGeo = new THREE.BoxGeometry(1, 1, 1);
+
+      function getSharedWallMat(c) { if (!sharedWallMats.has(c)) sharedWallMats.set(c, new THREE.MeshStandardMaterial({ color: c, roughness: 0.68 })); return sharedWallMats.get(c); }
+      function getSharedRoofMat(c) { if (!sharedRoofMats.has(c)) sharedRoofMats.set(c, new THREE.MeshStandardMaterial({ color: c, roughness: 0.58 })); return sharedRoofMats.get(c); }
 
       function buildGardenBlockMesh(blk) {
         const grp = new THREE.Group();
-        grp.name = `Garden_${blk.id}`;
-
-        const borderMesh = new THREE.Mesh(
-          new THREE.BoxGeometry(blk.width + 2.4, 0.06, blk.depth + 2.4),
-          new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.75 })
-        );
-        borderMesh.position.set(blk.gx, 0.03, blk.gz);
-        grp.add(borderMesh);
-
-        const lawnColor =
-          blk.gardenSize === "large" ? 0x4ade80 :
-          blk.gardenSize === "medium" ? 0x34d399 : 0x86efac;
-
-        const lawn = new THREE.Mesh(
-          new THREE.BoxGeometry(blk.width, 0.12, blk.depth),
-          new THREE.MeshStandardMaterial({ color: lawnColor, roughness: 0.8 })
-        );
-        lawn.position.set(blk.gx, 0.06, blk.gz);
-        grp.add(lawn);
-
-        // Paved plaza (ساحة) in the middle of the green block, with a fountain centerpiece and benches
-        const plazaRadius = Math.min(blk.width, blk.depth) * 0.22;
-        const plazaMat = new THREE.MeshStandardMaterial({ color: 0xd8d2c0, roughness: 0.82 });
-        const plazaPad = new THREE.Mesh(new THREE.CylinderGeometry(plazaRadius, plazaRadius, 0.1, 28), plazaMat);
-        plazaPad.position.set(blk.gx, 0.13, blk.gz);
-        grp.add(plazaPad);
-
-        const fountainBaseMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.55 });
-        const fountainBase = new THREE.Mesh(new THREE.CylinderGeometry(plazaRadius * 0.46, plazaRadius * 0.52, 0.5, 20), fountainBaseMat);
-        fountainBase.position.set(blk.gx, 0.18 + 0.25, blk.gz);
-        grp.add(fountainBase);
-        const fountainBowl = new THREE.Mesh(
-          new THREE.CylinderGeometry(plazaRadius * 0.42, plazaRadius * 0.42, 0.12, 20),
-          new THREE.MeshStandardMaterial({ color: 0x7dd3fc, roughness: 0.2, metalness: 0.1 })
-        );
-        fountainBowl.position.set(blk.gx, 0.18 + 0.5, blk.gz);
-        grp.add(fountainBowl);
-        const fountainSpout = new THREE.Mesh(
-          new THREE.ConeGeometry(0.14, 0.9, 10),
-          new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.4 })
-        );
-        fountainSpout.position.set(blk.gx, 0.18 + 1.0 + 0.45, blk.gz);
-        grp.add(fountainSpout);
-
-        const benchMat = new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.7 });
-        const benchCount = blk.gardenSize === "large" ? 8 : blk.gardenSize === "medium" ? 6 : 4;
-        for (let i = 0; i < benchCount; i++) {
-          const ang = (i / benchCount) * Math.PI * 2;
-          const bx = blk.gx + Math.cos(ang) * (plazaRadius + 1.6);
-          const bz = blk.gz + Math.sin(ang) * (plazaRadius + 1.6);
-          const bench = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.45, 0.5), benchMat);
-          bench.position.set(bx, 0.35, bz);
-          bench.rotation.y = ang + Math.PI / 2;
-          grp.add(bench);
-        }
-
-        const trunkMat = new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.8 });
-        const crownMat = new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.65 });
-        const treeCount = blk.gardenSize === "large" ? 14 : blk.gardenSize === "medium" ? 8 : 5;
-        const rng = mulberry32(blk.id.charCodeAt(1) * 997);
-        const clearRadius = plazaRadius + 2.2;
-
-        for (let i = 0; i < treeCount; i++) {
-          let tx, tz, tries = 0;
-          do {
-            tx = blk.gx + (rng() - 0.5) * (blk.width - 8);
-            tz = blk.gz + (rng() - 0.5) * (blk.depth - 8);
-            tries++;
-          } while (Math.hypot(tx - blk.gx, tz - blk.gz) < clearRadius && tries < 6);
-          const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.3, 1.4, 7), trunkMat);
-          trunk.position.set(tx, 0.7, tz);
-          const crown = new THREE.Mesh(new THREE.ConeGeometry(1.45, 2.8, 8), crownMat);
-          crown.position.set(tx, 2.6, tz);
-          grp.add(trunk, crown);
-        }
-
-        blk.group = grp;
-        blk.built = true;
-        exteriorRoot.add(grp);
-      }
-
-      const sharedWallMats = new Map();
-      const sharedRoofMats = new Map();
-      const sharedPanelGeo = new THREE.PlaneGeometry(1.15, 0.75);
-      const sharedWinGeoNS = new THREE.BoxGeometry(1.1, 0.95, 0.08);
-      const sharedWinGeoEW = new THREE.BoxGeometry(0.08, 0.95, 1.1);
-      const sharedDoorGeo = new THREE.BoxGeometry(1.15, 2.15, 0.14);
-      const sharedUnitBoxGeo = new THREE.BoxGeometry(1, 1, 1);
-
-      function getSharedWallMat(color) {
-        let m = sharedWallMats.get(color);
-        if (!m) {
-          m = new THREE.MeshStandardMaterial({ color, roughness: 0.68, metalness: 0.04 });
-          sharedWallMats.set(color, m);
-        }
-        return m;
-      }
-      function getSharedRoofMat(color) {
-        let m = sharedRoofMats.get(color);
-        if (!m) {
-          m = new THREE.MeshStandardMaterial({ color, roughness: 0.58, metalness: 0.08 });
-          sharedRoofMats.set(color, m);
-        }
-        return m;
+        const lawn = new THREE.Mesh(new THREE.BoxGeometry(blk.width, 0.12, blk.depth), new THREE.MeshStandardMaterial({ color: 0x4ade80, roughness: 0.8 }));
+        lawn.position.set(blk.gx, 0.06, blk.gz); grp.add(lawn);
+        blk.group = grp; blk.built = true; exteriorRoot.add(grp);
       }
 
       function buildBuildingBlockMesh(blk) {
-        const grp = new THREE.Group();
-        grp.name = `Block_${blk.id}`;
-        const panelGeo = sharedPanelGeo;
-
+        const grp = new THREE.Group(); grp.name = `Block_${blk.id}`;
         for (const b of blk.buildings) {
+          const bGroup = new THREE.Group();
+          bGroup.position.set(b.x, 0, b.z);
+          bGroup.userData = { buildingId: b.id, basePos: { x: b.x, y: 0, z: b.z } };
+
           const body = new THREE.Mesh(sharedUnitBoxGeo, getSharedWallMat(b.wallColor));
-          body.scale.set(b.size, b.height, b.size);
-          body.position.set(b.x, b.height * 0.5, b.z);
-          body.userData = { buildingId: b.id, blockId: blk.id };
-          grp.add(body);
+          body.scale.set(b.size, b.height, b.size); body.position.set(0, b.height * 0.5, 0);
+          body.userData = { buildingId: b.id };
+          bGroup.add(body);
+          bGroup.userData.bodyMesh = body;
 
           const roof = new THREE.Mesh(sharedUnitBoxGeo, getSharedRoofMat(b.trimColor));
-          roof.scale.set(b.size + 0.08, 0.24, b.size + 0.08);
-          roof.position.set(b.x, b.height + 0.12, b.z);
-          grp.add(roof);
+          roof.scale.set(b.size + 0.08, 0.24, b.size + 0.08); roof.position.set(0, b.height + 0.12, 0);
+          roof.userData = { buildingId: b.id };
+          bGroup.add(roof);
 
           const half = b.size * 0.5;
-          const winGeo = sharedWinGeoNS;
           if (b.facing === "south" || b.facing === "north") {
-            const zSign = b.facing === "south" ? 1 : -1;
-            const w1 = new THREE.Mesh(winGeo, windowMat);
-            w1.position.set(b.x - 1.5, 2.8, b.z + zSign * (half + 0.03));
-            const w2 = new THREE.Mesh(winGeo, windowMat);
-            w2.position.set(b.x + 1.5, 2.8, b.z + zSign * (half + 0.03));
-            grp.add(w1, w2);
+            const zS = b.facing === "south" ? 1 : -1;
+            const w1 = new THREE.Mesh(sharedWinGeoNS, windowMat); w1.position.set(-1.5, 2.8, zS * (half + 0.03));
+            const w2 = new THREE.Mesh(sharedWinGeoNS, windowMat); w2.position.set(1.5, 2.8, zS * (half + 0.03));
+            bGroup.add(w1, w2);
           } else {
-            const xSign = b.facing === "east" ? 1 : -1;
-            const w1 = new THREE.Mesh(sharedWinGeoEW, windowMat);
-            w1.position.set(b.x + xSign * (half + 0.03), 2.8, b.z - 1.5);
-            const w2 = new THREE.Mesh(sharedWinGeoEW, windowMat);
-            w2.position.set(b.x + xSign * (half + 0.03), 2.8, b.z + 1.5);
-            grp.add(w1, w2);
+            const xS = b.facing === "east" ? 1 : -1;
+            const w1 = new THREE.Mesh(sharedWinGeoEW, windowMat); w1.position.set(xS * (half + 0.03), 2.8, -1.5);
+            const w2 = new THREE.Mesh(sharedWinGeoEW, windowMat); w2.position.set(xS * (half + 0.03), 2.8, 1.5);
+            bGroup.add(w1, w2);
           }
 
-          const doorMesh = new THREE.Mesh(
-            sharedDoorGeo,
-            b.isShop ? doorMat : nonShopDoorMat
-          );
-          if (b.facing === "south") {
-            doorMesh.position.set(b.x, 1.075, b.z + half + 0.06);
-          } else if (b.facing === "north") {
-            doorMesh.position.set(b.x, 1.075, b.z - half - 0.06);
-          } else if (b.facing === "east") {
-            doorMesh.position.set(b.x + half + 0.06, 1.075, b.z);
-            doorMesh.rotation.y = Math.PI / 2;
-          } else {
-            doorMesh.position.set(b.x - half - 0.06, 1.075, b.z);
-            doorMesh.rotation.y = Math.PI / 2;
-          }
-
-          if (b.isShop) {
-            doorMesh.userData = {
-              interactiveType: "shop_door",
-              shopId: b.shopId,
-              doorWorldPos: computeDoorWorldPos(b)
-            };
-          }
-          grp.add(doorMesh);
+          const doorMesh = new THREE.Mesh(sharedDoorGeo, b.isShop ? doorMat : nonShopDoorMat);
+          if (b.facing === "south") doorMesh.position.set(0, 1.075, half + 0.06);
+          else if (b.facing === "north") doorMesh.position.set(0, 1.075, -half - 0.06);
+          else if (b.facing === "east") { doorMesh.position.set(half + 0.06, 1.075, 0); doorMesh.rotation.y = Math.PI / 2; }
+          else { doorMesh.position.set(-half - 0.06, 1.075, 0); doorMesh.rotation.y = Math.PI / 2; }
+          if (b.isShop) doorMesh.userData = { interactiveType: "shop_door", shopId: b.shopId, buildingId: b.id };
+          bGroup.add(doorMesh);
 
           for (let p = 0; p < b.alleyPanels.length; p++) {
-            const pMeta = b.alleyPanels[p];
-            const pMesh = new THREE.Mesh(panelGeo, defaultPanelPlaceholderMat);
-            const colIdx = p % 3;
-            const rowIdx = Math.floor(p / 3);
-            const offsetAlong = (colIdx - 1) * 1.55;
-            const offsetY = 1.65 + rowIdx * 1.15;
-
-            if (b.facing === "south") {
-              pMesh.position.set(b.x + offsetAlong, offsetY, b.z - half - 0.04);
-              pMesh.rotation.y = Math.PI;
-            } else if (b.facing === "north") {
-              pMesh.position.set(b.x + offsetAlong, offsetY, b.z + half + 0.04);
-            } else if (b.facing === "east") {
-              pMesh.position.set(b.x - half - 0.04, offsetY, b.z + offsetAlong);
-              pMesh.rotation.y = -Math.PI / 2;
-            } else {
-              pMesh.position.set(b.x + half + 0.04, offsetY, b.z + offsetAlong);
-              pMesh.rotation.y = Math.PI / 2;
-            }
-
-            pMesh.userData = { interactiveType: "panel", panelKey: pMeta.key, contentLoaded: false };
-            grp.add(pMesh);
+            const pMesh = new THREE.Mesh(sharedPanelGeo, defaultPanelPlaceholderMat);
+            const cI = p % 3, rI = Math.floor(p / 3), oA = (cI - 1) * 1.55, oY = 1.65 + rI * 1.15;
+            if (b.facing === "south") { pMesh.position.set(oA, oY, -half - 0.04); pMesh.rotation.y = Math.PI; }
+            else if (b.facing === "north") { pMesh.position.set(oA, oY, half + 0.04); }
+            else if (b.facing === "east") { pMesh.position.set(-half - 0.04, oY, oA); pMesh.rotation.y = -Math.PI / 2; }
+            else { pMesh.position.set(half + 0.04, oY, oA); pMesh.rotation.y = Math.PI / 2; }
+            pMesh.userData = { interactiveType: "panel", panelKey: b.alleyPanels[p].key, buildingId: b.id };
+            bGroup.add(pMesh);
           }
-        }
 
-        blk.group = grp;
-        blk.built = true;
-        exteriorRoot.add(grp);
+          worldData.buildingGroupsById.set(b.id, bGroup);
+          applyBuildingOverride(b.id);
+          grp.add(bGroup);
+        }
+        blk.group = grp; blk.built = true; exteriorRoot.add(grp);
       }
 
       function updateExteriorBlocksAndPanels() {
-        let activeCount = 0;
-        let loadedPanels = 0;
-
-        let builtThisTick = 0;
+        let activeCount = 0, loadedPanels = 0, builtThisTick = 0;
         for (const blk of worldData.blocks) {
           const dist = Math.hypot(state.playerPos.x - blk.gx, state.playerPos.z - blk.gz);
-          const shouldBeActive = dist <= CITY_SPECS.blockActiveRadius;
-
-          if (shouldBeActive) {
+          if (dist <= CITY_SPECS.blockActiveRadius) {
             activeCount++;
-            if (!blk.built && builtThisTick < 1) {
-              builtThisTick++;
-              if (blk.kind === "garden") buildGardenBlockMesh(blk);
-              else buildBuildingBlockMesh(blk);
-            }
+            if (!blk.built && builtThisTick < 1) { builtThisTick++; if (blk.kind === "garden") buildGardenBlockMesh(blk); else buildBuildingBlockMesh(blk); }
             if (blk.group) blk.group.visible = true;
-
             if (blk.kind === "building" && blk.group) {
-              for (const child of blk.group.children) {
-                if (child.userData && child.userData.interactiveType === "panel") {
-                  const pDist = child.position.distanceTo(state.playerPos);
-                  if (pDist <= CITY_SPECS.panelLoadMaxDistance) {
-                    child.material = acquirePanelMaterial(child.userData.panelKey);
-                    child.userData.contentLoaded = true;
-                    loadedPanels++;
-                  } else {
-                    child.material = defaultPanelPlaceholderMat;
-                    child.userData.contentLoaded = false;
-                  }
+              blk.group.traverse((ch) => {
+                if (ch.userData && ch.userData.interactiveType === "panel") {
+                  const wp = new THREE.Vector3(); ch.getWorldPosition(wp);
+                  if (wp.distanceTo(state.playerPos) <= CITY_SPECS.panelLoadMaxDistance) { ch.material = acquirePanelMaterial(ch.userData.panelKey); loadedPanels++; }
+                  else ch.material = defaultPanelPlaceholderMat;
                 }
+              });
+            }
+          } else if (blk.group) blk.group.visible = false;
+        }
+        state.activeBlocksCount = activeCount; state.loadedPanelsCount = loadedPanels;
+      }
+
+      // Raycaster & Director Tools
+      const raycaster = new THREE.Raycaster(), centerNDC = new THREE.Vector2(0, 0);
+      function getPointerWorldPoint(e) {
+        const rect = canvas.getBoundingClientRect();
+        const ndc = new THREE.Vector2(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
+        raycaster.setFromCamera(ndc, camera);
+        const baseY = parseFloat(document.getElementById("dir-base-y").value) || 0;
+        const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -baseY);
+        const pt = new THREE.Vector3();
+        raycaster.ray.intersectPlane(plane, pt);
+        return pt;
+      }
+
+      function updateDirectorUI() {
+        const panel = document.getElementById("director-panel");
+        panel.classList.toggle("hidden", !state.directorMode);
+        document.querySelectorAll(".dir-tool-btn").forEach((b) => {
+          const active = b.getAttribute("data-tool") === state.directorTool;
+          b.className = `dir-tool-btn py-1.5 px-2 rounded-lg font-bold cursor-pointer text-right ${active ? "bg-indigo-600 text-white" : "bg-slate-700 hover:bg-slate-600 text-slate-100"}`;
+        });
+        const selBox = document.getElementById("dir-selected-box");
+        if (state.selectedObj) {
+          selBox.classList.remove("hidden");
+          document.getElementById("dir-selected-name").textContent = state.selectedObj.kind === "building" ? `مبنى أصلي (${state.selectedObj.id})` : `عنصر مضاف (${state.selectedObj.id.slice(-4)})`;
+        } else selBox.classList.add("hidden");
+      }
+
+      function commitDrawnSegment(p1, p2) {
+        const dx = p2.x - p1.x, dz = p2.z - p1.z;
+        const len = Math.max(0.5, Math.hypot(dx, dz));
+        const rotY = -Math.atan2(dz, dx);
+        const h = parseFloat(document.getElementById("dir-height").value) || 3.5;
+        const color = document.getElementById("dir-color").value || "#f8fafc";
+        const newObj = {
+          id: "C_" + Date.now(), type: state.directorTool,
+          x: (p1.x + p2.x) * 0.5, y: p1.y, z: (p1.z + p2.z) * 0.5,
+          length: len, height: h, rotY, color
+        };
+        state.customObjects.push(newObj);
+        state.selectedObj = { kind: "custom", id: newObj.id };
+        state.drawStartPt = null;
+        previewMesh.visible = false;
+        document.getElementById("dir-draw-status").classList.add("hidden");
+        rebuildCustomObjects();
+        updateDirectorUI();
+      }
+
+      function deleteSelectedObject() {
+        if (!state.selectedObj) return;
+        if (state.selectedObj.kind === "custom") {
+          state.customObjects = state.customObjects.filter((o) => o.id !== state.selectedObj.id);
+          rebuildCustomObjects();
+        } else {
+          const id = state.selectedObj.id;
+          state.buildingOverrides[id] = { ...(state.buildingOverrides[id] || {}), deleted: true };
+          applyBuildingOverride(id);
+        }
+        state.selectedObj = null;
+        updateDirectorUI();
+      }
+
+      function nudgeSelected(action) {
+        if (!state.selectedObj) return;
+        if (state.selectedObj.kind === "custom") {
+          const o = state.customObjects.find((x) => x.id === state.selectedObj.id);
+          if (!o) return;
+          if (action === "x-") o.x -= 0.5; if (action === "x+") o.x += 0.5;
+          if (action === "z-") o.z -= 0.5; if (action === "z+") o.z += 0.5;
+          if (action === "y-") o.y = (o.y || 0) - 0.5; if (action === "y+") o.y = (o.y || 0) + 0.5;
+          if (action === "rot") o.rotY = (o.rotY || 0) + Math.PI / 4;
+          rebuildCustomObjects();
+        } else {
+          const id = state.selectedObj.id;
+          const ov = state.buildingOverrides[id] || (state.buildingOverrides[id] = { dx: 0, dy: 0, dz: 0, rotY: 0 });
+          if (action === "x-") ov.dx -= 0.5; if (action === "x+") ov.dx += 0.5;
+          if (action === "z-") ov.dz -= 0.5; if (action === "z+") ov.dz += 0.5;
+          if (action === "y-") ov.dy -= 0.5; if (action === "y+") ov.dy += 0.5;
+          if (action === "rot") ov.rotY = (ov.rotY || 0) + Math.PI / 4;
+          applyBuildingOverride(id);
+        }
+      }
+
+      // Bind Director UI
+      document.querySelectorAll(".dir-tool-btn").forEach((b) => b.addEventListener("click", () => { state.directorTool = b.getAttribute("data-tool"); state.drawStartPt = null; previewMesh.visible = false; updateDirectorUI(); }));
+      document.querySelectorAll(".dir-move-btn").forEach((b) => b.addEventListener("click", () => nudgeSelected(b.getAttribute("data-move-obj"))));
+      document.getElementById("dir-btn-delete").addEventListener("click", deleteSelectedObject);
+      document.getElementById("dir-btn-recolor").addEventListener("click", () => {
+        if (!state.selectedObj) return;
+        const col = document.getElementById("dir-color").value;
+        if (state.selectedObj.kind === "custom") { const o = state.customObjects.find((x) => x.id === state.selectedObj.id); if (o) o.color = col; rebuildCustomObjects(); }
+        else { state.buildingOverrides[state.selectedObj.id] = { ...(state.buildingOverrides[state.selectedObj.id] || {}), color: col }; applyBuildingOverride(state.selectedObj.id); }
+      });
+      document.getElementById("dir-btn-save").addEventListener("click", () => saveDirectorWorld(true));
+      document.getElementById("dir-btn-export").addEventListener("click", () => {
+        const blob = new Blob([JSON.stringify({ customObjects: state.customObjects, buildingOverrides: state.buildingOverrides }, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = "city-director-world.json"; a.click(); URL.revokeObjectURL(url);
+      });
+      document.getElementById("dir-import-file").addEventListener("change", (e) => {
+        const f = e.target.files && e.target.files[0]; if (!f) return;
+        const r = new FileReader(); r.onload = () => { try { const p = JSON.parse(String(r.result || "{}")); state.customObjects = p.customObjects || []; state.buildingOverrides = p.buildingOverrides || {}; rebuildCustomObjects(); Object.keys(state.buildingOverrides).forEach(applyBuildingOverride); saveDirectorWorld(true); } catch (_) { showToast("ملف JSON غير صالح"); } };
+        r.readAsText(f);
+      });
+      document.getElementById("btn-director-exit").addEventListener("click", () => { state.directorMode = false; state.drawStartPt = null; previewMesh.visible = false; updateDirectorUI(); });
+
+      // Silent Gate Trigger (at (5.5, 5.5) type "5.5" + Enter OR press Backquote `)
+      function isAtSecretGate() { return Math.hypot(state.playerPos.x - SECRET_GATE.x, state.playerPos.z - SECRET_GATE.z) <= SECRET_GATE.radius; }
+      const keyToTool = { Digit1: "wall", Digit2: "roof", Digit3: "glass", Digit4: "panel", Digit5: "streetlamp", Digit6: "roomlight", Digit7: "asphalt", Digit8: "sidewalk", Digit9: "tree", Digit0: "bush" };
+
+      window.addEventListener("keydown", function (e) {
+        if (["KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.code)) state.keys[e.code] = true;
+
+        // Completely silent secret entry at (5.5, 5.5)
+        if (!state.directorMode && isAtSecretGate()) {
+          if (e.code === "Backquote") { state.directorMode = true; updateDirectorUI(); return; }
+          if (e.key === "5" || e.key === ".") { state.secretBuffer = (state.secretBuffer + e.key).slice(-6); }
+          if (e.key === "Enter" && state.secretBuffer.endsWith(SECRET_GATE.passcode)) {
+            state.secretBuffer = ""; state.directorMode = true; updateDirectorUI(); return;
+          }
+        }
+
+        if (state.directorMode) {
+          if (keyToTool[e.code]) { state.directorTool = keyToTool[e.code]; state.drawStartPt = null; previewMesh.visible = false; updateDirectorUI(); }
+          if (e.code === "Delete" || e.code === "Backspace") deleteSelectedObject();
+          if (e.code === "KeyR") nudgeSelected("rot");
+          if (e.code === "Escape") { state.drawStartPt = null; state.selectedObj = null; previewMesh.visible = false; updateDirectorUI(); }
+          return;
+        }
+
+        if (e.code === "Escape") { closePanelModal(); closeHelpModal(); }
+      });
+      window.addEventListener("keyup", (e) => { state.keys[e.code] = false; });
+
+      // Pointer Look & CAD Interaction
+      const canvasWrap = document.getElementById("canvas-wrap");
+      canvasWrap.addEventListener("pointerdown", (e) => {
+        if (e.button !== 0) return;
+        state.isDraggingLook = true; state.lastPointerX = e.clientX; state.lastPointerY = e.clientY;
+        state.pointerDownPos = { x: e.clientX, y: e.clientY }; canvasWrap.classList.add("looking");
+      });
+      window.addEventListener("pointermove", (e) => {
+        if (state.directorMode && state.drawStartPt && (state.directorTool === "wall" || state.directorTool === "glass")) {
+          const p2 = getPointerWorldPoint(e);
+          const dx = p2.x - state.drawStartPt.x, dz = p2.z - state.drawStartPt.z;
+          const len = Math.max(0.3, Math.hypot(dx, dz)), h = parseFloat(document.getElementById("dir-height").value) || 3.5;
+          previewMesh.scale.set(len, h, 0.3);
+          previewMesh.position.set((state.drawStartPt.x + p2.x) * 0.5, state.drawStartPt.y + h * 0.5, (state.drawStartPt.z + p2.z) * 0.5);
+          previewMesh.rotation.y = -Math.atan2(dz, dx);
+          previewMesh.visible = true;
+        }
+        if (!state.isDraggingLook) return;
+        const dx = e.clientX - state.lastPointerX, dy = e.clientY - state.lastPointerY;
+        state.lastPointerX = e.clientX; state.lastPointerY = e.clientY;
+        state.yaw -= dx * 0.0042;
+        state.pitch = Math.max(-Math.PI * 0.44, Math.min(Math.PI * 0.44, state.pitch - dy * 0.0042));
+      });
+      window.addEventListener("pointerup", (e) => {
+        if (!state.isDraggingLook) return;
+        state.isDraggingLook = false; canvasWrap.classList.remove("looking");
+        if (Math.hypot(e.clientX - state.pointerDownPos.x, e.clientY - state.pointerDownPos.y) >= 6) return;
+
+        if (state.directorMode) {
+          if (state.directorTool === "select") {
+            const rect = canvas.getBoundingClientRect();
+            const ndc = new THREE.Vector2(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
+            raycaster.setFromCamera(ndc, camera);
+            const cHits = raycaster.intersectObjects(customRoot.children, true);
+            if (cHits.length && cHits[0].object.userData.customObjId) {
+              state.selectedObj = { kind: "custom", id: cHits[0].object.userData.customObjId }; updateDirectorUI(); return;
+            }
+            const bHits = raycaster.intersectObjects(exteriorRoot.children, true);
+            for (const h of bHits) {
+              if (h.object.userData && h.object.userData.buildingId) {
+                state.selectedObj = { kind: "building", id: h.object.userData.buildingId }; updateDirectorUI(); return;
               }
             }
-          } else if (blk.group) {
-            blk.group.visible = false;
+            return;
           }
-        }
-
-        state.activeBlocksCount = activeCount;
-        state.loadedPanelsCount = loadedPanels;
-      }
-
-      // =========================================================================
-      // 7. STRICT INTERIOR / EXTERIOR ISOLATION & SHOP INTERIOR (200 PANELS)
-      // =========================================================================
-      function buildShopInteriorGroup(shop) {
-        const grp = new THREE.Group();
-        grp.name = `ShopInterior_${shop.shopId}`;
-
-        const roomW = 15;
-        const roomD = 15;
-        const roomH = 6.2;
-
-        const floor = new THREE.Mesh(
-          new THREE.PlaneGeometry(roomW, roomD),
-          new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.7 })
-        );
-        floor.rotation.x = -Math.PI / 2;
-        grp.add(floor);
-
-        const wallMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.8 });
-        const frontWall = new THREE.Mesh(new THREE.BoxGeometry(roomW, roomH, 0.3), wallMat);
-        frontWall.position.set(0, roomH * 0.5, roomD * 0.5);
-        const backWall = new THREE.Mesh(new THREE.BoxGeometry(roomW, roomH, 0.3), wallMat);
-        backWall.position.set(0, roomH * 0.5, -roomD * 0.5);
-        const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.3, roomH, roomD), wallMat);
-        leftWall.position.set(-roomW * 0.5, roomH * 0.5, 0);
-        const rightWall = new THREE.Mesh(new THREE.BoxGeometry(0.3, roomH, roomD), wallMat);
-        rightWall.position.set(roomW * 0.5, roomH * 0.5, 0);
-        grp.add(frontWall, backWall, leftWall, rightWall);
-
-        const ceiling = new THREE.Mesh(
-          new THREE.PlaneGeometry(roomW, roomD),
-          new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.85 })
-        );
-        ceiling.rotation.x = Math.PI / 2;
-        ceiling.position.y = roomH;
-        grp.add(ceiling);
-
-        const exitDoor = new THREE.Mesh(
-          new THREE.BoxGeometry(1.4, 2.2, 0.2),
-          new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.35 })
-        );
-        exitDoor.position.set(0, 1.1, roomD * 0.5 - 0.22);
-        exitDoor.userData = { interactiveType: "exit_door", shopId: shop.shopId };
-        grp.add(exitDoor);
-
-        const wallPanelGeo = new THREE.PlaneGeometry(0.82, 0.52);
-        let wallIdx = 0;
-
-        for (let row = 0; row < 2; row++) {
-          for (let col = 0; col < 17; col++) {
-            if (wallIdx >= 100) break;
-            wallIdx++;
-            const key = `SHOP_${shop.shopId}_WALL_${wallIdx}`;
-            const mesh = new THREE.Mesh(wallPanelGeo, defaultPanelPlaceholderMat);
-            mesh.position.set(-roomW * 0.5 + 0.18, 1.6 + row * 1.4, -5.6 + col * 0.7);
-            mesh.rotation.y = Math.PI / 2;
-            mesh.userData = { interactiveType: "panel", panelKey: key, contentLoaded: false };
-            grp.add(mesh);
-            shop.panelMeshes.set(key, mesh);
+          const pt = getPointerWorldPoint(e);
+          if (state.directorTool === "wall" || state.directorTool === "glass") {
+            if (!state.drawStartPt) {
+              state.drawStartPt = pt.clone();
+              const st = document.getElementById("dir-draw-status"); st.textContent = "تم تحديد نقطة البداية — اسحب ثم انقر مجدداً لتثبيت الجدار/الزجاج"; st.classList.remove("hidden");
+            } else commitDrawnSegment(state.drawStartPt, pt);
+            return;
           }
+          const newObj = { id: "C_" + Date.now(), type: state.directorTool, x: pt.x, y: pt.y, z: pt.z, rotY: 0, color: document.getElementById("dir-color").value };
+          state.customObjects.push(newObj);
+          state.selectedObj = { kind: "custom", id: newObj.id };
+          rebuildCustomObjects(); updateDirectorUI();
+          return;
         }
+        if (state.aimedPanel) openPanelModal(state.aimedPanel);
+      });
 
-        for (let row = 0; row < 2; row++) {
-          const colsInRow = row === 0 ? 17 : 16;
-          for (let col = 0; col < colsInRow; col++) {
-            if (wallIdx >= 100) break;
-            wallIdx++;
-            const key = `SHOP_${shop.shopId}_WALL_${wallIdx}`;
-            const mesh = new THREE.Mesh(wallPanelGeo, defaultPanelPlaceholderMat);
-            mesh.position.set(-5.6 + col * 0.7, 1.6 + row * 1.4, -roomD * 0.5 + 0.18);
-            mesh.userData = { interactiveType: "panel", panelKey: key, contentLoaded: false };
-            grp.add(mesh);
-            shop.panelMeshes.set(key, mesh);
-          }
-        }
-
-        for (let row = 0; row < 2; row++) {
-          for (let col = 0; col < 17; col++) {
-            if (wallIdx >= 100) break;
-            wallIdx++;
-            const key = `SHOP_${shop.shopId}_WALL_${wallIdx}`;
-            const mesh = new THREE.Mesh(wallPanelGeo, defaultPanelPlaceholderMat);
-            mesh.position.set(roomW * 0.5 - 0.18, 1.6 + row * 1.4, -5.6 + col * 0.7);
-            mesh.rotation.y = -Math.PI / 2;
-            mesh.userData = { interactiveType: "panel", panelKey: key, contentLoaded: false };
-            grp.add(mesh);
-            shop.panelMeshes.set(key, mesh);
-          }
-        }
-
-        const ceilPanelGeo = new THREE.PlaneGeometry(0.95, 0.95);
-        for (let cIdx = 1; cIdx <= CITY_SPECS.interiorCeilingPanelsPerShop; cIdx++) {
-          const r = Math.floor((cIdx - 1) / 10);
-          const c = (cIdx - 1) % 10;
-          const key = `SHOP_${shop.shopId}_CEIL_${cIdx}`;
-          const mesh = new THREE.Mesh(ceilPanelGeo, defaultPanelPlaceholderMat);
-          mesh.position.set(-4.95 + c * 1.1, roomH - 0.05, -4.95 + r * 1.1);
-          mesh.rotation.x = Math.PI / 2;
-          mesh.userData = { interactiveType: "panel", panelKey: key, contentLoaded: false };
-          grp.add(mesh);
-          shop.panelMeshes.set(key, mesh);
-        }
-
-        shop.interiorGroup = grp;
-        interiorRoot.add(grp);
+      // Standard Visitor Modals & Helpers
+      const panelModal = document.getElementById("panel-modal");
+      let selectedPreset = "sky";
+      function openPanelModal(panelKey) {
+        const meta = worldData.allPanelsMeta.get(panelKey); if (!meta) return;
+        state.selectedPanel = panelKey;
+        const ex = state.customPanels.get(panelKey);
+        document.getElementById("panel-modal-title").textContent = meta.label;
+        document.getElementById("panel-modal-meta").textContent = ex ? "محجوزة ($2)" : "متاحة مقابل $2";
+        document.getElementById("panel-input-title").value = ex ? ex.title || "" : "";
+        document.getElementById("panel-input-image").value = ex ? ex.imageUrl || "" : "";
+        document.getElementById("panel-input-link").value = ex ? ex.linkUrl || "" : "";
+        panelModal.classList.remove("hidden"); panelModal.classList.add("flex");
       }
+      function closePanelModal() { panelModal.classList.add("hidden"); panelModal.classList.remove("flex"); state.selectedPanel = null; }
+      document.getElementById("close-panel-btn").addEventListener("click", closePanelModal);
+      document.querySelectorAll(".preset-btn").forEach((b) => b.addEventListener("click", () => { selectedPreset = b.getAttribute("data-preset") || "sky"; }));
+      document.getElementById("panel-form").addEventListener("submit", (e) => {
+        e.preventDefault(); if (!state.selectedPanel) return;
+        state.customPanels.set(state.selectedPanel, { title: document.getElementById("panel-input-title").value.trim() || "لوحة مميزة", preset: selectedPreset, imageUrl: document.getElementById("panel-input-image").value.trim(), linkUrl: document.getElementById("panel-input-link").value.trim() });
+        acquirePanelMaterial(state.selectedPanel); updateExteriorBlocksAndPanels(); closePanelModal(); showToast("تم حجز وتفعيل اللوحة مقابل $2");
+      });
+      document.getElementById("panel-release-btn").addEventListener("click", () => { if (!state.selectedPanel) return; state.customPanels.delete(state.selectedPanel); acquirePanelMaterial(state.selectedPanel); updateExteriorBlocksAndPanels(); closePanelModal(); });
 
-      function updateInteriorPanelsOnDemand(shop) {
-        if (!shop || !shop.interiorGroup) return;
-        let loaded = 0;
-        shop.panelMeshes.forEach((mesh, key) => {
-          const dist = mesh.position.distanceTo(state.playerPos);
-          if (dist <= CITY_SPECS.panelLoadMaxDistance) {
-            mesh.material = acquirePanelMaterial(key);
-            mesh.userData.contentLoaded = true;
-            loaded++;
-          } else {
-            mesh.material = defaultPanelPlaceholderMat;
-            mesh.userData.contentLoaded = false;
-          }
-        });
-        state.activeBlocksCount = 0;
-        state.loadedPanelsCount = loaded;
-      }
+      const helpModal = document.getElementById("help-modal");
+      function closeHelpModal() { helpModal.classList.add("hidden"); helpModal.classList.remove("flex"); }
+      document.getElementById("btn-help-toggle").addEventListener("click", () => { helpModal.classList.remove("hidden"); helpModal.classList.add("flex"); });
+      document.getElementById("close-help-btn").addEventListener("click", closeHelpModal);
+      document.getElementById("ok-help-btn").addEventListener("click", closeHelpModal);
+      document.getElementById("btn-jump-shop").addEventListener("click", () => { const s1 = worldData.shopsById.get(1); if (s1) state.playerPos.set(s1.doorWorldPos.x, 1.75, s1.doorWorldPos.z + 1.5); });
+      document.getElementById("btn-jump-alley").addEventListener("click", () => state.playerPos.set(-55, 1.75, -28));
 
-      function enterShopInterior(shopId) {
-        const shop = worldData.shopsById.get(shopId);
-        if (!shop) return;
-
-        exteriorRoot.visible = false;
-        interiorRoot.visible = true;
-
-        while (interiorRoot.children.length > 0) {
-          interiorRoot.remove(interiorRoot.children[0]);
-        }
-        worldData.shopsById.forEach((s) => {
-          s.interiorGroup = null;
-          s.panelMeshes.clear();
-        });
-
-        buildShopInteriorGroup(shop);
-        state.mode = "interior";
-        state.currentShopId = shopId;
-        state.playerPos.set(0, 1.75, 4.8);
-        state.yaw = 0;
-        state.pitch = 0;
-
-        updateInteriorPanelsOnDemand(shop);
-        updateRealmHUD();
-        showToast(`دخلت إلى محل #${shopId} — 200 لوحة (100 جدران + 100 سقف)`);
-      }
-
-      function exitShopToExterior() {
-        const shop = worldData.shopsById.get(state.currentShopId);
-
-        interiorRoot.visible = false;
-        while (interiorRoot.children.length > 0) {
-          interiorRoot.remove(interiorRoot.children[0]);
-        }
-        if (shop) {
-          shop.interiorGroup = null;
-          shop.panelMeshes.clear();
-        }
-
-        exteriorRoot.visible = true;
-        state.mode = "exterior";
-        state.currentShopId = null;
-
-        if (shop && shop.doorWorldPos) {
-          const dPos = shop.doorWorldPos.clone();
-          if (shop.doorFacing === "south") dPos.z += 1.65;
-          else if (shop.doorFacing === "north") dPos.z -= 1.65;
-          else if (shop.doorFacing === "east") dPos.x += 1.65;
-          else dPos.x -= 1.65;
-          const safe = resolveCircleCollisionXZ(dPos.x, dPos.z, CITY_SPECS.playerRadius);
-          state.playerPos.set(safe.x, 1.75, safe.z);
-        } else {
-          state.playerPos.set(CITY_LAYOUT.spawnX, 1.75, CITY_LAYOUT.spawnZ);
-        }
-        state.yaw = 0;
-        state.pitch = 0;
-
-        updateExteriorBlocksAndPanels();
-        updateRealmHUD();
-        showToast("عدت إلى شوارع المدينة — الخارج معزول عن الداخل بالكامل");
-      }
-
-      // =========================================================================
-      // 8. RAYCASTING, STRICT DOOR INTERACTION ONLY & $2 PANEL MODAL
-      // =========================================================================
-      const raycaster = new THREE.Raycaster();
-      const centerNDC = new THREE.Vector2(0, 0);
+      let toastTimer = null;
+      function showToast(msg) { const b = document.getElementById("toast-banner"); document.getElementById("toast-inner").textContent = msg; b.classList.remove("hidden"); clearTimeout(toastTimer); toastTimer = setTimeout(() => b.classList.add("hidden"), 2600); }
 
       function evaluateAimAndPrompts() {
         state.aimedPanel = null;
-        state.aimedDoor = null;
-        state.activePrompt = null;
-
-        const crosshair = document.getElementById("crosshair");
-        const promptEl = document.getElementById("interaction-prompt");
-        const promptText = document.getElementById("prompt-text");
-
-        raycaster.setFromCamera(centerNDC, camera);
-        raycaster.far = 7.5;
-
-        if (state.mode === "exterior") {
-          const targets = [];
-          for (const blk of worldData.blocks) {
-            if (blk.built && blk.group && blk.group.visible) {
-              const d = Math.hypot(state.playerPos.x - blk.gx, state.playerPos.z - blk.gz);
-              if (d <= Math.max(blk.width, blk.depth) + 22) targets.push(blk.group);
-            }
-          }
-          const hits = raycaster.intersectObjects(targets, true);
-          for (const hit of hits) {
-            const ud = hit.object.userData || {};
-            if (ud.interactiveType === "panel") {
-              state.aimedPanel = ud.panelKey;
-              break;
-            }
-            if (ud.interactiveType === "shop_door") {
-              const dist = hit.object.getWorldPosition(new THREE.Vector3()).distanceTo(state.playerPos);
-              if (dist <= CITY_SPECS.doorEnterMaxDistance) {
-                state.aimedDoor = { type: "enter_shop", shopId: ud.shopId, dist };
-                state.activePrompt = state.aimedDoor;
-              }
-              break;
-            }
-          }
-
-          if (state.activePrompt && state.activePrompt.type === "enter_shop") {
-            promptText.textContent = `اضغط E أو انقر الباب للدخول إلى محل #${state.activePrompt.shopId}`;
-            promptEl.classList.remove("hidden");
-            crosshair.classList.add("active-target");
-          } else if (state.aimedPanel) {
-            promptText.textContent = "انقر لفتح لوحة العرض ($2)";
-            promptEl.classList.remove("hidden");
-            crosshair.classList.add("active-target");
-          } else {
-            promptEl.classList.add("hidden");
-            crosshair.classList.remove("active-target");
-          }
-        } else {
-          const shop = worldData.shopsById.get(state.currentShopId);
-          if (shop && shop.interiorGroup) {
-            const hits = raycaster.intersectObjects(shop.interiorGroup.children, true);
-            for (const hit of hits) {
-              const ud = hit.object.userData || {};
-              if (ud.interactiveType === "panel") {
-                state.aimedPanel = ud.panelKey;
-                break;
-              }
-              if (ud.interactiveType === "exit_door") {
-                const dist = hit.object.position.distanceTo(state.playerPos);
-                if (dist <= CITY_SPECS.doorEnterMaxDistance + 0.8) {
-                  state.aimedDoor = { type: "exit_shop", shopId: state.currentShopId, dist };
-                  state.activePrompt = state.aimedDoor;
-                }
-                break;
-              }
-            }
-          }
-
-          if (state.activePrompt && state.activePrompt.type === "exit_shop") {
-            promptText.textContent = "اضغط E أو انقر الباب للخروج إلى المدينة";
-            promptEl.classList.remove("hidden");
-            crosshair.classList.add("active-target");
-          } else if (state.aimedPanel) {
-            promptText.textContent = "انقر لحجز أو تخصيص اللوحة ($2)";
-            promptEl.classList.remove("hidden");
-            crosshair.classList.add("active-target");
-          } else {
-            promptEl.classList.add("hidden");
-            crosshair.classList.remove("active-target");
-          }
-        }
+        const crosshair = document.getElementById("crosshair"), promptEl = document.getElementById("interaction-prompt"), promptText = document.getElementById("prompt-text");
+        if (state.directorMode) { promptEl.classList.add("hidden"); return; }
+        raycaster.setFromCamera(centerNDC, camera); raycaster.far = 7.5;
+        const targets = worldData.blocks.filter((b) => b.built && b.group && b.group.visible).map((b) => b.group);
+        targets.push(customRoot);
+        const hits = raycaster.intersectObjects(targets, true);
+        for (const h of hits) { if (h.object.userData && h.object.userData.interactiveType === "panel") { state.aimedPanel = h.object.userData.panelKey; break; } }
+        if (state.aimedPanel) { promptText.textContent = "انقر لفتح لوحة العرض ($2)"; promptEl.classList.remove("hidden"); crosshair.classList.add("active-target"); }
+        else { promptEl.classList.add("hidden"); crosshair.classList.remove("active-target"); }
       }
 
-      function triggerEInteraction() {
-        if (!state.activePrompt) {
-          showToast("اقترب جداً من الباب ووجّه نظرك إليه مباشرة ثم اضغط E أو انقر الباب");
-          return;
-        }
-        if (state.activePrompt.type === "enter_shop") {
-          enterShopInterior(state.activePrompt.shopId);
-        } else if (state.activePrompt.type === "exit_shop") {
-          exitShopToExterior();
-        }
-      }
+      window.addEventListener("resize", () => { camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); });
 
-      // Panel Modal Logic
-      const panelModal = document.getElementById("panel-modal");
-      const panelForm = document.getElementById("panel-form");
-      const inputTitle = document.getElementById("panel-input-title");
-      const inputImage = document.getElementById("panel-input-image");
-      const inputLink = document.getElementById("panel-input-link");
-      const linkPreview = document.getElementById("panel-link-preview");
-      const linkText = document.getElementById("panel-link-text");
-      const linkAnchor = document.getElementById("panel-link-anchor");
-      let selectedPreset = "sky";
-
-      function syncLinkPreview(url) {
-        const trimmed = (url || "").trim();
-        if (trimmed && /^https?:\/\//i.test(trimmed)) {
-          linkPreview.classList.remove("hidden");
-          linkText.textContent = trimmed;
-          linkAnchor.href = trimmed;
-        } else {
-          linkPreview.classList.add("hidden");
-        }
-      }
-
-      function openPanelModal(panelKey) {
-        const meta = worldData.allPanelsMeta.get(panelKey);
-        if (!meta) return;
-        state.selectedPanel = panelKey;
-
-        const existing = state.customPanels.get(panelKey);
-        document.getElementById("panel-modal-title").textContent = meta.label;
-        document.getElementById("panel-modal-meta").textContent =
-          existing
-            ? `محجوزة حالياً ($${CITY_SPECS.panelPriceUSD}) — يمكنك التحديث أو الإخلاء`
-            : `متاحة للحجز مقابل $${CITY_SPECS.panelPriceUSD} — صورة أو نص أو رابط`;
-
-        inputTitle.value = existing ? existing.title || "" : "";
-        inputImage.value = existing ? existing.imageUrl || "" : "";
-        inputLink.value = existing ? existing.linkUrl || "" : "";
-        selectedPreset = existing && existing.preset ? existing.preset : "sky";
-        syncLinkPreview(inputLink.value);
-
-        panelModal.classList.remove("hidden");
-        panelModal.classList.add("flex");
-      }
-
-      function closePanelModal() {
-        panelModal.classList.add("hidden");
-        panelModal.classList.remove("flex");
-        state.selectedPanel = null;
-      }
-
-      inputLink.addEventListener("input", function () { syncLinkPreview(inputLink.value); });
-
-      document.querySelectorAll(".preset-btn").forEach((btn) => {
-        btn.addEventListener("click", function () {
-          selectedPreset = btn.getAttribute("data-preset") || "sky";
-          document.querySelectorAll(".preset-btn").forEach((b) => b.classList.remove("ring-2", "ring-sky-600"));
-          btn.classList.add("ring-2", "ring-sky-600");
-        });
-      });
-
-      panelForm.addEventListener("submit", function (e) {
-        e.preventDefault();
-        if (!state.selectedPanel) return;
-
-        state.customPanels.set(state.selectedPanel, {
-          title: inputTitle.value.trim() || "لوحة مميزة ($2)",
-          preset: selectedPreset,
-          imageUrl: inputImage.value.trim(),
-          linkUrl: inputLink.value.trim(),
-          price: CITY_SPECS.panelPriceUSD
-        });
-
-        if (state.loadedPanelTextures.has(state.selectedPanel)) acquirePanelMaterial(state.selectedPanel);
-        if (state.mode === "exterior") updateExteriorBlocksAndPanels();
-        else updateInteriorPanelsOnDemand(worldData.shopsById.get(state.currentShopId));
-
-        closePanelModal();
-        showToast(`تم حجز وتفعيل اللوحة مقابل $${CITY_SPECS.panelPriceUSD}`);
-      });
-
-      document.getElementById("panel-release-btn").addEventListener("click", function () {
-        if (!state.selectedPanel) return;
-        state.customPanels.delete(state.selectedPanel);
-        if (state.loadedPanelTextures.has(state.selectedPanel)) acquirePanelMaterial(state.selectedPanel);
-        if (state.mode === "exterior") updateExteriorBlocksAndPanels();
-        else updateInteriorPanelsOnDemand(worldData.shopsById.get(state.currentShopId));
-
-        closePanelModal();
-        showToast("تم إخلاء اللوحة وإعادتها للحالة الافتراضية");
-      });
-
-      document.getElementById("close-panel-btn").addEventListener("click", closePanelModal);
-
-      // =========================================================================
-      // 9. INPUT HANDLERS (WASD, MOUSE DRAG LOOK, E KEY, TOUCH & HUD)
-      // =========================================================================
-      const canvasWrap = document.getElementById("canvas-wrap");
-
-      window.addEventListener("keydown", function (e) {
-        if (["KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.code)) {
-          state.keys[e.code] = true;
-        }
-        if (e.code === "KeyE") {
-          if (!panelModal.classList.contains("flex") && !document.getElementById("help-modal").classList.contains("flex")) {
-            triggerEInteraction();
-          }
-        }
-        if (e.code === "Escape") {
-          closePanelModal();
-          closeHelpModal();
-        }
-      });
-
-      window.addEventListener("keyup", function (e) { state.keys[e.code] = false; });
-
-      canvasWrap.addEventListener("pointerdown", function (e) {
-        if (e.button !== 0) return;
-        state.isDraggingLook = true;
-        state.lastPointerX = e.clientX;
-        state.lastPointerY = e.clientY;
-        state.pointerDownPos = { x: e.clientX, y: e.clientY };
-        canvasWrap.classList.add("looking");
-      });
-
-      window.addEventListener("pointermove", function (e) {
-        if (!state.isDraggingLook) return;
-        const dx = e.clientX - state.lastPointerX;
-        const dy = e.clientY - state.lastPointerY;
-        state.lastPointerX = e.clientX;
-        state.lastPointerY = e.clientY;
-
-        const sensitivity = 0.0042;
-        state.yaw -= dx * sensitivity;
-        state.pitch -= dy * sensitivity;
-        const maxPitch = Math.PI * 0.44;
-        state.pitch = Math.max(-maxPitch, Math.min(maxPitch, state.pitch));
-      });
-
-      window.addEventListener("pointerup", function (e) {
-        if (!state.isDraggingLook) return;
-        state.isDraggingLook = false;
-        canvasWrap.classList.remove("looking");
-
-        const movedDist = Math.hypot(e.clientX - state.pointerDownPos.x, e.clientY - state.pointerDownPos.y);
-        if (movedDist < 6) {
-          if (state.aimedDoor) { triggerEInteraction(); return; }
-          if (state.aimedPanel) { openPanelModal(state.aimedPanel); }
-        }
-      });
-
-      document.querySelectorAll("#touch-pad button[data-move]").forEach((btn) => {
-        const code = btn.getAttribute("data-move");
-        btn.addEventListener("pointerdown", () => { state.keys[code] = true; });
-        btn.addEventListener("pointerup", () => { state.keys[code] = false; });
-        btn.addEventListener("pointerleave", () => { state.keys[code] = false; });
-      });
-      document.getElementById("touch-e-btn").addEventListener("click", triggerEInteraction);
-
-      document.getElementById("visibility-select").addEventListener("change", function (e) {
-        state.otherPlayersOpacity = parseFloat(e.target.value);
-        const pctTransparent = Math.round((1 - state.otherPlayersOpacity) * 100);
-        showToast(`تم ضبط رؤية اللاعبين الآخرين: شفافية ${pctTransparent}%`);
-      });
-
-      document.getElementById("btn-jump-shop").addEventListener("click", function () {
-        if (state.mode === "interior") exitShopToExterior();
-        const shop1 = worldData.shopsById.get(1);
-        if (shop1 && shop1.doorWorldPos) {
-          const d = shop1.doorWorldPos.clone();
-          const safe = resolveCircleCollisionXZ(d.x, d.z + 1.5, CITY_SPECS.playerRadius);
-          state.playerPos.set(safe.x, 1.75, safe.z);
-          state.yaw = 0;
-          state.pitch = 0;
-          updateExteriorBlocksAndPanels();
-          showToast("تم الانتقال أمام باب محل #1 — اقترب ووجّه نظرك للباب ثم اضغط E");
-        }
-      });
-
-      document.getElementById("btn-jump-alley").addEventListener("click", function () {
-        if (state.mode === "interior") exitShopToExterior();
-        const safe = resolveCircleCollisionXZ(-55, -28, CITY_SPECS.playerRadius);
-        state.playerPos.set(safe.x, 1.75, safe.z);
-        state.yaw = 0;
-        state.pitch = 0;
-        updateExteriorBlocksAndPanels();
-        showToast("تم الانتقال إلى ممر الزقاق واللوحات الخارجية الـ 6");
-      });
-
-      const helpModal = document.getElementById("help-modal");
-      function openHelpModal() { helpModal.classList.remove("hidden"); helpModal.classList.add("flex"); }
-      function closeHelpModal() { helpModal.classList.add("hidden"); helpModal.classList.remove("flex"); }
-      document.getElementById("btn-help-toggle").addEventListener("click", openHelpModal);
-      document.getElementById("close-help-btn").addEventListener("click", closeHelpModal);
-      document.getElementById("ok-help-btn").addEventListener("click", closeHelpModal);
-
-      let toastTimer = null;
-      function showToast(msg) {
-        const banner = document.getElementById("toast-banner");
-        const inner = document.getElementById("toast-inner");
-        inner.textContent = msg;
-        banner.classList.remove("hidden");
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => { banner.classList.add("hidden"); }, 2800);
-      }
-
-      function updateRealmHUD() {
-        const dot = document.getElementById("realm-dot");
-        const label = document.getElementById("realm-label");
-        if (state.mode === "exterior") {
-          dot.className = "inline-block w-3 h-3 rounded-full bg-emerald-500";
-          label.textContent = "الخارج — المدينة (23 بلوكاً)";
-        } else {
-          dot.className = "inline-block w-3 h-3 rounded-full bg-sky-500";
-          label.textContent = `الداخل — محل #${state.currentShopId} (200 لوحة)`;
-        }
-      }
-
-      window.addEventListener("resize", function () {
-        camera.aspect = window.innerWidth / window.innerHeight;
-        camera.updateProjectionMatrix();
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
-        renderer.setSize(window.innerWidth, window.innerHeight);
-      });
-
-      // =========================================================================
-      // 10. MAIN SIMULATION LOOP (SUB-STEPPED COLLISION + DAY/NIGHT CYCLE)
-      // =========================================================================
-      const safeSpawn = resolveCircleCollisionXZ(state.playerPos.x, state.playerPos.z, CITY_SPECS.playerRadius);
-      state.playerPos.set(safeSpawn.x, 1.75, safeSpawn.z);
+      loadDirectorWorld();
       updateExteriorBlocksAndPanels();
-      updateRealmHUD();
 
-      let lastTime = performance.now();
-      let streamAccum = 0;
-
+      let lastTime = performance.now(), streamAccum = 0;
       function animate(now) {
         requestAnimationFrame(animate);
-        const dt = Math.min((now - lastTime) / 1000, 0.05);
-        lastTime = now;
-
-        // Smooth 4-minute day/night cycle (2 min day / 2 min night)
+        const dt = Math.min((now - lastTime) / 1000, 0.05); lastTime = now;
         updateDayNightCycle(dt);
 
-        const moveSpeed = state.mode === "exterior" ? 10.5 : 6.5;
-        let fwd = 0;
-        let rgt = 0;
+        let fwd = 0, rgt = 0;
         if (state.keys["KeyW"] || state.keys["ArrowUp"]) fwd += 1;
         if (state.keys["KeyS"] || state.keys["ArrowDown"]) fwd -= 1;
         if (state.keys["KeyD"] || state.keys["ArrowRight"]) rgt += 1;
         if (state.keys["KeyA"] || state.keys["ArrowLeft"]) rgt -= 1;
-
         if (fwd !== 0 || rgt !== 0) {
-          const sinY = Math.sin(state.yaw);
-          const cosY = Math.cos(state.yaw);
-          const fx = -sinY;
-          const fz = -cosY;
-          const rx = cosY;
-          const rz = -sinY;
-
-          let vx = fx * fwd + rx * rgt;
-          let vz = fz * fwd + rz * rgt;
-          const len = Math.hypot(vx, vz) || 1;
-          vx /= len;
-          vz /= len;
-
-          // Sub-step movement so high speed never tunnels through thin walls
-          const totalDist = moveSpeed * dt;
-          const steps = Math.max(1, Math.ceil(totalDist / 0.18));
-          const stepDist = totalDist / steps;
-          for (let s = 0; s < steps; s++) {
-            const nextX = state.playerPos.x + vx * stepDist;
-            const nextZ = state.playerPos.z + vz * stepDist;
-            const resolved = resolveCircleCollisionXZ(nextX, nextZ, CITY_SPECS.playerRadius);
-            state.playerPos.x = resolved.x;
-            state.playerPos.z = resolved.z;
-          }
+          const sinY = Math.sin(state.yaw), cosY = Math.cos(state.yaw);
+          let vx = -sinY * fwd + cosY * rgt, vz = -cosY * fwd - sinY * rgt;
+          const len = Math.hypot(vx, vz) || 1; vx /= len; vz /= len;
+          const steps = Math.max(1, Math.ceil((10.5 * dt) / 0.18)), stepDist = (10.5 * dt) / steps;
+          for (let s = 0; s < steps; s++) { const r = resolveCircleCollisionXZ(state.playerPos.x + vx * stepDist, state.playerPos.z + vz * stepDist, CITY_SPECS.playerRadius); state.playerPos.x = r.x; state.playerPos.z = r.z; }
         }
 
-
-
-        camera.position.copy(state.playerPos);
-        camera.rotation.y = state.yaw;
-        camera.rotation.x = state.pitch;
-
+        camera.position.copy(state.playerPos); camera.rotation.y = state.yaw; camera.rotation.x = state.pitch;
         streamAccum += dt;
         if (streamAccum >= 0.14) {
-          streamAccum = 0;
-          if (state.mode === "exterior") {
-            updateExteriorBlocksAndPanels();
-          } else {
-            updateInteriorPanelsOnDemand(worldData.shopsById.get(state.currentShopId));
-          }
+          streamAccum = 0; updateExteriorBlocksAndPanels();
           document.getElementById("stat-blocks").textContent = String(state.activeBlocksCount);
           document.getElementById("stat-panels").textContent = String(state.loadedPanelsCount);
-          document.getElementById("coords-label").textContent =
-            `الموقع: (${state.playerPos.x.toFixed(1)}, ${state.playerPos.z.toFixed(1)})`;
+          document.getElementById("coords-label").textContent = `الموقع: (${state.playerPos.x.toFixed(1)}, ${state.playerPos.z.toFixed(1)})`;
         }
-
         if ((Math.floor(now / 16) & 1) === 0) evaluateAimAndPrompts();
         renderer.render(scene, camera);
       }
-
       requestAnimationFrame(animate);
     })();
   </script>
