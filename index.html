@@ -185,7 +185,7 @@
         <button id="close-help-btn" type="button" class="text-slate-500 hover:text-slate-900 font-bold text-lg px-2 cursor-pointer">✕</button>
       </div>
       <div class="space-y-2.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
-        <p><strong>1. شبكة الـ 23 بلوكاً:</strong> 19 بلوك مباني بإجمالي <strong>656 مبنى</strong> و<strong>323 محلاً</strong> (4 بلوكات 7×8، 4 بلوكات 5×7، 6 بلوكات 4×8، 5 بلوكات 4×5)، بالإضافة إلى <strong>4 بلوكات حدائق</strong> (كبيرة، متوسطة، وصغيرتان) مع أزقة متصلة بشوارع تحيط بكل 4 بلوكات ومنظومة 6 بلوكات محاطة بشوارع وذات أزقة داخلية.</p>
+        <p><strong>1. شبكة الـ 23 بلوكاً:</strong> 19 بلوك مباني بإجمالي <strong>656 مبنى</strong> و<strong>323 محلاً</strong> (4 بلوكات 7×8، 4 بلوكات 5×7، 6 بلوكات 4×8، 5 بلوكات 4×5)، بالإضافة إلى <strong>4 بلوكات ساحات خضراء (حدائق وميادين)</strong> (كبيرة، متوسطة، وصغيرتان) مع أزقة متصلة بشوارع تحيط بكل 4 بلوكات ومنظومة 6 بلوكات محاطة بشوارع وذات أزقة داخلية.</p>
         <p><strong>2. الشوارع والأرصفة والأزقة:</strong> شوارع ملونة بالأسفلت مع خطوط المسارات وأرصفة ملونة على حواف الشوارع والحدائق، وأزقة متصلة بالشوارع بدون أرصفة.</p>
         <p><strong>3. الواجهات واللوحات الخارجية:</strong> المباني متلاصقة بلا فجوات وتظهر واجهتها المطلة على الشارع أو الزقاق مع نوافذ، ويوجد على جدار كل مبنى مطل على الزقاق <strong>6 لوحات خارجية</strong>.</p>
         <p><strong>4. داخل المحلات (200 لوحة لكل محل):</strong> 100 لوحة على الجدران الثلاثة الداخلية (بدون جدار الواجهة) + 100 لوحة على السقف = <strong>200 لوحة</strong> قابلة للحجز والتخصيص بـ <strong>$2</strong>.</p>
@@ -456,13 +456,13 @@
         streets.push({ orientation: "v", x: vStreetEastX, z: vStreetCenterZ, w: ST, d: vStreetSpan });
 
         const g01W = 76, g01D = 44;
-        blueprints.push({ id: "G01", kind: "garden", gardenSize: "large", label: "حديقة المدينة الكبرى", gx: hStreetCenterX, gz: hStreetNorthZ - ST * 0.5 - SW - g01D * 0.5, width: g01W, depth: g01D });
+        blueprints.push({ id: "G01", kind: "garden", gardenSize: "large", label: "ساحة المدينة الكبرى", gx: hStreetCenterX, gz: hStreetNorthZ - ST * 0.5 - SW - g01D * 0.5, width: g01W, depth: g01D });
         const g02W = 46, g02D = 56;
-        blueprints.push({ id: "G02", kind: "garden", gardenSize: "medium", label: "الحديقة المتوسطة", gx: vStreetEastX + ST * 0.5 + SW + g02W * 0.5, gz: (clusterB.minZ + clusterB.maxZ) * 0.5, width: g02W, depth: g02D });
+        blueprints.push({ id: "G02", kind: "garden", gardenSize: "medium", label: "الساحة المتوسطة", gx: vStreetEastX + ST * 0.5 + SW + g02W * 0.5, gz: (clusterB.minZ + clusterB.maxZ) * 0.5, width: g02W, depth: g02D });
         const g03W = 38, g03D = 44;
-        blueprints.push({ id: "G03", kind: "garden", gardenSize: "small", label: "حديقة النسيم الصغرى", gx: vStreetWestX - ST * 0.5 - SW - g03W * 0.5, gz: (clusterA.minZ + clusterA.maxZ) * 0.5, width: g03W, depth: g03D });
+        blueprints.push({ id: "G03", kind: "garden", gardenSize: "small", label: "ساحة النسيم الصغرى", gx: vStreetWestX - ST * 0.5 - SW - g03W * 0.5, gz: (clusterA.minZ + clusterA.maxZ) * 0.5, width: g03W, depth: g03D });
         const g04W = 44, g04D = 36;
-        blueprints.push({ id: "G04", kind: "garden", gardenSize: "small", label: "حديقة الواحة الصغرى", gx: hStreetCenterX, gz: hStreetSouthZ + ST * 0.5 + SW + g04D * 0.5, width: g04W, depth: g04D });
+        blueprints.push({ id: "G04", kind: "garden", gardenSize: "small", label: "ساحة الواحة الصغرى", gx: hStreetCenterX, gz: hStreetSouthZ + ST * 0.5 + SW + g04D * 0.5, width: g04W, depth: g04D });
 
         const b04 = blueprints.find((b) => b.id === "B04");
         const spawnX = b04 ? b04.gx : 0;
@@ -574,67 +574,18 @@
 
         for (const bp of BLOCK_BLUEPRINTS) {
           if (bp.kind === "garden") {
-            // Convert empty/garden blocks inside the wall into apartment tower blocks (عماير)
+            // Large green-area blocks stay open: a public plaza/square (ساحة), not apartment towers.
             const hw = bp.width * 0.5;
             const hd = bp.depth * 0.5;
-            const cellSize = CITY_SPECS.cellSize;
-            const cols = Math.max(2, Math.floor((bp.width - 4) / (cellSize + 3.2)));
-            const rows = Math.max(2, Math.floor((bp.depth - 4) / (cellSize + 3.2)));
-            const spanX = (cols - 1) * (cellSize + 3.2);
-            const spanZ = (rows - 1) * (cellSize + 3.2);
-            const startX = bp.gx - spanX * 0.5;
-            const startZ = bp.gz - spanZ * 0.5;
-
-            const aptBuildings = [];
-            const aptColors = ["#e2e8f0", "#dbeafe", "#fef3c7", "#e0e7ff", "#f1f5f9"];
-            const aptTrims = ["#0f172a", "#0369a1", "#1e3a8a", "#334155"];
-
-            for (let r = 0; r < rows; r++) {
-              for (let c = 0; c < cols; c++) {
-                buildingCounter++;
-                const bx = startX + c * (cellSize + 3.2);
-                const bz = startZ + r * (cellSize + 3.2);
-                const floors = 5 + ((buildingCounter + r + c) % 6); // 5..10 floors apartment building (عمارة)
-                const height = floors * 3.1;
-                const half = cellSize * 0.5;
-
-                worldData.solidBoxes.push({
-                  minX: bx - half,
-                  maxX: bx + half,
-                  minZ: bz - half,
-                  maxZ: bz + half,
-                  blockId: bp.id,
-                  isGarden: false
-                });
-
-                aptBuildings.push({
-                  id: `APT_${buildingCounter}`,
-                  blockId: bp.id,
-                  x: bx,
-                  z: bz,
-                  size: cellSize,
-                  height,
-                  floors,
-                  facing: r === 0 ? "north" : "south",
-                  isShop: false,
-                  shopId: null,
-                  wallColor: aptColors[(buildingCounter + c) % aptColors.length],
-                  trimColor: aptTrims[(buildingCounter + r) % aptTrims.length],
-                  hasWindows: true,
-                  alleyPanels: []
-                });
-              }
-            }
-
             worldData.solidBoxes.push({
               minX: bp.gx - hw,
               maxX: bp.gx + hw,
               minZ: bp.gz - hd,
               maxZ: bp.gz + hd,
               blockId: bp.id,
-              isGarden: false
+              isGarden: true
             });
-            worldData.blocks.push({ ...bp, kind: "apartment", buildings: aptBuildings, group: null, built: false });
+            worldData.blocks.push({ ...bp, buildings: [], group: null, built: false });
             continue;
           }
 
@@ -1264,14 +1215,55 @@
         lawn.position.set(blk.gx, 0.06, blk.gz);
         grp.add(lawn);
 
+        // Paved plaza (ساحة) in the middle of the green block, with a fountain centerpiece and benches
+        const plazaRadius = Math.min(blk.width, blk.depth) * 0.22;
+        const plazaMat = new THREE.MeshStandardMaterial({ color: 0xd8d2c0, roughness: 0.82 });
+        const plazaPad = new THREE.Mesh(new THREE.CylinderGeometry(plazaRadius, plazaRadius, 0.1, 28), plazaMat);
+        plazaPad.position.set(blk.gx, 0.13, blk.gz);
+        grp.add(plazaPad);
+
+        const fountainBaseMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.55 });
+        const fountainBase = new THREE.Mesh(new THREE.CylinderGeometry(plazaRadius * 0.46, plazaRadius * 0.52, 0.5, 20), fountainBaseMat);
+        fountainBase.position.set(blk.gx, 0.18 + 0.25, blk.gz);
+        grp.add(fountainBase);
+        const fountainBowl = new THREE.Mesh(
+          new THREE.CylinderGeometry(plazaRadius * 0.42, plazaRadius * 0.42, 0.12, 20),
+          new THREE.MeshStandardMaterial({ color: 0x7dd3fc, roughness: 0.2, metalness: 0.1 })
+        );
+        fountainBowl.position.set(blk.gx, 0.18 + 0.5, blk.gz);
+        grp.add(fountainBowl);
+        const fountainSpout = new THREE.Mesh(
+          new THREE.ConeGeometry(0.14, 0.9, 10),
+          new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.4 })
+        );
+        fountainSpout.position.set(blk.gx, 0.18 + 1.0 + 0.45, blk.gz);
+        grp.add(fountainSpout);
+
+        const benchMat = new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.7 });
+        const benchCount = blk.gardenSize === "large" ? 8 : blk.gardenSize === "medium" ? 6 : 4;
+        for (let i = 0; i < benchCount; i++) {
+          const ang = (i / benchCount) * Math.PI * 2;
+          const bx = blk.gx + Math.cos(ang) * (plazaRadius + 1.6);
+          const bz = blk.gz + Math.sin(ang) * (plazaRadius + 1.6);
+          const bench = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.45, 0.5), benchMat);
+          bench.position.set(bx, 0.35, bz);
+          bench.rotation.y = ang + Math.PI / 2;
+          grp.add(bench);
+        }
+
         const trunkMat = new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.8 });
         const crownMat = new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.65 });
         const treeCount = blk.gardenSize === "large" ? 14 : blk.gardenSize === "medium" ? 8 : 5;
         const rng = mulberry32(blk.id.charCodeAt(1) * 997);
+        const clearRadius = plazaRadius + 2.2;
 
         for (let i = 0; i < treeCount; i++) {
-          const tx = blk.gx + (rng() - 0.5) * (blk.width - 8);
-          const tz = blk.gz + (rng() - 0.5) * (blk.depth - 8);
+          let tx, tz, tries = 0;
+          do {
+            tx = blk.gx + (rng() - 0.5) * (blk.width - 8);
+            tz = blk.gz + (rng() - 0.5) * (blk.depth - 8);
+            tries++;
+          } while (Math.hypot(tx - blk.gx, tz - blk.gz) < clearRadius && tries < 6);
           const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.3, 1.4, 7), trunkMat);
           trunk.position.set(tx, 0.7, tz);
           const crown = new THREE.Mesh(new THREE.ConeGeometry(1.45, 2.8, 8), crownMat);
@@ -1414,22 +1406,6 @@
             if (!blk.built && builtThisTick < 1) {
               builtThisTick++;
               if (blk.kind === "garden") buildGardenBlockMesh(blk);
-              else if (blk.kind === "apartment") {
-                buildBuildingBlockMesh(blk);
-                const grp = blk.group;
-                if (grp) {
-                  for (const b of blk.buildings) {
-                    const floors = b.floors || 6;
-                    for (let fl = 1; fl < floors; fl++) {
-                      const y = fl * 3.1;
-                      const band = new THREE.Mesh(sharedUnitBoxGeo, windowMat);
-                      band.scale.set(b.size + 0.04, 0.55, b.size + 0.04);
-                      band.position.set(b.x, y, b.z);
-                      grp.add(band);
-                    }
-                  }
-                }
-              }
               else buildBuildingBlockMesh(blk);
             }
             if (blk.group) blk.group.visible = true;
