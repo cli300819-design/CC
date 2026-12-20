@@ -52,7 +52,7 @@
   <div id="canvas-wrap"><canvas id="scene-canvas"></canvas></div>
   <div id="crosshair" class="crosshair" aria-hidden="true"></div>
 
-  <!-- Top HUD Bar (Clean for Visitors) -->
+  <!-- Top HUD Bar -->
   <header class="fixed top-3 right-3 left-3 z-30 flex flex-wrap items-start justify-between gap-2 pointer-events-none">
     <div class="hud-card px-4 py-2.5 pointer-events-auto flex flex-wrap items-center gap-3 max-w-full">
       <div class="flex items-center gap-2">
@@ -81,86 +81,52 @@
         <option value="0.00">100% شفاف / مخفي</option>
       </select>
       <button id="btn-jump-shop" type="button" class="text-xs font-bold bg-sky-600 hover:bg-sky-700 text-white px-3 py-1.5 rounded-lg cursor-pointer">انتقال لمحل (#1)</button>
-      <button id="btn-jump-alley" type="button" class="text-xs font-bold bg-slate-800 hover:bg-slate-900 text-white px-3 py-1.5 rounded-lg cursor-pointer">زقاق اللوحات</button>
+      <button id="btn-jump-alley" type="button" class="text-xs font-bold bg-slate-800 hover:bg-slate-900 text-white px-3 py-1.5 rounded-lg cursor-pointer">انتقال لزقاق اللوحات</button>
       <button id="btn-help-toggle" type="button" class="text-xs font-bold bg-amber-100 hover:bg-amber-200 text-amber-900 px-2.5 py-1.5 rounded-lg border border-amber-300 cursor-pointer">دليل التحكم</button>
     </div>
   </header>
 
-  <!-- Hidden Director CAD / Engineering Toolbar (Appears ONLY after secret auth) -->
-  <aside id="director-panel" class="fixed top-24 right-3 z-40 w-80 max-h-[75vh] overflow-y-auto hud-dark p-3.5 hidden space-y-3 text-xs">
-    <div class="flex items-center justify-between border-b border-white/15 pb-2">
-      <div>
-        <div class="font-extrabold text-sm text-amber-300">الوضع الهندسي (مدير المحتوى)</div>
-        <div class="text-[10px] text-slate-300">تحكم بالمباني الأصلية + رسم حر دون بلوكات</div>
-      </div>
-      <button id="btn-director-exit" type="button" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold cursor-pointer">إغلاق</button>
-    </div>
-
-    <div>
-      <div class="font-bold text-slate-200 mb-1">الأدوات (أو عبر الأرقام 1-0):</div>
-      <div class="grid grid-cols-2 gap-1.5">
-        <button type="button" data-tool="select" class="dir-tool-btn py-1.5 px-2 rounded-lg bg-indigo-600 text-white font-bold cursor-pointer text-right">↖ تحديد / نقل مبنى</button>
-        <button type="button" data-tool="wall" class="dir-tool-btn py-1.5 px-2 rounded-lg bg-slate-700 hover:bg-slate-600 font-bold cursor-pointer text-right">1. رسم جدار (سحب)</button>
-        <button type="button" data-tool="roof" class="dir-tool-btn py-1.5 px-2 rounded-lg bg-slate-700 hover:bg-slate-600 font-bold cursor-pointer text-right">2. سقف (Roof)</button>
-        <button type="button" data-tool="glass" class="dir-tool-btn py-1.5 px-2 rounded-lg bg-slate-700 hover:bg-slate-600 font-bold cursor-pointer text-right">3. زجاج شفاف</button>
-        <button type="button" data-tool="panel" class="dir-tool-btn py-1.5 px-2 rounded-lg bg-slate-700 hover:bg-slate-600 font-bold cursor-pointer text-right">4. لوحة إعلانية</button>
-        <button type="button" data-tool="streetlamp" class="dir-tool-btn py-1.5 px-2 rounded-lg bg-slate-700 hover:bg-slate-600 font-bold cursor-pointer text-right">5. مصباح شارع</button>
-        <button type="button" data-tool="roomlight" class="dir-tool-btn py-1.5 px-2 rounded-lg bg-slate-700 hover:bg-slate-600 font-bold cursor-pointer text-right">6. مصباح داخلي</button>
-        <button type="button" data-tool="asphalt" class="dir-tool-btn py-1.5 px-2 rounded-lg bg-slate-700 hover:bg-slate-600 font-bold cursor-pointer text-right">7. إسفلت</button>
-        <button type="button" data-tool="sidewalk" class="dir-tool-btn py-1.5 px-2 rounded-lg bg-slate-700 hover:bg-slate-600 font-bold cursor-pointer text-right">8. رصيف</button>
-        <button type="button" data-tool="tree" class="dir-tool-btn py-1.5 px-2 rounded-lg bg-slate-700 hover:bg-slate-600 font-bold cursor-pointer text-right">9. شجرة</button>
-        <button type="button" data-tool="bush" class="dir-tool-btn py-1.5 px-2 rounded-lg bg-slate-700 hover:bg-slate-600 font-bold cursor-pointer text-right">0. شجيرة</button>
-      </div>
-    </div>
-
-    <div class="grid grid-cols-3 gap-1.5">
-      <div>
-        <label class="block text-[10px] text-slate-300 mb-0.5">اللون</label>
-        <input id="dir-color" type="color" value="#f8fafc" class="w-full h-8 rounded bg-transparent cursor-pointer" />
-      </div>
-      <div>
-        <label class="block text-[10px] text-slate-300 mb-0.5">الارتفاع Y (البدء)</label>
-        <input id="dir-base-y" type="number" step="0.5" min="0" max="20" value="0" class="w-full h-8 rounded-lg bg-slate-800 border border-white/15 px-2 text-white" />
-      </div>
-      <div>
-        <label class="block text-[10px] text-slate-300 mb-0.5">طول/ارتفاع</label>
-        <input id="dir-height" type="number" step="0.5" min="0.5" max="15" value="3.5" class="w-full h-8 rounded-lg bg-slate-800 border border-white/15 px-2 text-white" />
-      </div>
-    </div>
-
-    <div id="dir-draw-status" class="rounded-lg bg-sky-900/50 border border-sky-400/30 px-2.5 py-1.5 text-[11px] text-sky-200 hidden"></div>
-
-    <!-- Selected Object Inspector (Works for Original Buildings + Custom Objects) -->
-    <div id="dir-selected-box" class="rounded-xl bg-slate-800/90 border border-white/15 p-2.5 space-y-2 hidden">
+  <!-- Hidden Secret Auth Modal (Opens ONLY when pressing M inside X[5.0..5.9], Z[5.0..5.9]) -->
+  <div id="secret-auth-modal" class="fixed inset-0 z-50 bg-slate-950/35 backdrop-blur-xs hidden items-center justify-center p-4">
+    <form id="secret-auth-form" class="hud-dark p-4 w-72 space-y-3 border border-white/20">
       <div class="flex items-center justify-between">
-        <span id="dir-selected-name" class="font-bold text-amber-300 truncate">عنصر محدد</span>
-        <button id="dir-btn-delete" type="button" class="text-rose-400 hover:text-rose-300 font-bold cursor-pointer">حذف (Del)</button>
+        <span class="text-xs font-extrabold text-amber-300">إدخال الرمز</span>
+        <button id="secret-auth-close" type="button" class="text-slate-300 hover:text-white text-sm font-bold cursor-pointer">✕</button>
       </div>
-      <div class="grid grid-cols-4 gap-1">
-        <button type="button" data-move-obj="x-" class="dir-move-btn bg-slate-700 hover:bg-slate-600 rounded py-1 font-bold cursor-pointer">X-</button>
-        <button type="button" data-move-obj="x+" class="dir-move-btn bg-slate-700 hover:bg-slate-600 rounded py-1 font-bold cursor-pointer">X+</button>
-        <button type="button" data-move-obj="z-" class="dir-move-btn bg-slate-700 hover:bg-slate-600 rounded py-1 font-bold cursor-pointer">Z-</button>
-        <button type="button" data-move-obj="z+" class="dir-move-btn bg-slate-700 hover:bg-slate-600 rounded py-1 font-bold cursor-pointer">Z+</button>
-      </div>
-      <div class="grid grid-cols-3 gap-1">
-        <button type="button" data-move-obj="y-" class="dir-move-btn bg-slate-700 hover:bg-slate-600 rounded py-1 font-bold cursor-pointer">أسفل Y-</button>
-        <button type="button" data-move-obj="y+" class="dir-move-btn bg-slate-700 hover:bg-slate-600 rounded py-1 font-bold cursor-pointer">أعلى Y+</button>
-        <button type="button" data-move-obj="rot" class="dir-move-btn bg-slate-700 hover:bg-slate-600 rounded py-1 font-bold cursor-pointer">تدوير (R)</button>
-      </div>
-      <button id="dir-btn-recolor" type="button" class="w-full py-1 rounded bg-sky-700 hover:bg-sky-600 font-bold text-white cursor-pointer">تطبيق اللون المختار على العنصر</button>
-    </div>
+      <input id="secret-auth-input" type="text" autocomplete="off" placeholder="0.00" dir="ltr"
+        class="w-full rounded-lg bg-slate-800 border border-white/20 px-3 py-2 text-center text-sm font-bold text-white focus:outline-none focus:ring-2 focus:ring-amber-400" />
+      <button type="submit" class="w-full py-2 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold cursor-pointer">تأكيد (Enter)</button>
+    </form>
+  </div>
 
-    <div class="grid grid-cols-2 gap-1.5 pt-2 border-t border-white/15">
-      <button id="dir-btn-save" type="button" class="py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 font-extrabold text-white cursor-pointer">حفظ للزوار</button>
-      <button id="dir-btn-export" type="button" class="py-2 rounded-xl bg-sky-700 hover:bg-sky-600 font-bold text-white cursor-pointer">تصدير JSON</button>
-      <label class="col-span-2 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-500 font-bold text-white text-center cursor-pointer">
-        استيراد JSON
-        <input id="dir-import-file" type="file" accept=".json,application/json" class="hidden" />
-      </label>
+  <!-- Moderator / Director Bottom Bar (Appears ONLY after secret auth) -->
+  <aside id="moderator-bar" class="fixed bottom-16 left-3 right-3 z-40 hidden">
+    <div class="hud-dark px-3 py-2.5 flex flex-wrap items-center justify-between gap-2 max-w-6xl mx-auto">
+      <div class="flex items-center gap-2 shrink-0">
+        <span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+        <span class="text-xs font-extrabold text-amber-300 whitespace-nowrap">واجهة مدير المحتوى</span>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button type="button" data-tool="select" class="mod-tool-btn px-2.5 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-bold cursor-pointer">↖ تحديد</button>
+        <button type="button" data-tool="wall" class="mod-tool-btn px-2.5 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-bold cursor-pointer">جدار</button>
+        <button type="button" data-tool="roof" class="mod-tool-btn px-2.5 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-bold cursor-pointer">سقف</button>
+        <button type="button" data-tool="glass" class="mod-tool-btn px-2.5 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-bold cursor-pointer">زجاج</button>
+        <button type="button" data-tool="panel" class="mod-tool-btn px-2.5 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-bold cursor-pointer">لوحة</button>
+        <button type="button" data-tool="streetlamp" class="mod-tool-btn px-2.5 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-bold cursor-pointer">مصباح</button>
+        <button type="button" data-tool="tree" class="mod-tool-btn px-2.5 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-bold cursor-pointer">شجرة</button>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <input id="mod-color" type="color" value="#f8fafc" title="لون العنصر" class="w-7 h-7 rounded bg-transparent cursor-pointer" />
+        <button id="mod-btn-delete" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-700 hover:bg-rose-600 text-white text-xs font-bold cursor-pointer">حذف</button>
+        <button id="mod-btn-save" type="button" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer">حفظ</button>
+        <button id="mod-btn-exit" type="button" class="px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold cursor-pointer">إغلاق</button>
+      </div>
     </div>
   </aside>
 
-  <!-- Door / Panel Interaction Prompt (Zero hints for Admin Gate) -->
+  <!-- Door / Panel Interaction Prompt -->
   <div id="interaction-prompt" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-30 pointer-events-none hidden">
     <div class="hud-dark px-4 py-2.5 flex items-center gap-2.5 text-sm font-bold">
       <kbd id="prompt-key" class="px-2 py-0.5 text-xs font-extrabold bg-sky-500 text-white rounded-md shadow">E</kbd>
@@ -168,23 +134,18 @@
     </div>
   </div>
 
+  <!-- Toast Banner -->
   <div id="toast-banner" class="fixed top-20 left-1/2 -translate-x-1/2 z-40 pointer-events-none hidden">
     <div id="toast-inner" class="hud-dark px-4 py-2 text-xs sm:text-sm font-bold text-center"></div>
   </div>
 
+  <!-- Bottom Compact Controls Hint -->
   <footer class="fixed bottom-3 right-3 left-3 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
     <div id="controls-bar" class="hud-card px-3.5 py-2 pointer-events-auto flex flex-wrap items-center gap-3 text-xs font-semibold text-slate-700">
       <span><kbd class="px-1.5 py-0.5 bg-slate-200 rounded text-slate-900 font-bold">W A S D</kbd> حركة</span>
       <span><kbd class="px-1.5 py-0.5 bg-slate-200 rounded text-slate-900 font-bold">سحب الماوس</kbd> تدوير النظر</span>
       <span><kbd class="px-1.5 py-0.5 bg-slate-200 rounded text-slate-900 font-bold">E أو نقر الباب</kbd> دخول/خروج محل</span>
       <span><kbd class="px-1.5 py-0.5 bg-slate-200 rounded text-slate-900 font-bold">نقر على لوحة</kbd> حجز أو عرض ($2)</span>
-    </div>
-    <div id="touch-pad" class="hud-card p-2 pointer-events-auto flex sm:hidden items-center gap-1.5">
-      <button data-move="KeyW" type="button" class="w-9 h-9 rounded-lg bg-slate-200 font-extrabold text-xs">W</button>
-      <button data-move="KeyS" type="button" class="w-9 h-9 rounded-lg bg-slate-200 font-extrabold text-xs">S</button>
-      <button data-move="KeyA" type="button" class="w-9 h-9 rounded-lg bg-slate-200 font-extrabold text-xs">A</button>
-      <button data-move="KeyD" type="button" class="w-9 h-9 rounded-lg bg-slate-200 font-extrabold text-xs">D</button>
-      <button id="touch-e-btn" type="button" class="px-2.5 h-9 rounded-lg bg-sky-600 text-white font-extrabold text-xs">E</button>
     </div>
   </footer>
 
@@ -196,7 +157,7 @@
         <button id="close-help-btn" type="button" class="text-slate-500 hover:text-slate-900 font-bold text-lg px-2 cursor-pointer">✕</button>
       </div>
       <div class="space-y-2.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
-        <p><strong>1. شبكة الـ 23 بلوكاً:</strong> 19 بلوك مباني (656 مبنى و323 محلاً) + 4 ساحات خضراء مع الحفاظ الكامل على السور الخارجي.</p>
+        <p><strong>1. شبكة الـ 23 بلوكاً:</strong> 19 بلوك مباني (656 مبنى و323 محلاً) + 4 ساحات خضراء مع أزقة وشوارع وأرصفة.</p>
         <p><strong>2. الدخول والخروج بزر E:</strong> اقترب من باب أي محل ووجّه نظرك إليه ثم اضغط <strong>E</strong> أو انقر الباب.</p>
         <p><strong>3. اللوحات ($2):</strong> 6 لوحات خارجية لكل مبنى مطل على الزقاق و200 لوحة داخل كل محل.</p>
       </div>
@@ -222,22 +183,18 @@
           <input id="panel-input-title" type="text" maxlength="60" placeholder="مثال: متجر التصميم الإبداعي" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm" />
         </div>
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">نمط أو رابط صورة</label>
+          <label class="block text-xs font-bold text-slate-700 mb-1">نمط أو صورة جاهزة</label>
           <div class="grid grid-cols-4 gap-1.5 mb-2">
-            <button type="button" data-preset="sky" class="preset-btn py-1.5 px-2 rounded-lg text-[11px] font-bold border border-sky-200 bg-sky-50 text-sky-900 cursor-pointer">سماء ناعمة</button>
-            <button type="button" data-preset="mint" class="preset-btn py-1.5 px-2 rounded-lg text-[11px] font-bold border border-emerald-200 bg-emerald-50 text-emerald-900 cursor-pointer">نعناع هادئ</button>
-            <button type="button" data-preset="amber" class="preset-btn py-1.5 px-2 rounded-lg text-[11px] font-bold border border-amber-200 bg-amber-50 text-amber-900 cursor-pointer">عنبر دافئ</button>
-            <button type="button" data-preset="rose" class="preset-btn py-1.5 px-2 rounded-lg text-[11px] font-bold border border-rose-200 bg-rose-50 text-rose-900 cursor-pointer">وردي راقٍ</button>
+            <button type="button" data-preset="sky" class="preset-btn py-1.5 px-2 rounded-lg text-[11px] font-bold border border-sky-200 bg-sky-50 text-sky-900 cursor-pointer">سماء</button>
+            <button type="button" data-preset="mint" class="preset-btn py-1.5 px-2 rounded-lg text-[11px] font-bold border border-emerald-200 bg-emerald-50 text-emerald-900 cursor-pointer">نعناع</button>
+            <button type="button" data-preset="amber" class="preset-btn py-1.5 px-2 rounded-lg text-[11px] font-bold border border-amber-200 bg-amber-50 text-amber-900 cursor-pointer">عنبر</button>
+            <button type="button" data-preset="rose" class="preset-btn py-1.5 px-2 rounded-lg text-[11px] font-bold border border-rose-200 bg-rose-50 text-rose-900 cursor-pointer">وردي</button>
           </div>
-          <input id="panel-input-image" type="text" placeholder="https://..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs" dir="ltr" />
+          <input id="panel-input-image" type="text" placeholder="رابط صورة (https://...)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs" dir="ltr" />
         </div>
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">الرابط (اختياري)</label>
           <input id="panel-input-link" type="text" placeholder="https://example.com" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs" dir="ltr" />
-        </div>
-        <div id="panel-link-preview" class="hidden rounded-xl bg-slate-50 border border-slate-200 p-2.5 flex items-center justify-between gap-2">
-          <span class="text-xs text-slate-600 truncate" dir="ltr" id="panel-link-text"></span>
-          <a id="panel-link-anchor" href="#" target="_blank" rel="noopener noreferrer" class="shrink-0 bg-emerald-600 text-white text-xs font-bold px-3 py-1 rounded-lg">فتح الرابط ↗</a>
         </div>
         <div class="pt-2 flex items-center justify-between gap-2 border-t border-slate-100">
           <button id="panel-release-btn" type="button" class="text-xs font-bold text-rose-600 hover:bg-rose-50 px-3 py-2 rounded-xl cursor-pointer">إخلاء اللوحة</button>
@@ -252,20 +209,23 @@
     (function () {
       "use strict";
 
+      // Secret Moderator Gate Config
       const SECRET_GATE = {
-        minX: 5.0, maxX: 5.9, minZ: 5.0, maxZ: 5.9, passcode: "5.55",
-        storageKey: "city_director_cad_v2",
-        channelName: "city_director_sync_v2"
+        minX: 5.0,
+        maxX: 5.9,
+        minZ: 5.0,
+        maxZ: 5.9,
+        passcode: "5.55",
+        storageKey: "city_mod_objects_v1"
       };
 
       const CITY_SPECS = {
         totalBlocks: 23, buildingBlocksCount: 19, gardenBlocksCount: 4,
         totalBuildings: 656, totalShops: 323,
         interiorWallPanelsPerShop: 100, interiorCeilingPanelsPerShop: 100,
-        interiorPanelsPerShop: 200, alleyExteriorPanelsPerBuilding: 6,
-        panelPriceUSD: 2, doorEnterMaxDistance: 2.35, panelLoadMaxDistance: 26,
-        blockActiveRadius: 155, playerRadius: 0.48,
-        dayDurationSec: 120, nightDurationSec: 120,
+        alleyExteriorPanelsPerBuilding: 6, panelPriceUSD: 2,
+        doorEnterMaxDistance: 2.35, panelLoadMaxDistance: 26, blockActiveRadius: 155,
+        playerRadius: 0.48, dayDurationSec: 120, nightDurationSec: 120,
         cellSize: 6.2, alleyWidth: 4.2, sidewalkWidth: 2.6, streetWidth: 10.0
       };
 
@@ -286,9 +246,8 @@
         Object.values(blockDefs).forEach((b) => { b.width = b.cols * CS; b.depth = b.rows * CS; });
 
         const blueprints = [], alleys = [], sidewalks = [], streets = [], lamps = [];
-        function packClusterGrid(name, gridRows, originX, originZ) {
-          const colCount = gridRows[0].length;
-          const colWidths = Array(colCount).fill(0);
+        function packClusterGrid(gridRows, originX, originZ) {
+          const colCount = gridRows[0].length, colWidths = Array(colCount).fill(0);
           const rowDepths = gridRows.map((row) => {
             let maxD = 0;
             row.forEach((id, c) => { if (!id) return; const b = blockDefs[id]; if (b.width > colWidths[c]) colWidths[c] = b.width; if (b.depth > maxD) maxD = b.depth; });
@@ -316,11 +275,11 @@
           return { minX: originX, maxX: originX + totalW, minZ: originZ, maxZ: originZ + totalD, outerMinX: originX - SW, outerMaxX: originX + totalW + SW, outerMinZ: originZ - SW, outerMaxZ: originZ + totalD + SW };
         }
 
-        const cA = packClusterGrid("A", [["B01", "B02"], ["B03", "B04"]], -100, -100);
-        const cB = packClusterGrid("B", [["B05", "B06"], ["B07", "B08"]], cA.outerMaxX + ST + SW, -100);
+        const cA = packClusterGrid([["B01", "B02"], ["B03", "B04"]], -100, -100);
+        const cB = packClusterGrid([["B05", "B06"], ["B07", "B08"]], cA.outerMaxX + ST + SW, -100);
         const southZ = Math.max(cA.outerMaxZ, cB.outerMaxZ) + ST + SW;
-        const cC = packClusterGrid("C", [["B09", "B10", "B11"], ["B12", "B13", "B14"]], -100, southZ);
-        const cD = packClusterGrid("D", [["B15", "B16"], ["B17", "B18"]], Math.max(cC.outerMaxX, cB.outerMinX - SW - ST) + ST + SW, southZ);
+        const cC = packClusterGrid([["B09", "B10", "B11"], ["B12", "B13", "B14"]], -100, southZ);
+        const cD = packClusterGrid([["B15", "B16"], ["B17", "B18"]], Math.max(cC.outerMaxX, cB.outerMinX - SW - ST) + ST + SW, southZ);
         const b19X = cD.maxX + ALLEY + blockDefs.B19.width * 0.5, b19Z = cD.minZ + blockDefs.B19.depth * 0.5;
         blueprints.push({ ...blockDefs.B19, gx: b19X, gz: b19Z });
         alleys.push({ x: cD.maxX + ALLEY * 0.5, z: b19Z, w: ALLEY, d: blockDefs.B19.depth + SW * 2 });
@@ -365,14 +324,11 @@
         activePrompt: null, aimedPanel: null, aimedDoor: null, selectedPanel: null,
         customPanels: new Map(), loadedPanelTextures: new Map(),
         loadedPanelsCount: 0, activeBlocksCount: 0, cycleElapsed: 0,
-        // Director / CAD state
-        secretBuffer: "",
-        directorMode: false,
-        directorTool: "select",
-        drawStartPt: null,
-        selectedObj: null, // { kind: "building"|"custom", id: string }
-        customObjects: [],
-        buildingOverrides: {} // { [buildingId]: { dx, dy, dz, rotY, color, deleted } }
+        // Moderator state
+        moderatorMode: false,
+        modTool: "select",
+        selectedCustomId: null,
+        customObjects: []
       };
 
       function mulberry32(seed) {
@@ -380,13 +336,12 @@
         return function () { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
       }
 
-      const worldData = { blocks: [], shopsById: new Map(), allPanelsMeta: new Map(), solidBoxes: [], buildingGroupsById: new Map() };
-
+      const worldData = { blocks: [], shopsById: new Map(), allPanelsMeta: new Map(), solidBoxes: [] };
       function computeDoorWorldPos(bldg) {
         const half = bldg.size * 0.5, off = half + 0.1;
         if (bldg.facing === "south") return new THREE.Vector3(bldg.x, 1.3, bldg.z + off);
         if (bldg.facing === "north") return new THREE.Vector3(bldg.x, 1.3, bldg.z - off);
-        if (bldg.facing === "east")  return new THREE.Vector3(bldg.x + off, 1.3, bldg.z);
+        if (bldg.facing === "east") return new THREE.Vector3(bldg.x + off, 1.3, bldg.z);
         return new THREE.Vector3(bldg.x - off, 1.3, bldg.z);
       }
 
@@ -410,7 +365,6 @@
         const rng = mulberry32(20261216);
         const cleanPalette = ["#f8fafc", "#e0f2fe", "#fef3c7", "#dcfce7", "#fce7f3", "#e0e7ff", "#ffedd5", "#ccfbf1"];
         const trimPalette = ["#0284c7", "#0d9488", "#4f46e5", "#d97706", "#334155", "#e11d48"];
-
         for (const bp of BLOCK_BLUEPRINTS) {
           if (bp.kind === "garden") {
             const hw = bp.width * 0.5, hd = bp.depth * 0.5;
@@ -423,7 +377,6 @@
           const indices = Array.from({ length: bp.cols * bp.rows }, (_, i) => i);
           for (let i = indices.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [indices[i], indices[j]] = [indices[j], indices[i]]; }
           const shopCellSet = new Set(indices.slice(0, bp.shops));
-
           const buildings = [];
           for (let r = 0; r < bp.rows; r++) {
             for (let c = 0; c < bp.cols; c++) {
@@ -440,16 +393,9 @@
                 const meta = { key: panelId, scope: "exterior", blockId: bp.id, label: `لوحة زقاق #${p + 1} — مبنى ${buildingCounter}` };
                 alleyPanels.push(meta); worldData.allPanelsMeta.set(panelId, meta);
               }
-              const bldg = {
-                id: `B_${buildingCounter}`, blockId: bp.id, x: bx, z: bz, size: CS,
-                height: isShop ? 6.6 : 6.4 + Math.floor(rng() * 4) * 1.4,
-                facing, isShop, shopId,
-                wallColor: cleanPalette[Math.floor(rng() * cleanPalette.length)],
-                trimColor: trimPalette[Math.floor(rng() * trimPalette.length)],
-                alleyPanels
-              };
+              const bldg = { id: `B_${buildingCounter}`, blockId: bp.id, x: bx, z: bz, size: CS, height: isShop ? 6.6 : 6.4 + Math.floor(rng() * 4) * 1.4, facing, isShop, shopId, wallColor: cleanPalette[Math.floor(rng() * cleanPalette.length)], trimColor: trimPalette[Math.floor(rng() * trimPalette.length)], alleyPanels };
               buildings.push(bldg);
-              worldData.solidBoxes.push({ minX: bx - half, maxX: bx + half, minZ: bz - half, maxZ: bz + half, buildingId: bldg.id });
+              worldData.solidBoxes.push({ minX: bx - half, maxX: bx + half, minZ: bz - half, maxZ: bz + half });
               if (isShop) worldData.shopsById.set(shopId, { shopId, blockId: bp.id, buildingId: bldg.id, doorWorldPos: computeDoorWorldPos(bldg), doorFacing: facing, interiorGroup: null, panelMeshes: new Map(), panelMetaList: buildShopPanelsMeta(shopId) });
             }
           }
@@ -472,31 +418,22 @@
       renderer.outputEncoding = THREE.sRGBEncoding;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.toneMappingExposure = 1.06;
-
       const maxAnisotropy = renderer.capabilities.getMaxAnisotropy ? renderer.capabilities.getMaxAnisotropy() : 4;
+
       const scene = new THREE.Scene();
       scene.background = new THREE.Color(0xbce0fd);
-
       const exteriorRoot = new THREE.Group(); scene.add(exteriorRoot);
       const interiorRoot = new THREE.Group(); interiorRoot.visible = false; scene.add(interiorRoot);
-      const customRoot = new THREE.Group(); customRoot.name = "DirectorCustomRoot"; scene.add(customRoot);
-
-      // CAD live preview line/box for drawing walls
-      const previewMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.48 });
-      const previewMesh = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), previewMat);
-      previewMesh.visible = false;
-      scene.add(previewMesh);
+      const customRoot = new THREE.Group(); scene.add(customRoot);
 
       const camera = new THREE.PerspectiveCamera(68, window.innerWidth / window.innerHeight, 0.15, 420);
       camera.rotation.order = "YXZ";
-
       const hemiLight = new THREE.HemisphereLight(0xffffff, 0xcbd5e1, 1.0); scene.add(hemiLight);
       const dirLight = new THREE.DirectionalLight(0xfffbeb, 0.9); dirLight.position.set(60, 110, 50); scene.add(dirLight);
       const fillLight = new THREE.DirectionalLight(0xe0f2fe, 0.42); fillLight.position.set(-55, 45, -45); scene.add(fillLight);
 
       const sunMesh = new THREE.Mesh(new THREE.SphereGeometry(7.5, 16, 16), new THREE.MeshBasicMaterial({ color: 0xfff3b0 }));
       exteriorRoot.add(sunMesh);
-
       const lampPoleMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.5, metalness: 0.4 });
       const lampHeadMat = new THREE.MeshStandardMaterial({ color: 0xfff6d8, roughness: 0.25, emissive: 0xffdf8a, emissiveIntensity: 0.4 });
       function addStreetLamp(x, z) {
@@ -516,8 +453,7 @@
         const total = CITY_SPECS.dayDurationSec + CITY_SPECS.nightDurationSec;
         state.cycleElapsed = (state.cycleElapsed + dt) % total;
         const angle = (state.cycleElapsed / total) * Math.PI * 2;
-        const daylight = Math.cos(angle);
-        const tDay = Math.max(0, Math.min(1, (daylight + 1) * 0.5));
+        const daylight = Math.cos(angle), tDay = Math.max(0, Math.min(1, (daylight + 1) * 0.5));
         const tSunset = Math.exp(-Math.pow(daylight * 3.8, 2));
         sunMesh.position.set(Math.sin(angle) * 230, Math.max(12, Math.cos(angle) * 165), -140);
         sunMesh.material.color.copy(sunDayColor).lerp(sunNightColor, 1 - tDay);
@@ -538,182 +474,83 @@
       }
 
       function isInsideBoundaryWall(x, z, pad = 0) { return x >= CITY_BOUNDS.minX - pad && x <= CITY_BOUNDS.maxX + pad && z >= CITY_BOUNDS.minZ - pad && z <= CITY_BOUNDS.maxZ + pad; }
+      const groundMesh = new THREE.Mesh(new THREE.PlaneGeometry(CITY_BOUNDS.maxX - CITY_BOUNDS.minX, CITY_BOUNDS.maxZ - CITY_BOUNDS.minZ), new THREE.MeshStandardMaterial({ color: 0x458223, roughness: 0.88 }));
+      groundMesh.rotation.x = -Math.PI / 2;
+      groundMesh.position.set((CITY_BOUNDS.minX + CITY_BOUNDS.maxX) * 0.5, 0.005, (CITY_BOUNDS.minZ + CITY_BOUNDS.maxZ) * 0.5);
+      exteriorRoot.add(groundMesh);
 
-      const groundPlaneMesh = new THREE.Mesh(
-        new THREE.PlaneGeometry(CITY_BOUNDS.maxX - CITY_BOUNDS.minX, CITY_BOUNDS.maxZ - CITY_BOUNDS.minZ),
-        new THREE.MeshStandardMaterial({ color: 0x458223, roughness: 0.88 })
-      );
-      groundPlaneMesh.rotation.x = -Math.PI / 2;
-      groundPlaneMesh.position.set((CITY_BOUNDS.minX + CITY_BOUNDS.maxX) * 0.5, 0.005, (CITY_BOUNDS.minZ + CITY_BOUNDS.maxZ) * 0.5);
-      exteriorRoot.add(groundPlaneMesh);
-
-      function buildCityGroundAndStreets() {
-        const alleyMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.82 });
-        const streetMat = new THREE.MeshStandardMaterial({ color: 0x273244, roughness: 0.76 });
-        const sidewalkMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.7 });
-        const laneMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, roughness: 0.45 });
-        for (const al of CITY_LAYOUT.alleys) if (isInsideBoundaryWall(al.x, al.z, 2)) { const m = new THREE.Mesh(new THREE.BoxGeometry(al.w, 0.03, al.d), alleyMat); m.position.set(al.x, 0.025, al.z); exteriorRoot.add(m); }
-        for (const st of CITY_LAYOUT.streets) if (isInsideBoundaryWall(st.x, st.z, 2)) {
-          const road = new THREE.Mesh(new THREE.BoxGeometry(st.w, 0.04, st.d), streetMat); road.position.set(st.x, 0.03, st.z); exteriorRoot.add(road);
-          if (st.orientation === "h") { for (let x = st.x - st.w * 0.5 + 8; x <= st.x + st.w * 0.5 - 8; x += 14) { const s = new THREE.Mesh(new THREE.BoxGeometry(6.5, 0.06, 0.24), laneMat); s.position.set(x, 0.045, st.z); exteriorRoot.add(s); } }
-          else { for (let z = st.z - st.d * 0.5 + 8; z <= st.z + st.d * 0.5 - 8; z += 14) { const s = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.06, 6.5), laneMat); s.position.set(st.x, 0.045, z); exteriorRoot.add(s); } }
-        }
-        for (const sw of CITY_LAYOUT.sidewalks) if (isInsideBoundaryWall(sw.x, sw.z, 2)) { const m = new THREE.Mesh(new THREE.BoxGeometry(sw.w, 0.06, sw.d), sidewalkMat); m.position.set(sw.x, 0.04, sw.z); exteriorRoot.add(m); }
-        for (const [lx, lz] of CITY_LAYOUT.lamps) if (isInsideBoundaryWall(lx, lz, 0.5)) addStreetLamp(lx, lz);
+      const alleyMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.82 });
+      const streetMat = new THREE.MeshStandardMaterial({ color: 0x273244, roughness: 0.76 });
+      const sidewalkMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.7 });
+      const laneMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, roughness: 0.45 });
+      for (const al of CITY_LAYOUT.alleys) if (isInsideBoundaryWall(al.x, al.z, 2)) { const m = new THREE.Mesh(new THREE.BoxGeometry(al.w, 0.03, al.d), alleyMat); m.position.set(al.x, 0.025, al.z); exteriorRoot.add(m); }
+      for (const st of CITY_LAYOUT.streets) if (isInsideBoundaryWall(st.x, st.z, 2)) {
+        const road = new THREE.Mesh(new THREE.BoxGeometry(st.w, 0.04, st.d), streetMat); road.position.set(st.x, 0.03, st.z); exteriorRoot.add(road);
+        if (st.orientation === "h") { for (let x = st.x - st.w * 0.5 + 8; x <= st.x + st.w * 0.5 - 8; x += 14) { const s = new THREE.Mesh(new THREE.BoxGeometry(6.5, 0.06, 0.24), laneMat); s.position.set(x, 0.045, st.z); exteriorRoot.add(s); } }
+        else { for (let z = st.z - st.d * 0.5 + 8; z <= st.z + st.d * 0.5 - 8; z += 14) { const s = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.06, 6.5), laneMat); s.position.set(st.x, 0.045, z); exteriorRoot.add(s); } }
       }
+      for (const sw of CITY_LAYOUT.sidewalks) if (isInsideBoundaryWall(sw.x, sw.z, 2)) { const m = new THREE.Mesh(new THREE.BoxGeometry(sw.w, 0.06, sw.d), sidewalkMat); m.position.set(sw.x, 0.04, sw.z); exteriorRoot.add(m); }
+      for (const [lx, lz] of CITY_LAYOUT.lamps) if (isInsideBoundaryWall(lx, lz, 0.5)) addStreetLamp(lx, lz);
 
-      function buildCityBoundaryWall() {
-        const brickMat = new THREE.MeshStandardMaterial({ color: 0x9a3b2e, roughness: 0.78 });
-        const capMat = new THREE.MeshStandardMaterial({ color: 0x5c2318, roughness: 0.68 });
-        function addSeg(cx, cz, w, d) {
-          const b = new THREE.Mesh(new THREE.BoxGeometry(w, WALL_HEIGHT, d), brickMat); b.position.set(cx, WALL_HEIGHT * 0.5, cz);
-          const c = new THREE.Mesh(new THREE.BoxGeometry(w + 0.3, 0.3, d + 0.3), capMat); c.position.set(cx, WALL_HEIGHT + 0.15, cz);
-          exteriorRoot.add(b, c);
-        }
-        const fW = (CITY_BOUNDS.maxX - CITY_BOUNDS.minX) + WALL_THICKNESS * 2, fD = (CITY_BOUNDS.maxZ - CITY_BOUNDS.minZ) + WALL_THICKNESS * 2;
-        const cxM = (CITY_BOUNDS.minX + CITY_BOUNDS.maxX) * 0.5, czM = (CITY_BOUNDS.minZ + CITY_BOUNDS.maxZ) * 0.5;
-        addSeg(cxM, CITY_BOUNDS.minZ - WALL_THICKNESS * 0.5, fW, WALL_THICKNESS);
-        addSeg(cxM, CITY_BOUNDS.maxZ + WALL_THICKNESS * 0.5, fW, WALL_THICKNESS);
-        addSeg(CITY_BOUNDS.minX - WALL_THICKNESS * 0.5, czM, WALL_THICKNESS, fD);
-        addSeg(CITY_BOUNDS.maxX + WALL_THICKNESS * 0.5, czM, WALL_THICKNESS, fD);
+      const brickMat = new THREE.MeshStandardMaterial({ color: 0x9a3b2e, roughness: 0.78 });
+      const capMat = new THREE.MeshStandardMaterial({ color: 0x5c2318, roughness: 0.68 });
+      function addWallSeg(cx, cz, w, d) {
+        const b = new THREE.Mesh(new THREE.BoxGeometry(w, WALL_HEIGHT, d), brickMat); b.position.set(cx, WALL_HEIGHT * 0.5, cz);
+        const c = new THREE.Mesh(new THREE.BoxGeometry(w + 0.3, 0.3, d + 0.3), capMat); c.position.set(cx, WALL_HEIGHT + 0.15, cz);
+        exteriorRoot.add(b, c);
       }
+      const fW = (CITY_BOUNDS.maxX - CITY_BOUNDS.minX) + WALL_THICKNESS * 2, fD = (CITY_BOUNDS.maxZ - CITY_BOUNDS.minZ) + WALL_THICKNESS * 2;
+      const cxM = (CITY_BOUNDS.minX + CITY_BOUNDS.maxX) * 0.5, czM = (CITY_BOUNDS.minZ + CITY_BOUNDS.maxZ) * 0.5;
+      addWallSeg(cxM, CITY_BOUNDS.minZ - WALL_THICKNESS * 0.5, fW, WALL_THICKNESS);
+      addWallSeg(cxM, CITY_BOUNDS.maxZ + WALL_THICKNESS * 0.5, fW, WALL_THICKNESS);
+      addWallSeg(CITY_BOUNDS.minX - WALL_THICKNESS * 0.5, czM, WALL_THICKNESS, fD);
+      addWallSeg(CITY_BOUNDS.maxX + WALL_THICKNESS * 0.5, czM, WALL_THICKNESS, fD);
 
-      buildCityGroundAndStreets();
-      buildCityBoundaryWall();
-
-      // =========================================================================
-      // DIRECTOR CUSTOM OBJECTS (WALLS, ROOFS, GLASS, PANELS, LAMPS, ROADS, TREES)
-      // =========================================================================
-      const syncChannel = ("BroadcastChannel" in window) ? new BroadcastChannel(SECRET_GATE.channelName) : null;
-
-      function createCustomObjectGroup(obj) {
-        const g = new THREE.Group();
-        const col = obj.color || "#f8fafc";
-        const mat = new THREE.MeshStandardMaterial({ color: col, roughness: 0.65 });
-
-        if (obj.type === "wall") {
-          const len = Math.max(0.3, obj.length || 3);
-          const h = obj.height || 3.5;
-          const m = new THREE.Mesh(new THREE.BoxGeometry(len, h, 0.3), mat);
-          m.position.y = h * 0.5;
-          g.add(m);
-        } else if (obj.type === "roof") {
-          const w = obj.w || 6, d = obj.d || 6;
-          const m = new THREE.Mesh(new THREE.BoxGeometry(w, 0.28, d), mat);
-          g.add(m);
-        } else if (obj.type === "glass") {
-          const len = obj.length || 3, h = obj.height || 2.8;
-          const gm = new THREE.MeshStandardMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.42, roughness: 0.1, metalness: 0.25 });
-          const m = new THREE.Mesh(new THREE.BoxGeometry(len, h, 0.12), gm);
-          m.position.y = h * 0.5;
-          g.add(m);
-        } else if (obj.type === "panel") {
-          const pm = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4 });
-          const m = new THREE.Mesh(new THREE.BoxGeometry(1.8, 1.15, 0.12), pm);
-          m.position.y = 1.6;
-          m.userData = { interactiveType: "panel", panelKey: obj.panelKey || obj.id };
-          if (!worldData.allPanelsMeta.has(obj.id)) {
-            worldData.allPanelsMeta.set(obj.id, { key: obj.id, scope: "exterior", label: `لوحة مدير مضافة (${obj.id.slice(-4)})` });
-          }
-          g.add(m);
-        } else if (obj.type === "streetlamp") {
-          const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.12, 4.2, 8), lampPoleMat); pole.position.y = 2.1;
-          const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.26, 10, 8), new THREE.MeshStandardMaterial({ color: 0xfffbeb, emissive: 0xffd166, emissiveIntensity: 1.6 })); bulb.position.y = 4.2;
-          const light = new THREE.PointLight(0xffdf8a, 0.9, 14); light.position.y = 4.1;
-          g.add(pole, bulb, light);
-        } else if (obj.type === "roomlight") {
-          const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.2, 10, 8), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff3b0, emissiveIntensity: 1.8 }));
-          const light = new THREE.PointLight(0xfffbeb, 1.1, 12);
-          g.add(bulb, light);
-        } else if (obj.type === "asphalt") {
-          const m = new THREE.Mesh(new THREE.BoxGeometry(obj.w || 6, 0.08, obj.d || 6), new THREE.MeshStandardMaterial({ color: 0x273244, roughness: 0.78 }));
-          m.position.y = 0.04;
-          g.add(m);
-        } else if (obj.type === "sidewalk") {
-          const m = new THREE.Mesh(new THREE.BoxGeometry(obj.w || 6, 0.12, obj.d || 3), new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.7 }));
-          m.position.y = 0.06;
-          g.add(m);
-        } else if (obj.type === "tree") {
-          const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.3, 1.8, 8), new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.85 })); trunk.position.y = 0.9;
-          const crown = new THREE.Mesh(new THREE.ConeGeometry(1.5, 3.2, 8), new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.7 })); crown.position.y = 3.1;
-          g.add(trunk, crown);
-        } else if (obj.type === "bush") {
-          const m = new THREE.Mesh(new THREE.DodecahedronGeometry(0.75, 0), new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.75 }));
-          m.scale.set(1.2, 0.75, 1.2); m.position.y = 0.45;
-          g.add(m);
-        }
-
-        g.position.set(obj.x, obj.y || 0, obj.z);
-        g.rotation.y = obj.rotY || 0;
-        g.traverse((ch) => { if (ch.isMesh) ch.userData.customObjId = obj.id; });
-        return g;
-      }
-
+      // Custom Objects created via Moderator Bottom Bar
       function rebuildCustomObjects() {
         while (customRoot.children.length > 0) customRoot.remove(customRoot.children[0]);
-        for (const obj of state.customObjects) customRoot.add(createCustomObjectGroup(obj));
-      }
-
-      function applyBuildingOverride(bId) {
-        const grp = worldData.buildingGroupsById.get(bId);
-        if (!grp) return;
-        const ov = state.buildingOverrides[bId];
-        if (!ov) { grp.visible = true; return; }
-        grp.visible = !ov.deleted;
-        const base = grp.userData.basePos;
-        grp.position.set(base.x + (ov.dx || 0), base.y + (ov.dy || 0), base.z + (ov.dz || 0));
-        grp.rotation.y = ov.rotY || 0;
-        if (ov.color && grp.userData.bodyMesh) {
-          grp.userData.bodyMesh.material = new THREE.MeshStandardMaterial({ color: ov.color, roughness: 0.68 });
+        for (const obj of state.customObjects) {
+          const g = new THREE.Group();
+          const mat = new THREE.MeshStandardMaterial({ color: obj.color || "#f8fafc", roughness: 0.65 });
+          if (obj.type === "wall") { const m = new THREE.Mesh(new THREE.BoxGeometry(4, 3.5, 0.35), mat); m.position.y = 1.75; g.add(m); }
+          else if (obj.type === "roof") { const m = new THREE.Mesh(new THREE.BoxGeometry(5, 0.3, 5), mat); m.position.y = 3.5; g.add(m); }
+          else if (obj.type === "glass") { const m = new THREE.Mesh(new THREE.BoxGeometry(4, 3.0, 0.14), new THREE.MeshStandardMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.45 })); m.position.y = 1.5; g.add(m); }
+          else if (obj.type === "panel") {
+            const m = new THREE.Mesh(new THREE.BoxGeometry(1.8, 1.1, 0.12), new THREE.MeshStandardMaterial({ color: 0xffffff })); m.position.y = 1.6;
+            m.userData = { interactiveType: "panel", panelKey: obj.id };
+            if (!worldData.allPanelsMeta.has(obj.id)) worldData.allPanelsMeta.set(obj.id, { key: obj.id, scope: "exterior", label: "لوحة مضافة" });
+            g.add(m);
+          } else if (obj.type === "streetlamp") {
+            const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.12, 4, 8), lampPoleMat); pole.position.y = 2;
+            const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.25, 10, 8), new THREE.MeshStandardMaterial({ color: 0xfffbeb, emissive: 0xffd166, emissiveIntensity: 1.5 })); bulb.position.y = 4;
+            g.add(pole, bulb);
+          } else if (obj.type === "tree") {
+            const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.3, 1.6, 8), new THREE.MeshStandardMaterial({ color: 0x78350f })); trunk.position.y = 0.8;
+            const crown = new THREE.Mesh(new THREE.ConeGeometry(1.5, 3, 8), new THREE.MeshStandardMaterial({ color: 0x16a34a })); crown.position.y = 2.9;
+            g.add(trunk, crown);
+          }
+          g.position.set(obj.x, 0, obj.z);
+          g.traverse((ch) => { if (ch.isMesh) ch.userData.customObjId = obj.id; });
+          customRoot.add(g);
         }
       }
 
-      function saveDirectorWorld(broadcast = true) {
-        const payload = { customObjects: state.customObjects, buildingOverrides: state.buildingOverrides };
-        try {
-          localStorage.setItem(SECRET_GATE.storageKey, JSON.stringify(payload));
-          if (broadcast && syncChannel) syncChannel.postMessage({ type: "DIRECTOR_SYNC", payload });
-          showToast("تم حفظ التعديلات ونشرها للزوار");
-        } catch (_) { showToast("تعذر الحفظ المحلي — استخدم تصدير JSON"); }
+      function saveCustomObjects() {
+        try { localStorage.setItem(SECRET_GATE.storageKey, JSON.stringify(state.customObjects)); showToast("تم حفظ التعديلات"); } catch (_) {}
+      }
+      function loadCustomObjects() {
+        try { const raw = localStorage.getItem(SECRET_GATE.storageKey); if (raw) { state.customObjects = JSON.parse(raw) || []; rebuildCustomObjects(); } } catch (_) {}
       }
 
-      function loadDirectorWorld() {
-        try {
-          const raw = localStorage.getItem(SECRET_GATE.storageKey);
-          if (!raw) return;
-          const p = JSON.parse(raw);
-          if (p && Array.isArray(p.customObjects)) state.customObjects = p.customObjects;
-          if (p && p.buildingOverrides) state.buildingOverrides = p.buildingOverrides;
-          rebuildCustomObjects();
-          Object.keys(state.buildingOverrides).forEach(applyBuildingOverride);
-        } catch (_) {}
-      }
-
-      if (syncChannel) {
-        syncChannel.onmessage = (ev) => {
-          if (ev.data && ev.data.type === "DIRECTOR_SYNC" && ev.data.payload) {
-            state.customObjects = ev.data.payload.customObjects || [];
-            state.buildingOverrides = ev.data.payload.buildingOverrides || {};
-            rebuildCustomObjects();
-            Object.keys(state.buildingOverrides).forEach(applyBuildingOverride);
-            showToast("تم تحديث المدينة بتعديلات المدير");
-          }
-        };
-      }
-
-      // Collision
       function pushOutFromBoxXZ(rx, rz, radius, box) {
         const cx = Math.max(box.minX, Math.min(rx, box.maxX)), cz = Math.max(box.minZ, Math.min(rz, box.maxZ));
         const dx = rx - cx, dz = rz - cz, dSq = dx * dx + dz * dz;
         if (dSq < radius * radius) {
           const d = Math.sqrt(dSq);
           if (d > 1e-5) return { x: rx + (dx / d) * (radius - d), z: rz + (dz / d) * (radius - d) };
-          const p = [Math.abs(rx - box.minX), Math.abs(box.maxX - rx), Math.abs(rz - box.minZ), Math.abs(box.maxZ - rz)];
-          const m = Math.min(...p);
-          if (m === p[0]) return { x: box.minX - radius, z: rz };
-          if (m === p[1]) return { x: box.maxX + radius, z: rz };
-          if (m === p[2]) return { x: rx, z: box.minZ - radius };
-          return { x: rx, z: box.maxZ + radius };
+          const p = [Math.abs(rx - box.minX), Math.abs(box.maxX - rx), Math.abs(rz - box.minZ), Math.abs(box.maxZ - rz)], m = Math.min(...p);
+          if (m === p[0]) return { x: box.minX - radius, z: rz }; if (m === p[1]) return { x: box.maxX + radius, z: rz };
+          if (m === p[2]) return { x: rx, z: box.minZ - radius }; return { x: rx, z: box.maxZ + radius };
         }
         return { x: rx, z: rz };
       }
@@ -722,7 +559,6 @@
         let rx = x, rz = z, safeR = radius || CITY_SPECS.playerRadius;
         if (state.mode === "exterior") {
           for (const b of worldData.solidBoxes) {
-            if (b.buildingId && state.buildingOverrides[b.buildingId] && state.buildingOverrides[b.buildingId].deleted) continue;
             if (rx + safeR + 2 >= b.minX && rx - safeR - 2 <= b.maxX && rz + safeR + 2 >= b.minZ && rz - safeR - 2 <= b.maxZ) {
               const out = pushOutFromBoxXZ(rx, rz, safeR, b); rx = out.x; rz = out.z;
             }
@@ -730,13 +566,11 @@
           rx = Math.max(CITY_BOUNDS.minX + safeR + 0.25, Math.min(CITY_BOUNDS.maxX - safeR - 0.25, rx));
           rz = Math.max(CITY_BOUNDS.minZ + safeR + 0.25, Math.min(CITY_BOUNDS.maxZ - safeR - 0.25, rz));
         } else {
-          const bound = 7.35 - safeR;
-          rx = Math.max(-bound, Math.min(bound, rx)); rz = Math.max(-bound, Math.min(bound, rz));
+          const bound = 7.35 - safeR; rx = Math.max(-bound, Math.min(bound, rx)); rz = Math.max(-bound, Math.min(bound, rz));
         }
         return { x: rx, z: rz };
       }
 
-      // Panel Texture Generator
       function createPanelCanvasTexture(panelKey) {
         const meta = worldData.allPanelsMeta.get(panelKey), custom = state.customPanels.get(panelKey);
         const c = document.createElement("canvas"); c.width = 512; c.height = 320;
@@ -763,7 +597,6 @@
         return entry.material;
       }
 
-      // Block Builders (Every original building is now a selectable Group!)
       const doorMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.35, metalness: 0.15 });
       const nonShopDoorMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.5 });
       const windowMat = new THREE.MeshStandardMaterial({ color: 0x7dd3fc, roughness: 0.2, metalness: 0.25 });
@@ -773,69 +606,50 @@
       const sharedWinGeoNS = new THREE.BoxGeometry(1.1, 0.95, 0.08), sharedWinGeoEW = new THREE.BoxGeometry(0.08, 0.95, 1.1);
       const sharedDoorGeo = new THREE.BoxGeometry(1.15, 2.15, 0.14), sharedUnitBoxGeo = new THREE.BoxGeometry(1, 1, 1);
 
-      function getSharedWallMat(c) { if (!sharedWallMats.has(c)) sharedWallMats.set(c, new THREE.MeshStandardMaterial({ color: c, roughness: 0.68 })); return sharedWallMats.get(c); }
-      function getSharedRoofMat(c) { if (!sharedRoofMats.has(c)) sharedRoofMats.set(c, new THREE.MeshStandardMaterial({ color: c, roughness: 0.58 })); return sharedRoofMats.get(c); }
-
       function buildGardenBlockMesh(blk) {
         const grp = new THREE.Group();
         const lawn = new THREE.Mesh(new THREE.BoxGeometry(blk.width, 0.12, blk.depth), new THREE.MeshStandardMaterial({ color: 0x4ade80, roughness: 0.8 }));
         lawn.position.set(blk.gx, 0.06, blk.gz); grp.add(lawn);
         blk.group = grp; blk.built = true; exteriorRoot.add(grp);
       }
-
       function buildBuildingBlockMesh(blk) {
-        const grp = new THREE.Group(); grp.name = `Block_${blk.id}`;
+        const grp = new THREE.Group();
         for (const b of blk.buildings) {
-          const bGroup = new THREE.Group();
-          bGroup.position.set(b.x, 0, b.z);
-          bGroup.userData = { buildingId: b.id, basePos: { x: b.x, y: 0, z: b.z } };
-
-          const body = new THREE.Mesh(sharedUnitBoxGeo, getSharedWallMat(b.wallColor));
-          body.scale.set(b.size, b.height, b.size); body.position.set(0, b.height * 0.5, 0);
-          body.userData = { buildingId: b.id };
-          bGroup.add(body);
-          bGroup.userData.bodyMesh = body;
-
-          const roof = new THREE.Mesh(sharedUnitBoxGeo, getSharedRoofMat(b.trimColor));
-          roof.scale.set(b.size + 0.08, 0.24, b.size + 0.08); roof.position.set(0, b.height + 0.12, 0);
-          roof.userData = { buildingId: b.id };
-          bGroup.add(roof);
-
+          if (!sharedWallMats.has(b.wallColor)) sharedWallMats.set(b.wallColor, new THREE.MeshStandardMaterial({ color: b.wallColor, roughness: 0.68 }));
+          if (!sharedRoofMats.has(b.trimColor)) sharedRoofMats.set(b.trimColor, new THREE.MeshStandardMaterial({ color: b.trimColor, roughness: 0.58 }));
+          const body = new THREE.Mesh(sharedUnitBoxGeo, sharedWallMats.get(b.wallColor));
+          body.scale.set(b.size, b.height, b.size); body.position.set(b.x, b.height * 0.5, b.z); grp.add(body);
+          const roof = new THREE.Mesh(sharedUnitBoxGeo, sharedRoofMats.get(b.trimColor));
+          roof.scale.set(b.size + 0.08, 0.24, b.size + 0.08); roof.position.set(b.x, b.height + 0.12, b.z); grp.add(roof);
           const half = b.size * 0.5;
           if (b.facing === "south" || b.facing === "north") {
             const zS = b.facing === "south" ? 1 : -1;
-            const w1 = new THREE.Mesh(sharedWinGeoNS, windowMat); w1.position.set(-1.5, 2.8, zS * (half + 0.03));
-            const w2 = new THREE.Mesh(sharedWinGeoNS, windowMat); w2.position.set(1.5, 2.8, zS * (half + 0.03));
-            bGroup.add(w1, w2);
+            const w1 = new THREE.Mesh(sharedWinGeoNS, windowMat); w1.position.set(b.x - 1.5, 2.8, b.z + zS * (half + 0.03));
+            const w2 = new THREE.Mesh(sharedWinGeoNS, windowMat); w2.position.set(b.x + 1.5, 2.8, b.z + zS * (half + 0.03));
+            grp.add(w1, w2);
           } else {
             const xS = b.facing === "east" ? 1 : -1;
-            const w1 = new THREE.Mesh(sharedWinGeoEW, windowMat); w1.position.set(xS * (half + 0.03), 2.8, -1.5);
-            const w2 = new THREE.Mesh(sharedWinGeoEW, windowMat); w2.position.set(xS * (half + 0.03), 2.8, 1.5);
-            bGroup.add(w1, w2);
+            const w1 = new THREE.Mesh(sharedWinGeoEW, windowMat); w1.position.set(b.x + xS * (half + 0.03), 2.8, b.z - 1.5);
+            const w2 = new THREE.Mesh(sharedWinGeoEW, windowMat); w2.position.set(b.x + xS * (half + 0.03), 2.8, b.z + 1.5);
+            grp.add(w1, w2);
           }
-
           const doorMesh = new THREE.Mesh(sharedDoorGeo, b.isShop ? doorMat : nonShopDoorMat);
-          if (b.facing === "south") doorMesh.position.set(0, 1.075, half + 0.06);
-          else if (b.facing === "north") doorMesh.position.set(0, 1.075, -half - 0.06);
-          else if (b.facing === "east") { doorMesh.position.set(half + 0.06, 1.075, 0); doorMesh.rotation.y = Math.PI / 2; }
-          else { doorMesh.position.set(-half - 0.06, 1.075, 0); doorMesh.rotation.y = Math.PI / 2; }
-          if (b.isShop) doorMesh.userData = { interactiveType: "shop_door", shopId: b.shopId, buildingId: b.id };
-          bGroup.add(doorMesh);
-
+          if (b.facing === "south") doorMesh.position.set(b.x, 1.075, b.z + half + 0.06);
+          else if (b.facing === "north") doorMesh.position.set(b.x, 1.075, b.z - half - 0.06);
+          else if (b.facing === "east") { doorMesh.position.set(b.x + half + 0.06, 1.075, b.z); doorMesh.rotation.y = Math.PI / 2; }
+          else { doorMesh.position.set(b.x - half - 0.06, 1.075, b.z); doorMesh.rotation.y = Math.PI / 2; }
+          if (b.isShop) doorMesh.userData = { interactiveType: "shop_door", shopId: b.shopId };
+          grp.add(doorMesh);
           for (let p = 0; p < b.alleyPanels.length; p++) {
             const pMesh = new THREE.Mesh(sharedPanelGeo, defaultPanelPlaceholderMat);
             const cI = p % 3, rI = Math.floor(p / 3), oA = (cI - 1) * 1.55, oY = 1.65 + rI * 1.15;
-            if (b.facing === "south") { pMesh.position.set(oA, oY, -half - 0.04); pMesh.rotation.y = Math.PI; }
-            else if (b.facing === "north") { pMesh.position.set(oA, oY, half + 0.04); }
-            else if (b.facing === "east") { pMesh.position.set(-half - 0.04, oY, oA); pMesh.rotation.y = -Math.PI / 2; }
-            else { pMesh.position.set(half + 0.04, oY, oA); pMesh.rotation.y = Math.PI / 2; }
-            pMesh.userData = { interactiveType: "panel", panelKey: b.alleyPanels[p].key, buildingId: b.id };
-            bGroup.add(pMesh);
+            if (b.facing === "south") { pMesh.position.set(b.x + oA, oY, b.z - half - 0.04); pMesh.rotation.y = Math.PI; }
+            else if (b.facing === "north") { pMesh.position.set(b.x + oA, oY, b.z + half + 0.04); }
+            else if (b.facing === "east") { pMesh.position.set(b.x - half - 0.04, oY, b.z + oA); pMesh.rotation.y = -Math.PI / 2; }
+            else { pMesh.position.set(b.x + half + 0.04, oY, b.z + oA); pMesh.rotation.y = Math.PI / 2; }
+            pMesh.userData = { interactiveType: "panel", panelKey: b.alleyPanels[p].key };
+            grp.add(pMesh);
           }
-
-          worldData.buildingGroupsById.set(b.id, bGroup);
-          applyBuildingOverride(b.id);
-          grp.add(bGroup);
         }
         blk.group = grp; blk.built = true; exteriorRoot.add(grp);
       }
@@ -849,125 +663,22 @@
             if (!blk.built && builtThisTick < 1) { builtThisTick++; if (blk.kind === "garden") buildGardenBlockMesh(blk); else buildBuildingBlockMesh(blk); }
             if (blk.group) blk.group.visible = true;
             if (blk.kind === "building" && blk.group) {
-              blk.group.traverse((ch) => {
-                if (ch.userData && ch.userData.interactiveType === "panel") {
-                  const wp = new THREE.Vector3(); ch.getWorldPosition(wp);
-                  if (wp.distanceTo(state.playerPos) <= CITY_SPECS.panelLoadMaxDistance) { ch.material = acquirePanelMaterial(ch.userData.panelKey); loadedPanels++; }
-                  else ch.material = defaultPanelPlaceholderMat;
+              for (const child of blk.group.children) {
+                if (child.userData && child.userData.interactiveType === "panel") {
+                  if (child.position.distanceTo(state.playerPos) <= CITY_SPECS.panelLoadMaxDistance) { child.material = acquirePanelMaterial(child.userData.panelKey); loadedPanels++; }
+                  else child.material = defaultPanelPlaceholderMat;
                 }
-              });
+              }
             }
           } else if (blk.group) blk.group.visible = false;
         }
         state.activeBlocksCount = activeCount; state.loadedPanelsCount = loadedPanels;
       }
 
-      // Raycaster & Director Tools
-      const raycaster = new THREE.Raycaster(), centerNDC = new THREE.Vector2(0, 0);
-      function getPointerWorldPoint(e) {
-        const rect = canvas.getBoundingClientRect();
-        const ndc = new THREE.Vector2(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
-        raycaster.setFromCamera(ndc, camera);
-        const baseY = parseFloat(document.getElementById("dir-base-y").value) || 0;
-        const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -baseY);
-        const pt = new THREE.Vector3();
-        raycaster.ray.intersectPlane(plane, pt);
-        return pt;
-      }
-
-      function updateDirectorUI() {
-        const panel = document.getElementById("director-panel");
-        panel.classList.toggle("hidden", !state.directorMode);
-        document.querySelectorAll(".dir-tool-btn").forEach((b) => {
-          const active = b.getAttribute("data-tool") === state.directorTool;
-          b.className = `dir-tool-btn py-1.5 px-2 rounded-lg font-bold cursor-pointer text-right ${active ? "bg-indigo-600 text-white" : "bg-slate-700 hover:bg-slate-600 text-slate-100"}`;
-        });
-        const selBox = document.getElementById("dir-selected-box");
-        if (state.selectedObj) {
-          selBox.classList.remove("hidden");
-          document.getElementById("dir-selected-name").textContent = state.selectedObj.kind === "building" ? `مبنى أصلي (${state.selectedObj.id})` : `عنصر مضاف (${state.selectedObj.id.slice(-4)})`;
-        } else selBox.classList.add("hidden");
-      }
-
-      function commitDrawnSegment(p1, p2) {
-        const dx = p2.x - p1.x, dz = p2.z - p1.z;
-        const len = Math.max(0.5, Math.hypot(dx, dz));
-        const rotY = -Math.atan2(dz, dx);
-        const h = parseFloat(document.getElementById("dir-height").value) || 3.5;
-        const color = document.getElementById("dir-color").value || "#f8fafc";
-        const newObj = {
-          id: "C_" + Date.now(), type: state.directorTool,
-          x: (p1.x + p2.x) * 0.5, y: p1.y, z: (p1.z + p2.z) * 0.5,
-          length: len, height: h, rotY, color
-        };
-        state.customObjects.push(newObj);
-        state.selectedObj = { kind: "custom", id: newObj.id };
-        state.drawStartPt = null;
-        previewMesh.visible = false;
-        document.getElementById("dir-draw-status").classList.add("hidden");
-        rebuildCustomObjects();
-        updateDirectorUI();
-      }
-
-      function deleteSelectedObject() {
-        if (!state.selectedObj) return;
-        if (state.selectedObj.kind === "custom") {
-          state.customObjects = state.customObjects.filter((o) => o.id !== state.selectedObj.id);
-          rebuildCustomObjects();
-        } else {
-          const id = state.selectedObj.id;
-          state.buildingOverrides[id] = { ...(state.buildingOverrides[id] || {}), deleted: true };
-          applyBuildingOverride(id);
-        }
-        state.selectedObj = null;
-        updateDirectorUI();
-      }
-
-      function nudgeSelected(action) {
-        if (!state.selectedObj) return;
-        if (state.selectedObj.kind === "custom") {
-          const o = state.customObjects.find((x) => x.id === state.selectedObj.id);
-          if (!o) return;
-          if (action === "x-") o.x -= 0.5; if (action === "x+") o.x += 0.5;
-          if (action === "z-") o.z -= 0.5; if (action === "z+") o.z += 0.5;
-          if (action === "y-") o.y = (o.y || 0) - 0.5; if (action === "y+") o.y = (o.y || 0) + 0.5;
-          if (action === "rot") o.rotY = (o.rotY || 0) + Math.PI / 4;
-          rebuildCustomObjects();
-        } else {
-          const id = state.selectedObj.id;
-          const ov = state.buildingOverrides[id] || (state.buildingOverrides[id] = { dx: 0, dy: 0, dz: 0, rotY: 0 });
-          if (action === "x-") ov.dx -= 0.5; if (action === "x+") ov.dx += 0.5;
-          if (action === "z-") ov.dz -= 0.5; if (action === "z+") ov.dz += 0.5;
-          if (action === "y-") ov.dy -= 0.5; if (action === "y+") ov.dy += 0.5;
-          if (action === "rot") ov.rotY = (ov.rotY || 0) + Math.PI / 4;
-          applyBuildingOverride(id);
-        }
-      }
-
-      // Bind Director UI
-      document.querySelectorAll(".dir-tool-btn").forEach((b) => b.addEventListener("click", () => { state.directorTool = b.getAttribute("data-tool"); state.drawStartPt = null; previewMesh.visible = false; updateDirectorUI(); }));
-      document.querySelectorAll(".dir-move-btn").forEach((b) => b.addEventListener("click", () => nudgeSelected(b.getAttribute("data-move-obj"))));
-      document.getElementById("dir-btn-delete").addEventListener("click", deleteSelectedObject);
-      document.getElementById("dir-btn-recolor").addEventListener("click", () => {
-        if (!state.selectedObj) return;
-        const col = document.getElementById("dir-color").value;
-        if (state.selectedObj.kind === "custom") { const o = state.customObjects.find((x) => x.id === state.selectedObj.id); if (o) o.color = col; rebuildCustomObjects(); }
-        else { state.buildingOverrides[state.selectedObj.id] = { ...(state.buildingOverrides[state.selectedObj.id] || {}), color: col }; applyBuildingOverride(state.selectedObj.id); }
-      });
-      document.getElementById("dir-btn-save").addEventListener("click", () => saveDirectorWorld(true));
-      document.getElementById("dir-btn-export").addEventListener("click", () => {
-        const blob = new Blob([JSON.stringify({ customObjects: state.customObjects, buildingOverrides: state.buildingOverrides }, null, 2)], { type: "application/json" });
-        const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = "city-director-world.json"; a.click(); URL.revokeObjectURL(url);
-      });
-      document.getElementById("dir-import-file").addEventListener("change", (e) => {
-        const f = e.target.files && e.target.files[0]; if (!f) return;
-        const r = new FileReader(); r.onload = () => { try { const p = JSON.parse(String(r.result || "{}")); state.customObjects = p.customObjects || []; state.buildingOverrides = p.buildingOverrides || {}; rebuildCustomObjects(); Object.keys(state.buildingOverrides).forEach(applyBuildingOverride); saveDirectorWorld(true); } catch (_) { showToast("ملف JSON غير صالح"); } };
-        r.readAsText(f);
-      });
-      document.getElementById("btn-director-exit").addEventListener("click", () => { state.directorMode = false; state.drawStartPt = null; previewMesh.visible = false; updateDirectorUI(); });
-
-      // Silent Gate Trigger (inside X [5.0..5.9], Z [5.0..5.9] type "5.55" + Enter OR press Backquote `)
-      function isAtSecretGate() {
+      // =========================================================================
+      // SECRET GATE LOGIC: Inside X[5.0..5.9], Z[5.0..5.9] -> Press M -> Enter "5.55"
+      // =========================================================================
+      function isInsideSecretZone() {
         return (
           state.playerPos.x >= SECRET_GATE.minX &&
           state.playerPos.x <= SECRET_GATE.maxX &&
@@ -975,33 +686,80 @@
           state.playerPos.z <= SECRET_GATE.maxZ
         );
       }
-      const keyToTool = { Digit1: "wall", Digit2: "roof", Digit3: "glass", Digit4: "panel", Digit5: "streetlamp", Digit6: "roomlight", Digit7: "asphalt", Digit8: "sidewalk", Digit9: "tree", Digit0: "bush" };
 
-      window.addEventListener("keydown", function (e) {
-        if (["KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.code)) state.keys[e.code] = true;
+      const secretAuthModal = document.getElementById("secret-auth-modal");
+      const secretAuthInput = document.getElementById("secret-auth-input");
+      const modBar = document.getElementById("moderator-bar");
 
-        // Completely silent secret entry inside [5.0..5.9] on X and Z
-        if (!state.directorMode && isAtSecretGate()) {
-          if (e.code === "Backquote") { state.directorMode = true; updateDirectorUI(); return; }
-          if (e.key === "5" || e.key === ".") { state.secretBuffer = (state.secretBuffer + e.key).slice(-6); }
-          if (e.key === "Enter" && state.secretBuffer.endsWith(SECRET_GATE.passcode)) {
-            state.secretBuffer = ""; state.directorMode = true; updateDirectorUI(); return;
-          }
+      function openSecretAuthModal() {
+        secretAuthInput.value = "";
+        secretAuthModal.classList.remove("hidden");
+        secretAuthModal.classList.add("flex");
+        setTimeout(() => secretAuthInput.focus(), 40);
+      }
+      function closeSecretAuthModal() {
+        secretAuthModal.classList.add("hidden");
+        secretAuthModal.classList.remove("flex");
+      }
+      document.getElementById("secret-auth-close").addEventListener("click", closeSecretAuthModal);
+
+      document.getElementById("secret-auth-form").addEventListener("submit", function (e) {
+        e.preventDefault();
+        const cleaned = secretAuthInput.value.replace(/\s+/g, "");
+        if (cleaned === SECRET_GATE.passcode) {
+          closeSecretAuthModal();
+          state.moderatorMode = true;
+          modBar.classList.remove("hidden");
+          showToast("تم تفعيل واجهة مدير المحتوى");
+        } else {
+          closeSecretAuthModal();
         }
+      });
 
-        if (state.directorMode) {
-          if (keyToTool[e.code]) { state.directorTool = keyToTool[e.code]; state.drawStartPt = null; previewMesh.visible = false; updateDirectorUI(); }
-          if (e.code === "Delete" || e.code === "Backspace") deleteSelectedObject();
-          if (e.code === "KeyR") nudgeSelected("rot");
-          if (e.code === "Escape") { state.drawStartPt = null; state.selectedObj = null; previewMesh.visible = false; updateDirectorUI(); }
+      document.querySelectorAll(".mod-tool-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.modTool = btn.getAttribute("data-tool");
+          document.querySelectorAll(".mod-tool-btn").forEach((b) => {
+            const active = b.getAttribute("data-tool") === state.modTool;
+            b.className = `mod-tool-btn px-2.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${active ? "bg-indigo-600 text-white" : "bg-slate-700 hover:bg-slate-600 text-slate-100"}`;
+          });
+        });
+      });
+
+      document.getElementById("mod-btn-delete").addEventListener("click", () => {
+        if (!state.selectedCustomId) { showToast("حدد عنصراً مضافاً أولاً"); return; }
+        state.customObjects = state.customObjects.filter((o) => o.id !== state.selectedCustomId);
+        state.selectedCustomId = null;
+        rebuildCustomObjects();
+      });
+      document.getElementById("mod-btn-save").addEventListener("click", saveCustomObjects);
+      document.getElementById("mod-btn-exit").addEventListener("click", () => {
+        state.moderatorMode = false;
+        modBar.classList.add("hidden");
+      });
+
+      // Raycasting & Input
+      const raycaster = new THREE.Raycaster(), centerNDC = new THREE.Vector2(0, 0);
+      function getPointerGroundPt(e) {
+        const rect = canvas.getBoundingClientRect();
+        const ndc = new THREE.Vector2(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
+        raycaster.setFromCamera(ndc, camera);
+        const pt = new THREE.Vector3();
+        raycaster.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), pt);
+        return pt;
+      }
+
+      window.addEventListener("keydown", (e) => {
+        if (document.activeElement === secretAuthInput) return;
+        if (["KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.code)) state.keys[e.code] = true;
+        if (e.code === "KeyM" && !state.moderatorMode && isInsideSecretZone()) {
+          openSecretAuthModal();
           return;
         }
-
-        if (e.code === "Escape") { closePanelModal(); closeHelpModal(); }
+        if (e.code === "Escape") { closeSecretAuthModal(); closePanelModal(); closeHelpModal(); }
       });
       window.addEventListener("keyup", (e) => { state.keys[e.code] = false; });
 
-      // Pointer Look & CAD Interaction
       const canvasWrap = document.getElementById("canvas-wrap");
       canvasWrap.addEventListener("pointerdown", (e) => {
         if (e.button !== 0) return;
@@ -1009,15 +767,6 @@
         state.pointerDownPos = { x: e.clientX, y: e.clientY }; canvasWrap.classList.add("looking");
       });
       window.addEventListener("pointermove", (e) => {
-        if (state.directorMode && state.drawStartPt && (state.directorTool === "wall" || state.directorTool === "glass")) {
-          const p2 = getPointerWorldPoint(e);
-          const dx = p2.x - state.drawStartPt.x, dz = p2.z - state.drawStartPt.z;
-          const len = Math.max(0.3, Math.hypot(dx, dz)), h = parseFloat(document.getElementById("dir-height").value) || 3.5;
-          previewMesh.scale.set(len, h, 0.3);
-          previewMesh.position.set((state.drawStartPt.x + p2.x) * 0.5, state.drawStartPt.y + h * 0.5, (state.drawStartPt.z + p2.z) * 0.5);
-          previewMesh.rotation.y = -Math.atan2(dz, dx);
-          previewMesh.visible = true;
-        }
         if (!state.isDraggingLook) return;
         const dx = e.clientX - state.lastPointerX, dy = e.clientY - state.lastPointerY;
         state.lastPointerX = e.clientX; state.lastPointerY = e.clientY;
@@ -1029,41 +778,28 @@
         state.isDraggingLook = false; canvasWrap.classList.remove("looking");
         if (Math.hypot(e.clientX - state.pointerDownPos.x, e.clientY - state.pointerDownPos.y) >= 6) return;
 
-        if (state.directorMode) {
-          if (state.directorTool === "select") {
+        if (state.moderatorMode) {
+          if (state.modTool === "select") {
             const rect = canvas.getBoundingClientRect();
             const ndc = new THREE.Vector2(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
             raycaster.setFromCamera(ndc, camera);
-            const cHits = raycaster.intersectObjects(customRoot.children, true);
-            if (cHits.length && cHits[0].object.userData.customObjId) {
-              state.selectedObj = { kind: "custom", id: cHits[0].object.userData.customObjId }; updateDirectorUI(); return;
-            }
-            const bHits = raycaster.intersectObjects(exteriorRoot.children, true);
-            for (const h of bHits) {
-              if (h.object.userData && h.object.userData.buildingId) {
-                state.selectedObj = { kind: "building", id: h.object.userData.buildingId }; updateDirectorUI(); return;
-              }
+            const hits = raycaster.intersectObjects(customRoot.children, true);
+            if (hits.length && hits[0].object.userData.customObjId) {
+              state.selectedCustomId = hits[0].object.userData.customObjId;
+              showToast("تم تحديد العنصر");
             }
             return;
           }
-          const pt = getPointerWorldPoint(e);
-          if (state.directorTool === "wall" || state.directorTool === "glass") {
-            if (!state.drawStartPt) {
-              state.drawStartPt = pt.clone();
-              const st = document.getElementById("dir-draw-status"); st.textContent = "تم تحديد نقطة البداية — اسحب ثم انقر مجدداً لتثبيت الجدار/الزجاج"; st.classList.remove("hidden");
-            } else commitDrawnSegment(state.drawStartPt, pt);
-            return;
-          }
-          const newObj = { id: "C_" + Date.now(), type: state.directorTool, x: pt.x, y: pt.y, z: pt.z, rotY: 0, color: document.getElementById("dir-color").value };
-          state.customObjects.push(newObj);
-          state.selectedObj = { kind: "custom", id: newObj.id };
-          rebuildCustomObjects(); updateDirectorUI();
+          const pt = getPointerGroundPt(e);
+          const id = "MOD_" + Date.now();
+          state.customObjects.push({ id, type: state.modTool, x: pt.x, z: pt.z, color: document.getElementById("mod-color").value });
+          state.selectedCustomId = id;
+          rebuildCustomObjects();
           return;
         }
         if (state.aimedPanel) openPanelModal(state.aimedPanel);
       });
 
-      // Standard Visitor Modals & Helpers
       const panelModal = document.getElementById("panel-modal");
       let selectedPreset = "sky";
       function openPanelModal(panelKey) {
@@ -1101,7 +837,7 @@
       function evaluateAimAndPrompts() {
         state.aimedPanel = null;
         const crosshair = document.getElementById("crosshair"), promptEl = document.getElementById("interaction-prompt"), promptText = document.getElementById("prompt-text");
-        if (state.directorMode) { promptEl.classList.add("hidden"); return; }
+        if (state.moderatorMode) { promptEl.classList.add("hidden"); return; }
         raycaster.setFromCamera(centerNDC, camera); raycaster.far = 7.5;
         const targets = worldData.blocks.filter((b) => b.built && b.group && b.group.visible).map((b) => b.group);
         targets.push(customRoot);
@@ -1113,7 +849,7 @@
 
       window.addEventListener("resize", () => { camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); });
 
-      loadDirectorWorld();
+      loadCustomObjects();
       updateExteriorBlocksAndPanels();
 
       let lastTime = performance.now(), streamAccum = 0;
